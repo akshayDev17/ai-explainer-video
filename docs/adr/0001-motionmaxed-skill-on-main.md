@@ -1,0 +1,3 @@
+# The motionmaxed coursework skill is a third skill on main, not a parallel trunk
+
+`motionmaxed-explainer-video-from-coursework` ships in the same plugin, from `main`, beside `explainer-video-from-coursework` and `explainer-video-from-codebase`. We considered developing and publishing it from a permanent branch that never merges into `main`; we rejected that because every fix to shared tooling would have to be carried across forever and the branches would drift silently (the CNN course repo had just paid for exactly that drift in a 17-hunk merge), and because the release workflow publishes one plugin and one version from `main`.
