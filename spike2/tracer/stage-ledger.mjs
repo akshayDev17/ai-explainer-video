@@ -29,7 +29,7 @@ const log = (e) => appendFileSync(events, JSON.stringify({ stage, ...e }) + '\n'
 const stamp = (c) => execFileSync('node', [STAMP, c, '--out', dir, '--video', cfg.video, '--stage', stage, ...(g('note') ? ['--note', g('note')] : [])], { encoding: 'utf8' });
 const tokensFor = (fromIso, toIso) => readTokens({ files: cfg.transcripts, fromIso, toIso });
 
-if (cmd === 'begin') { process.stdout.write(stamp('begin')); log({ ev: 'begin', at: nowIso() }); }
+if (cmd === 'begin') { process.stdout.write(stamp('begin')); log({ ev: 'begin', at: nowIso(), note: g('note') ?? null }); }
 else if (cmd === 'rev-begin') { if (!g('reason')) { console.error('--reason required'); process.exit(1); } log({ ev: 'rev-begin', at: nowIso(), reason: g('reason') }); }
 else if (cmd === 'rev-end') log({ ev: 'rev-end', at: nowIso() });
 else if (cmd === 'end') {
@@ -53,7 +53,7 @@ else if (cmd === 'end') {
   }
   const tokens = tokensFor(beginAt, endAt);
   const out = {
-    stage, attempt: row.attempt, seconds: row.seconds, began_at: beginAt, ended_at: endAt, note: g('note') ?? row.note,
+    stage, attempt: row.attempt, seconds: row.seconds, began_at: beginAt, ended_at: endAt, note: g('note') ?? mine[0].note ?? row.note,
     harness: cfg.harness, model: tokens.available ? tokens.models.join('+') : 'unavailable',
     tokens, revisions,
   };
