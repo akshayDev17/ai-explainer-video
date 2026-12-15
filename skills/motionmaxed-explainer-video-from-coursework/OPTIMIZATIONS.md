@@ -32,5 +32,15 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 | Whole-track alignment: one transcription request for the whole narration instead of one per segment | on above 3 segments | 1 request for the 3-segment slice when forced; the tool picks per-segment mode (one request each) at 3 or fewer pending segments; a 26 min track is close to the model's 30 min word-timestamp limit | in use |
 | Audio cache keyed by segment text, so an edited segment is the only one re-synthesised | on | one changed word re-synthesised only that segment. **Gap found:** voice, model and style are not in the cache key, so changing the voice is silently ignored | cache-key fix not applied |
 
+## To test next
+
+**Parallel segments plus frame skipping on scenes authored with holds** (the user asked to test this, 2026-12-15; not run yet).
+- **Idea:** render the segments in parallel (the film takes about as long as its slowest segment) with frame skipping on (held frames are copied, not captured). Both are already measured alone: parallel 2.84x, skipping 29% in parallel.
+- **Why it might work:** the spike-2 scenes were authored with holds, and 51 to 56% of their frames repeat.
+- **Known blocker:** on segment 3, 574 of 1,099 frames differed in pixels from a normal render (worst 61.8 dB), and the 30-frame audit did not catch it. Find the cause first (what moves that the page-state hash does not see), then retest.
+- **Test:** render the three segments in parallel with skipping on and compare with `final/`: wall time per segment and for the film, frames captured against copied, and the pixel difference per segment (decoded frame hashes and PSNR, with a side-by-side still of the worst frames).
+- **Pass:** pixel-identical or a difference the user judges invisible, and the saving reproduces on a second run.
+- **Consent (D39):** it stays off for every video the user sees until the user says yes after seeing the comparison.
+
 ## What the user can still try
 The user has render-speed ideas to test against the recorded baseline (see `OPTIMIZATIONS.md` rows above and the spike 2 handoff). Add each as a row with its measured effect and consent status.
