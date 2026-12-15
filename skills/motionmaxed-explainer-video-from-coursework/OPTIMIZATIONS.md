@@ -49,7 +49,7 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 - **Known miss to carry over:** swapping one real number for another that appears on the same line passes silently; the hand tag check still catches it.
 - **Where it lives now:** the spike branch only; it moves into the skill after this test.
 
-**Concurrent direct TTS calls against one batch job** (the user consented to the test, 2026-12-15; tested; **adopted by the user, D50**, implementation in progress).
+**Concurrent direct TTS calls against one batch job** (the user consented to the test, 2026-12-15; tested; **adopted by the user, D50**; implemented as `build-audio.mjs --concurrent N` on branch `feat/tts-concurrent`, commit 5f3a847, not merged; default stays the batch job; a quota error falls back to one batch job for the affected segments).
 - **Test:** the same 3 held-out segments, model `gemini-3.8-flash-lite-tts`, voice Aoede. Script `work/audio-concurrency-test/test-concurrency.mjs`, results `results.json` there.
 - **Result:** 3 direct calls fired at once finished in **9.8 s** wall (9.8, 8.2 and 8.9 s each, no 429, no errors). One batch job for the same 3 took **134.4 s**. So the audio synthesis step drops by about 124 s on this slice.
 - **Correction to earlier numbers:** stage 4's 346.8 s included two cache seeded-fault tests (one an extra batch job), which a normal run does not repeat. The recurring audio cost is closer to the one batch job, about 134 s, not 346.8 s.
