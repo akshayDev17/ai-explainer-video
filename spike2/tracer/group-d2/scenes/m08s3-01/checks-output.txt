@@ -1,0 +1,46 @@
+=== beat-check
+beat-check ../work/scenes/m08s3-01/index.html
+  beat intro        lines 0  t=0.70 s  "This video covers ZFNet and VGG: smaller ker..."
+  beat alex         lines 1  t=7.10 s  "AlexNet's first layer used kernels eleven by..."
+  beat kdef         lines 2  t=14.80 s  "A kernel is a small grid of learned numbers,..."
+  beat stride       lines 3  t=24.70 s  "The stride is how many pixels the kernel jum..."
+  beat ask          lines 4  t=30.00 s  "So here is the question this video answers...."
+  beat need         lines 5  t=33.00 s  "Did a network need large kernels to see far,..."
+  note: shift test: 12 sample times x 2 runs (+2 s), 0 element(s) moved differently
+BEAT-CHECK: PASS
+=== layout-check
+layout-check ../work/scenes/m08s3-01/index.html  segment m08s3-01  12 sample times (1.3, 6.05, 7.7, 14.05, 15.4, 23.95, ...)  min text 28 px
+LAYOUT-CHECK: PASS
+=== text-check
+text-check ../work/scenes/m08s3-01/index.html  segment m08s3-01  12 sample times  narrated numbers {1, 4, 11}  dimensions {11 × 11}  allow-list 0
+TEXT-CHECK: PASS
+=== look-check
+look-check  look.json /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/look/look.json  sha256 dc4e61fc0b93  accent #B3500A
+  ok   L5 ink on ground: 14.25 (needs >= 7)
+  ok   L5 ink-soft on ground: 7.35 (needs >= 4.5)
+  ok   L5 accent on ground: 4.66 (needs >= 4.5)
+  ok   L5 accent-ink on accent-tint: 6.83 (needs >= 4.5)
+  scene /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/scenes/m08s3-01/index.html: look.css current, 0 fault(s)
+LOOK-CHECK: PASS
+=== lint
+lint.mjs /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/scenes/m08s3-01/index.html  1920x1080  duration 40.09s  3 samples (1, 5, 9)
+C1 corner/edge micro-label....................... PASS
+C2 tracked uppercase label....................... PASS
+C3 chapter / counter index....................... PASS
+C4 production metadata (BPM/FPS/timecode/version) PASS
+C5 mono micro-label.............................. PASS
+C6 header/footer bar or row...................... PASS
+C7 kicker above headline......................... PASS
+D1 deck layout (left-anchored headline block).... PASS
+P1 progress bar.................................. PASS
+T1 letter-typed headline......................... PASS
+V1 greeting header............................... PASS
+V2 label . value line............................ PASS
+V3 status dot beside text........................ PASS
+V4 zinc-grey text................................ PASS
+V5 vibe-coded UI card (cluster).................. PASS
+X1 exemption on a container too small to be a grid or equation PASS
+GATE G5: PASS   (a lead, not a verdict: text inside images/canvas is not seen)
+=== selftest
+{"seek":{"ok":true,"samples":24,"elements":564,"canvases":0,"mismatches":[]},"asserts":null,"title":"SCENE m08s3-01","text":"  \n  \n "}
+SELFTEST PASS
