@@ -16,6 +16,7 @@ The videos are the library of a YouTube channel for a coursework (the first one:
 - Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" *(open: D37 lists hook, standalone sections, chapters as clip boundaries, viewer-paced narration and scene rhythm, and an audience pass that only adds lines)*.
 
 ## Principles that already hold
+- Optimizations are configurable and never imposed (D39): GPU rendering, JPEG frame transport, frame skipping and parallel segments are options with a named default and a measured effect. Ask the user before enabling one, show what it buys, and record the choice in the film's render config. A lever that can change pixels (JPEG, frame skipping) is never on without consent.
 - Explainability over length: never trim narration or a video to fit a time box. A long section is split into more segments at sentence boundaries (D18).
 - The source material is text only; the skill derives one look per series from it and reuses it (D17).
 - Scenes are free HTML, a pure function of time, with beats declared against narration line indices, never bare seconds (D8, D21).
