@@ -1,0 +1,36 @@
+# Optimizations (draft, from spike 2)
+
+The rule (D39): every optimization is an option with a named default and a measured effect. The skill asks the user before turning one on, shows what it buys, and records the choice in the film's render config. An optimization that can change pixels is never on without consent. Quality is never traded for speed: no lower thinking effort and no weaker model on any stage (D40).
+
+Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of held-out material (3 segments, 3,364 frames at 30 fps). Re-measure on the next film before relying on them.
+
+## Rendering
+
+| Option | Default | Measured effect | Pixels change? | Consent | Status |
+|---|---|---|---|---|---|
+| GPU rendering, pinned for the whole film | on | none on these DOM scenes: 90.9 s GPU vs 91.1 s software (segment 2). Earlier 4 s test scenes: about 1.3x | text edges only, PSNR min 50.1 dB, mean 68.0 | given (D35) | in use |
+| Segments rendered in parallel on separate ports, with a wrong-video guard | on | 100.9 s vs 286.1 s serial, 2.84x; about 12 fps per render, unchanged with three at once | no (a serial rerun decodes identical, PSNR inf) | given (D22) | in use |
+| Frame transport PNG | png | baseline, lossless | no | not needed | in use |
+| Frame transport JPEG q92 | off | 7.5% less wall (84.1 s vs 90.9 s) | yes, every frame (mean 48.7 dB, worst 46.9 dB) | **not given** | measured on a side test only |
+| Frame skipping on page state | off | 29% less wall in parallel (71.3 s vs 100.9 s); 51 to 56% of frames identical on spike-2 scenes (3.7% on the older s0 scene) | segments 1 and 2 identical; segment 3: 574 of 1,099 frames differ (worst 61.8 dB), cause not found | **not given** | measured on a side test only; do not enable until the segment 3 difference is explained |
+| Declared still spans (the scene says "still from 12.4 s to 15.0 s", the renderer skips them without probing) | not built | not measured; would remove the 36 ms per frame page-hash check | none expected | not asked | idea, untested |
+| Project frame rate (30 now, nobody chose it) | 30 | 24 fps would render 20% fewer frames | yes (motion smoothness) | **not asked** | open question for the user |
+| Faster per-frame capture in general | n/a | the PNG screenshot takes about 190 to 225 ms per frame and dominates; the awaited seek costs about 28 ms of an 85 ms frame | depends | the user has render ideas to try | open |
+
+## Authoring
+
+| Option | Default | Measured or expected effect | Consent | Status |
+|---|---|---|---|---|
+| Parallel scene authoring: segment 1 first and alone (it sets the component kit and look), then a pool of agents, each building one segment, the next scene going to whichever agent frees up first (work queue, not fixed batches) | off | spike built segments 1 to 3 serially: 816 + 561 + 616 = 1,993 s. With 2 and 3 in parallel: about 1,432 s (28% less); the gain grows with pool size. Cost: segments built at the same time cannot reuse each other's new components, and look drift shows up later | given (D40) | agreed, **untested** |
+| Script-built trace table (a script maps every number in the narration to its source line; the agent resolves only what it cannot) | planned | reproduced 87.6% of the hand-written number-to-line mappings exactly (91.1% with adjacent lines), 0 untraced, 0.8 s; the agent still handles the 25.5% of sentences with no number and about 85 decision lines. About 80% less trace writing (an estimate); the time saved is not measured | given (D40) | built in the spike, thresholds tuned on one script only |
+| Lower thinking effort or a smaller model on mechanical stages | never | n/a | **rejected** ("playing with fire", D40) | do not propose again |
+
+## Audio and alignment
+
+| Option | Default | Measured effect | Status |
+|---|---|---|---|
+| Whole-track alignment: one transcription request for the whole narration instead of one per segment | on above 3 segments | 1 request for the 3-segment slice when forced; the tool picks per-segment mode (one request each) at 3 or fewer pending segments; a 26 min track is close to the model's 30 min word-timestamp limit | in use |
+| Audio cache keyed by segment text, so an edited segment is the only one re-synthesised | on | one changed word re-synthesised only that segment. **Gap found:** voice, model and style are not in the cache key, so changing the voice is silently ignored | cache-key fix not applied |
+
+## What the user can still try
+The user has render-speed ideas to test against the recorded baseline (see `OPTIMIZATIONS.md` rows above and the spike 2 handoff). Add each as a row with its measured effect and consent status.
