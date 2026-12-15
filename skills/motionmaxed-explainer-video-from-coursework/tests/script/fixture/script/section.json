@@ -1,0 +1,11 @@
+{
+ "source": "source.md",
+ "lines": "5-14",
+ "key_prefix": "t1",
+ "cap": 40,
+ "title": "Test section: why stacks of small kernels",
+ "video_index": 1,
+ "source_label": "the fixture source",
+ "covers": ["source.md :: Why stacks of small kernels @L5"],
+ "visual_exclude_rows": []
+}

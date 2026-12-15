@@ -1,0 +1,5 @@
+Would you rather build one big filter or a stack of small ones? {T0,A1} A convolution layer with a [[3x3]] kernel sees [[3]] pixels along each axis. {T1} A second [[3x3]] layer stacked on it sees [[5]] pixels, and a third sees [[7]]. {T2} Each layer adds [[2]] pixels. {T3} A pixel is one dot of the image. {A3}
+
+One [[7x7]] layer from [[64]] to [[64]] channels has [[200704]] weights. {T4} Three [[3x3]] layers have [[110592]] weights. {T5} That is about [[55]] percent of the large layer. {T6,A2} The difference is [[90112]] weights. {A2} So the stack is cheaper. {C}
+
+Simonyan and Zisserman built networks from [[3x3]] kernels in [[y:2015]]. {T7}
