@@ -49,5 +49,12 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 - **Known miss to carry over:** swapping one real number for another that appears on the same line passes silently; the hand tag check still catches it.
 - **Where it lives now:** the spike branch only; it moves into the skill after this test.
 
+**Concurrent direct TTS calls against one batch job** (the user consented to the test, 2026-12-15; tested; adoption not decided).
+- **Test:** the same 3 held-out segments, model `gemini-3.8-flash-lite-tts`, voice Aoede. Script `work/audio-concurrency-test/test-concurrency.mjs`, results `results.json` there.
+- **Result:** 3 direct calls fired at once finished in **9.8 s** wall (9.8, 8.2 and 8.9 s each, no 429, no errors). One batch job for the same 3 took **134.4 s**. So the audio synthesis step drops by about 124 s on this slice.
+- **Correction to earlier numbers:** stage 4's 346.8 s included two cache seeded-fault tests (one an extra batch job), which a normal run does not repeat. The recurring audio cost is closer to the one batch job, about 134 s, not 346.8 s.
+- **Not identical audio:** TTS is not deterministic. Segment 1 came out at 39.34 s (the spike), 41.71 s (direct) and 42.20 s (batch). The cache exists for this reason. Whether the direct route sounds the same as the batch route is for the user to judge (files in the test folder).
+- **Limits not hit, not known:** 3 requests in a minute passed. The tool notes that batch sidesteps the per-day request limit, and a forum post reports about 10 requests per day on the free tier (unverified). A 43-segment film fired all at once may hit per-minute limits, so a cap on concurrency and a fallback to batch on a 429 are needed. The user's tier is not known.
+
 ## What the user can still try
 The user has render-speed ideas to test against the recorded baseline (see `OPTIMIZATIONS.md` rows above and the spike 2 handoff). Add each as a row with its measured effect and consent status.
