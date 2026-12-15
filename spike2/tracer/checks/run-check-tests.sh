@@ -12,10 +12,17 @@ beat-out-of-order|F|-|-|-
 beat-uncovered|F|-|-|-
 beat-hardcoded-time|F|-|-|-
 beat-unused|F|-|-|-
+beat-word-ok|p|-|-|-
+beat-word-out-of-range|F|-|-|-
+beat-word-negative|F|-|-|-
+beat-word-untimed|F|-|-|-
+beat-word-out-of-order|F|-|-|-
 layout-overlap|p|F|p|-
 layout-offframe|p|F|p|-
 layout-small|p|F|p|-
 layout-clipped|p|F|p|-
+layout-occluded|p|F|p|-
+layout-occluded-fixed|p|p|p|-
 text-wrong-number|p|p|F|-
 text-wrong-stride|p|p|F|-
 text-unlisted-number|p|p|F|-

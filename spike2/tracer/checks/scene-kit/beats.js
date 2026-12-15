@@ -6,6 +6,11 @@
 //   B.f('kernel', 6)     -> 6 frames after that line starts (an offset is relative to a line, never a bare second)
 //   B.t('kernel')        -> seconds;   B.end('range') -> seconds at the end of the last line of the range
 //   B.duration           -> the segment window length in seconds (use it for Motion.film({ duration }))
+//   SUB-BEATS (added in stage 7b, group D3): a beat may name a WORD of its line instead of the line start:
+//     { id: 'eleven', line: 1, word: 5 }     // word 5 (0-based, script words of that line) of line 1; its time is that word's start in BEATS_INPUT
+//     B.f('eleven', 4) -> 4 frames after the word starts;   B.t('eleven') seconds;   B.end / B.fEnd of a word beat = the end of that word
+//   The word list of each line is in beats-input.json (lines[i].words: n, w, start, end, scene time). A word index outside 0..(words-1) of the line, a word the
+//   aligner could not time (start null), or word with lines:[..] all throw at load. Sub-beats of one line must be declared in word order (beat-check B8).
 // A beat that is not declared, a line that does not exist or a bare number all throw, so the scene fails at load, not at render.
 // Every id asked for is recorded in window.__beatsUsed so the beat check can tell a declared beat from a used one.
 (function () {
@@ -16,23 +21,32 @@
     if (!input || !Array.isArray(input.segments)) throw new Error('Beats.use: window.BEATS_INPUT is missing (load beats.js from the audio stage)');
     const seg = input.segments.find((s) => s.key === declared.segment);
     if (!seg) throw new Error('Beats.use: segment "' + declared.segment + '" is not in BEATS_INPUT');
-    const byId = new Map();
+    const byId = new Map(), words = new Map();
     for (const b of declared.beats) {
       if (!b || !b.id) throw new Error('Beats.use: a beat has no id');
       if ('at' in b && !('line' in b) && !('lines' in b)) throw new Error('Beats.use: beat "' + b.id + '" is a bare second (at:); declare a narration line instead');
       const r = Array.isArray(b.lines) ? b.lines : (Number.isInteger(b.line) ? [b.line, b.line] : null);
       if (!r || !r.every(Number.isInteger) || r[0] < 0 || r[1] >= seg.lines.length || r[1] < r[0])
         throw new Error('Beats.use: beat "' + b.id + '" names lines ' + JSON.stringify(b.lines || b.line) + ' but segment ' + seg.key + ' has lines 0..' + (seg.lines.length - 1));
+      if ('word' in b) {   // sub-beat inside a line: "word N of line i"
+        if (!Number.isInteger(b.line) || Array.isArray(b.lines)) throw new Error('Beats.use: beat "' + b.id + '" has word: but not a single line: (a sub-beat belongs to one line)');
+        const ws = seg.lines[b.line].words;
+        if (!Array.isArray(ws)) throw new Error('Beats.use: beats-input.json has no word times for line ' + b.line + ' (rebuild it with make_beats_input.py)');
+        if (!Number.isInteger(b.word) || b.word < 0 || b.word >= ws.length)
+          throw new Error('Beats.use: beat "' + b.id + '" names word ' + b.word + ' of line ' + b.line + ' but that line has words 0..' + (ws.length - 1));
+        if (ws[b.word].start == null) throw new Error('Beats.use: word ' + b.word + ' ("' + ws[b.word].w + '") of line ' + b.line + ' has no time (the aligner did not match it); use a neighbouring word');
+        words.set(b.id, ws[b.word]);
+      }
       byId.set(b.id, r);
     }
     window.__beatsUsed = window.__beatsUsed || [];
     const get = (id) => { const r = byId.get(id); if (!r) throw new Error('Beats: beat "' + id + '" is not declared in SCENE_BEATS'); if (!window.__beatsUsed.includes(id)) window.__beatsUsed.push(id); return r; };
     return {
       key: seg.key, duration: seg.windowDur, fps, lines: seg.lines,
-      t: (id) => seg.lines[get(id)[0]].start,
-      end: (id) => seg.lines[get(id)[1]].end,
-      f: (id, offsetFrames) => Math.round(seg.lines[get(id)[0]].start * fps) + (offsetFrames || 0),
-      fEnd: (id, offsetFrames) => Math.round(seg.lines[get(id)[1]].end * fps) + (offsetFrames || 0),
+      t: (id) => { const r = get(id), w = words.get(id); return w ? w.start : seg.lines[r[0]].start; },
+      end: (id) => { const r = get(id), w = words.get(id); return w ? w.end : seg.lines[r[1]].end; },
+      f: (id, offsetFrames) => { const r = get(id), w = words.get(id); return Math.round((w ? w.start : seg.lines[r[0]].start) * fps) + (offsetFrames || 0); },
+      fEnd: (id, offsetFrames) => { const r = get(id), w = words.get(id); return Math.round((w ? w.end : seg.lines[r[1]].end) * fps) + (offsetFrames || 0); },
     };
   }
   window.Beats = { use };

@@ -12,6 +12,7 @@
 //   an HTML scene or beats-input.json, so this tool adapts the input and promotes those two warnings to failures.
 // Layer 2 (added here): the scene must load without throwing; every declared beat id must be USED (Beats.f / Beats.t was called for it); the resolved
 //   time must equal the line start in beats-input.json.
+// Sub-beats (added in 7b): B8 names a word index outside its line (or an untimed word, or lines:[..] with word:), B9 sub-beats of one line out of word order.
 // Layer 3 (added here, the shift test): the scene is loaded again with every line time shifted by +2.0 s (BEATS_INPUT replaced by the shifted copy). A scene that
 //   really hangs its animation on the beats looks the same 2.0 s later at every sample; an element timed by a bare number does not. Differences are reported.
 // Exit 0 pass, 1 any failure, 2 bad usage.
@@ -74,6 +75,23 @@ try {
       const want = seg.lines[b.line].start;
       if (Math.abs(b.at - want) > 0.0005) fail('B5', `beat ${b.id}: resolved ${b.at} s but beats-input.json line ${b.line} starts at ${want} s`);
       table.push({ id: b.id, lines: b.lines, at: b.at, text: b.text });
+    }
+  }
+  // ---------- sub-beats (added in stage 7b, group D3): a beat that names "word N of line i"
+  //   B8: the word index must exist in that line's word list (0..n-1), the line must be a single line, and the word must have a time.
+  //   B9: sub-beats of one line must be declared in word order (the same rule as line order, one level down).
+  {
+    const lastWord = new Map();
+    for (const b of declared.beats) {
+      if (!('word' in b)) continue;
+      const ws = Number.isInteger(b.line) && seg.lines[b.line] ? seg.lines[b.line].words : null;
+      if (!Number.isInteger(b.line) || Array.isArray(b.lines)) { fail('B8', `sub-beat "${b.id}" has word: ${b.word} but is not on one line (line: i is required, lines: [...] is not allowed)`); continue; }
+      if (!ws) { fail('B8', `sub-beat "${b.id}": line ${b.line} has no word list in beats-input.json (rebuild it with make_beats_input.py)`); continue; }
+      if (!Number.isInteger(b.word) || b.word < 0 || b.word >= ws.length) { fail('B8', `sub-beat "${b.id}" names word ${b.word} of line ${b.line}, but that line has words 0..${ws.length - 1} ("${seg.lines[b.line].text.slice(0, 40)}...")`); continue; }
+      if (ws[b.word].start == null) { fail('B8', `sub-beat "${b.id}": word ${b.word} ("${ws[b.word].w}") of line ${b.line} has no aligned time; name a neighbouring word`); continue; }
+      if (lastWord.has(b.line) && b.word < lastWord.get(b.line).word) fail('B9', `sub-beat "${b.id}" (word ${b.word} of line ${b.line}) is declared after "${lastWord.get(b.line).id}" (word ${lastWord.get(b.line).word}) of the same line: declare sub-beats in word order`);
+      lastWord.set(b.line, { id: b.id, word: b.word });
+      table.push({ id: b.id + ' (word)', lines: [b.line, b.line], at: ws[b.word].start, text: `word ${b.word} "${ws[b.word].w}" of: ${seg.lines[b.line].text}` });
     }
   }
   // ---------- layer 2: used?

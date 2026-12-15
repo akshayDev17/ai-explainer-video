@@ -96,6 +96,17 @@ F['beat-hardcoded-time'] = seg1(title='beat declared by line but the tween uses 
     js_replace={"M.enter('#k11', { at: B.f('kernel11', 6)": "B.f('kernel11'); M.enter('#k11', { at: 213"})
 F['beat-unused'] = seg1(title='a declared beat is never used by the scene (must be rejected)',
     js_replace={"M.enter('#weights', { at: B.f('weights')": "M.enter('#weights', { at: 300"})
+# ---- SUB-BEAT fixtures (added in stage 7b, group D3): "word N of line i" declared instead of hand-typed frame offsets
+def _decl(extra):   # the clean declaration of segment 1 plus sub-beats on line 1 (listed in line order, so after kernel11)
+    base = ['{ id: "title", line: 0 }', '{ id: "kernel11", line: 1 }'] + extra + ['{ id: "weights", line: 2 }', '{ id: "jump", line: 3 }', '{ id: "question", line: 4 }', '{ id: "choice", line: 5 }']
+    return '{ segment: "m08s3-01", beats: [%s], allow: [] }' % ', '.join(base)
+_WORD_USE = {"M.enter('#k11', { at: B.f('kernel11', 6)": "M.enter('#k11', { at: B.f('eleven', 2)"}
+F['beat-word-ok'] = seg1(title='sub-beat: word 5 of line 1, used by the scene (must pass)', declared=_decl(['{ id: "eleven", line: 1, word: 5 }']), js_replace=_WORD_USE)
+F['beat-word-out-of-range'] = seg1(title='sub-beat names word 40 of a line that has 20 words (must be rejected)', declared=_decl(['{ id: "eleven", line: 1, word: 40 }']), js_replace=_WORD_USE)
+F['beat-word-negative'] = seg1(title='sub-beat names word -1 (must be rejected)', declared=_decl(['{ id: "eleven", line: 1, word: -1 }']), js_replace=_WORD_USE)
+F['beat-word-untimed'] = seg1(title='sub-beat names word 7 of line 1, which the aligner could not time (must be rejected)', declared=_decl(['{ id: "eleven", line: 1, word: 7 }']), js_replace=_WORD_USE)
+F['beat-word-out-of-order'] = seg1(title='two sub-beats of one line declared in reverse word order (must be rejected)', declared=_decl(['{ id: "late", line: 1, word: 12 }', '{ id: "eleven", line: 1, word: 5 }']),
+    js_replace=_WORD_USE, extra_js="M.enter('#stride', { at: B.f('late', 0), frames: 12, from: { opacity: 0 } });")
 # ---- layout faults
 F['layout-overlap'] = seg1(title='two labels overlap (must fail)', html_extra='<div id="clash" class="abs t-body" style="left:900px;top:430px">stride 4 pixels per step</div>',
     extra_js="M.enter('#clash', { at: B.f('kernel11', 16), frames: 12, from: { opacity: 0 } });")
@@ -105,6 +116,13 @@ F['layout-small'] = seg1(title='text smaller than 28 px (must fail)', html_extra
     extra_js="M.enter('#tiny', { at: B.f('jump'), frames: 12, from: { opacity: 0 } });")
 F['layout-clipped'] = seg1(title='text clipped by its container (must fail)', html_extra='<div id="box" style="position:absolute;left:860px;top:960px;width:200px;height:40px;overflow:hidden"><div id="long" class="abs t-body" style="left:0;top:0">weights are learned numbers</div></div>',
     extra_js="M.enter('#box', { at: B.f('weights'), frames: 12, from: { opacity: 0 } });")
+# ---- OCCLUSION fixtures (added in stage 7b, group D3): the segment-1 draft-1 defect. The label is static markup; the "image" is built in script and so is
+# appended later in the DOM, and paints over it. All other checks passed that draft; the occlusion test must fail it and pass the z-index fix.
+_OCC_JS = "const ph = document.createElement('div'); ph.id = 'photo'; ph.style.cssText = 'position:absolute;left:1360px;top:500px;width:360px;height:120px;background:var(--px-1)'; document.getElementById('main').appendChild(ph);\nM.enter('#photo', { at: B.f('weights'), frames: 10, ease: 'softLand', from: { opacity: 0 } });\nM.enter('#lab', { at: B.f('weights'), frames: 12, ease: 'softLand', from: { opacity: 0 } });"
+F['layout-occluded'] = seg1(title='a label painted under an image built later in script (segment 1 draft 1 defect; must fail)',
+    html_extra='<div id="lab" class="abs t-body" style="left:1400px;top:540px">weights</div>', extra_js=_OCC_JS)
+F['layout-occluded-fixed'] = seg1(title='the same with z-index on the label (must pass)',
+    html_extra='<div id="lab" class="abs t-body" style="left:1400px;top:540px;z-index:5">weights</div>', extra_js=_OCC_JS)
 # ---- text faults (all use the clean layout)
 F['text-wrong-number'] = seg1(title='11 x 12 instead of 11 x 11 (must fail)', kernel_text='11 × 12 kernel')
 F['text-wrong-stride'] = seg1(title='stride 5 instead of stride 4 (must fail)', stride_text='stride 5')

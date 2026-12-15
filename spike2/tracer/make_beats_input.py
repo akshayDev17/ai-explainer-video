@@ -42,6 +42,14 @@ for idx, seg in enumerate(script['segments']):
     for i in range(1, len(rep)):            # force monotonic, never overlapping
         if rep[i]['wavStart'] < rep[i-1]['wavEnd']: rep[i]['wavStart'] = rep[i-1]['wavEnd']
         if rep[i]['wavEnd'] < rep[i]['wavStart']: rep[i]['wavEnd'] = rep[i]['wavStart']
+    # WORD TIMES (added in stage 7b, group D3): per line, one entry per SCRIPT word of the line, n = 0-based index inside the line, start/end in SCENE time
+    # (aligned transcript time + lead). A script word the aligner could not match has start/end null: a scene cannot hang a sub-beat on it (Beats.use throws).
+    script_words = seg['text'].split()
+    by_si = {w['si']: w for w in words if w['si'] >= 0}
+    for r in rep:
+        r['words'] = [{'n': si - r['wordFrom'], 'w': script_words[si],
+                       'start': round(by_si[si]['s'] + LEAD, 3) if si in by_si else None,
+                       'end': round(by_si[si]['e'] + LEAD, 3) if si in by_si else None} for si in range(r['wordFrom'], r['wordTo'] + 1)]
     for r in rep:
         r['start'] = round(r['wavStart'] + LEAD, 3); r['end'] = round(r['wavEnd'] + LEAD, 3)   # scene time (relative to the window start t0)
         cmp_rows.append((k, r['line'], round(r['wavStart'] - r['toolStart'], 3), round(r['wavEnd'] - r['toolEnd'], 3)))

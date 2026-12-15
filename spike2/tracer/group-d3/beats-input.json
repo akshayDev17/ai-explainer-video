@@ -1,0 +1,2037 @@
+{
+ "note": "PROTOTYPE - throwaway. Times in seconds. t0/t1 = the segment render window on the GLOBAL timeline of this 3-segment slice (windows tile: t1 of one = t0 of the next; last t1 = track total). A line carries start/end in SCENE time = relative to t0 (what a scene anchors beats to; = wavStart + lead) and wavStart/wavEnd = relative to the segment WAV start (the speech). lead = silence before the speech inside the window; gap = silence between segments; tail = silence after the last. line index = sentence index in the segment text (script punctuation decides sentence ends).",
+ "video": "08",
+ "slice": [
+  "m08s3-01",
+  "m08s3-02",
+  "m08s3-03"
+ ],
+ "voice": "Aoede",
+ "ttsModel": "gemini-3.8-flash-lite-tts",
+ "lead": 0.6,
+ "gap": 0.75,
+ "tail": 1.6,
+ "total": 112.130068,
+ "segments": [
+  {
+   "key": "m08s3-01",
+   "index": 0,
+   "t0": 0,
+   "t1": 40.09,
+   "windowDur": 40.09,
+   "speechStart": 0.6,
+   "speechEnd": 39.94,
+   "speechDur": 39.34,
+   "lead": 0.6,
+   "scriptWords": 99,
+   "alignedWords": 96,
+   "coverage": 0.9697,
+   "lines": [
+    {
+     "line": 0,
+     "text": "This video covers ZFNet and VGG: smaller kernels, more depth.",
+     "wavStart": 0.1,
+     "wavEnd": 5.5,
+     "wordFrom": 0,
+     "wordTo": 9,
+     "nScriptWords": 10,
+     "nMatched": 10,
+     "toolStart": 0.1,
+     "toolEnd": 5.5,
+     "words": [
+      {
+       "n": 0,
+       "w": "This",
+       "start": 0.7,
+       "end": 1.0
+      },
+      {
+       "n": 1,
+       "w": "video",
+       "start": 1.0,
+       "end": 1.3
+      },
+      {
+       "n": 2,
+       "w": "covers",
+       "start": 1.3,
+       "end": 1.8
+      },
+      {
+       "n": 3,
+       "w": "ZFNet",
+       "start": 1.9,
+       "end": 2.8
+      },
+      {
+       "n": 4,
+       "w": "and",
+       "start": 2.8,
+       "end": 3.0
+      },
+      {
+       "n": 5,
+       "w": "VGG:",
+       "start": 3.0,
+       "end": 3.6
+      },
+      {
+       "n": 6,
+       "w": "smaller",
+       "start": 4.2,
+       "end": 4.7
+      },
+      {
+       "n": 7,
+       "w": "kernels,",
+       "start": 4.7,
+       "end": 5.3
+      },
+      {
+       "n": 8,
+       "w": "more",
+       "start": 5.4,
+       "end": 5.7
+      },
+      {
+       "n": 9,
+       "w": "depth.",
+       "start": 5.7,
+       "end": 6.1
+      }
+     ],
+     "start": 0.7,
+     "end": 6.1
+    },
+    {
+     "line": 1,
+     "text": "AlexNet's first layer used kernels eleven by eleven pixels in size, moving across the image with a stride of four.",
+     "wavStart": 6.5,
+     "wavEnd": 13.5,
+     "wordFrom": 10,
+     "wordTo": 29,
+     "nScriptWords": 20,
+     "nMatched": 19,
+     "toolStart": 6.5,
+     "toolEnd": 13.5,
+     "words": [
+      {
+       "n": 0,
+       "w": "AlexNet's",
+       "start": 7.1,
+       "end": 7.7
+      },
+      {
+       "n": 1,
+       "w": "first",
+       "start": 7.7,
+       "end": 8.0
+      },
+      {
+       "n": 2,
+       "w": "layer",
+       "start": 8.0,
+       "end": 8.4
+      },
+      {
+       "n": 3,
+       "w": "used",
+       "start": 8.4,
+       "end": 8.7
+      },
+      {
+       "n": 4,
+       "w": "kernels",
+       "start": 8.7,
+       "end": 9.2
+      },
+      {
+       "n": 5,
+       "w": "eleven",
+       "start": 9.2,
+       "end": 9.8
+      },
+      {
+       "n": 6,
+       "w": "by",
+       "start": 9.8,
+       "end": 9.9
+      },
+      {
+       "n": 7,
+       "w": "eleven",
+       "start": null,
+       "end": null
+      },
+      {
+       "n": 8,
+       "w": "pixels",
+       "start": 10.1,
+       "end": 10.7
+      },
+      {
+       "n": 9,
+       "w": "in",
+       "start": 10.7,
+       "end": 10.9
+      },
+      {
+       "n": 10,
+       "w": "size,",
+       "start": 10.9,
+       "end": 11.4
+      },
+      {
+       "n": 11,
+       "w": "moving",
+       "start": 11.5,
+       "end": 11.8
+      },
+      {
+       "n": 12,
+       "w": "across",
+       "start": 11.8,
+       "end": 12.3
+      },
+      {
+       "n": 13,
+       "w": "the",
+       "start": 12.3,
+       "end": 12.5
+      },
+      {
+       "n": 14,
+       "w": "image",
+       "start": 12.5,
+       "end": 12.8
+      },
+      {
+       "n": 15,
+       "w": "with",
+       "start": 12.8,
+       "end": 13.0
+      },
+      {
+       "n": 16,
+       "w": "a",
+       "start": 13.0,
+       "end": 13.05
+      },
+      {
+       "n": 17,
+       "w": "stride",
+       "start": 13.05,
+       "end": 13.5
+      },
+      {
+       "n": 18,
+       "w": "of",
+       "start": 13.5,
+       "end": 13.7
+      },
+      {
+       "n": 19,
+       "w": "four.",
+       "start": 13.7,
+       "end": 14.1
+      }
+     ],
+     "start": 7.1,
+     "end": 14.1
+    },
+    {
+     "line": 2,
+     "text": "A kernel is a small grid of learned numbers, called weights, that slides across the image and produces one output number at every position it visits.",
+     "wavStart": 14.2,
+     "wavEnd": 23.4,
+     "wordFrom": 30,
+     "wordTo": 55,
+     "nScriptWords": 26,
+     "nMatched": 26,
+     "toolStart": 14.2,
+     "toolEnd": 23.4,
+     "words": [
+      {
+       "n": 0,
+       "w": "A",
+       "start": 14.8,
+       "end": 14.85
+      },
+      {
+       "n": 1,
+       "w": "kernel",
+       "start": 14.85,
+       "end": 15.3
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": 15.3,
+       "end": 15.5
+      },
+      {
+       "n": 3,
+       "w": "a",
+       "start": 15.5,
+       "end": 15.6
+      },
+      {
+       "n": 4,
+       "w": "small",
+       "start": 15.6,
+       "end": 16.1
+      },
+      {
+       "n": 5,
+       "w": "grid",
+       "start": 16.1,
+       "end": 16.4
+      },
+      {
+       "n": 6,
+       "w": "of",
+       "start": 16.4,
+       "end": 16.6
+      },
+      {
+       "n": 7,
+       "w": "learned",
+       "start": 16.6,
+       "end": 17.0
+      },
+      {
+       "n": 8,
+       "w": "numbers,",
+       "start": 17.0,
+       "end": 17.6
+      },
+      {
+       "n": 9,
+       "w": "called",
+       "start": 17.6,
+       "end": 17.9
+      },
+      {
+       "n": 10,
+       "w": "weights,",
+       "start": 17.9,
+       "end": 18.4
+      },
+      {
+       "n": 11,
+       "w": "that",
+       "start": 18.7,
+       "end": 18.9
+      },
+      {
+       "n": 12,
+       "w": "slides",
+       "start": 18.9,
+       "end": 19.2
+      },
+      {
+       "n": 13,
+       "w": "across",
+       "start": 19.2,
+       "end": 19.6
+      },
+      {
+       "n": 14,
+       "w": "the",
+       "start": 19.6,
+       "end": 19.8
+      },
+      {
+       "n": 15,
+       "w": "image",
+       "start": 19.8,
+       "end": 20.3
+      },
+      {
+       "n": 16,
+       "w": "and",
+       "start": 20.4,
+       "end": 20.6
+      },
+      {
+       "n": 17,
+       "w": "produces",
+       "start": 20.6,
+       "end": 21.1
+      },
+      {
+       "n": 18,
+       "w": "one",
+       "start": 21.1,
+       "end": 21.5
+      },
+      {
+       "n": 19,
+       "w": "output",
+       "start": 21.5,
+       "end": 21.8
+      },
+      {
+       "n": 20,
+       "w": "number",
+       "start": 21.8,
+       "end": 22.3
+      },
+      {
+       "n": 21,
+       "w": "at",
+       "start": 22.3,
+       "end": 22.5
+      },
+      {
+       "n": 22,
+       "w": "every",
+       "start": 22.5,
+       "end": 22.8
+      },
+      {
+       "n": 23,
+       "w": "position",
+       "start": 22.8,
+       "end": 23.3
+      },
+      {
+       "n": 24,
+       "w": "it",
+       "start": 23.3,
+       "end": 23.5
+      },
+      {
+       "n": 25,
+       "w": "visits.",
+       "start": 23.5,
+       "end": 24.0
+      }
+     ],
+     "start": 14.8,
+     "end": 24.0
+    },
+    {
+     "line": 3,
+     "text": "The stride is how many pixels the kernel jumps between one position and the next.",
+     "wavStart": 24.1,
+     "wavEnd": 28.6,
+     "wordFrom": 56,
+     "wordTo": 70,
+     "nScriptWords": 15,
+     "nMatched": 15,
+     "toolStart": 24.1,
+     "toolEnd": 28.6,
+     "words": [
+      {
+       "n": 0,
+       "w": "The",
+       "start": 24.7,
+       "end": 24.8
+      },
+      {
+       "n": 1,
+       "w": "stride",
+       "start": 24.8,
+       "end": 25.3
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": 25.3,
+       "end": 25.6
+      },
+      {
+       "n": 3,
+       "w": "how",
+       "start": 25.6,
+       "end": 25.7
+      },
+      {
+       "n": 4,
+       "w": "many",
+       "start": 25.7,
+       "end": 25.9
+      },
+      {
+       "n": 5,
+       "w": "pixels",
+       "start": 25.9,
+       "end": 26.4
+      },
+      {
+       "n": 6,
+       "w": "the",
+       "start": 26.4,
+       "end": 26.5
+      },
+      {
+       "n": 7,
+       "w": "kernel",
+       "start": 26.5,
+       "end": 26.8
+      },
+      {
+       "n": 8,
+       "w": "jumps",
+       "start": 26.8,
+       "end": 27.2
+      },
+      {
+       "n": 9,
+       "w": "between",
+       "start": 27.2,
+       "end": 27.7
+      },
+      {
+       "n": 10,
+       "w": "one",
+       "start": 27.7,
+       "end": 27.9
+      },
+      {
+       "n": 11,
+       "w": "position",
+       "start": 27.9,
+       "end": 28.5
+      },
+      {
+       "n": 12,
+       "w": "and",
+       "start": 28.6,
+       "end": 28.7
+      },
+      {
+       "n": 13,
+       "w": "the",
+       "start": 28.7,
+       "end": 28.75
+      },
+      {
+       "n": 14,
+       "w": "next.",
+       "start": 28.75,
+       "end": 29.2
+      }
+     ],
+     "start": 24.7,
+     "end": 29.2
+    },
+    {
+     "line": 4,
+     "text": "So here is the question this video answers.",
+     "wavStart": 29.4,
+     "wavEnd": 31.6,
+     "wordFrom": 71,
+     "wordTo": 78,
+     "nScriptWords": 8,
+     "nMatched": 6,
+     "toolStart": 29.4,
+     "toolEnd": 31.6,
+     "words": [
+      {
+       "n": 0,
+       "w": "So",
+       "start": 30.0,
+       "end": 30.2
+      },
+      {
+       "n": 1,
+       "w": "here",
+       "start": null,
+       "end": null
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": null,
+       "end": null
+      },
+      {
+       "n": 3,
+       "w": "the",
+       "start": 30.6,
+       "end": 30.7
+      },
+      {
+       "n": 4,
+       "w": "question",
+       "start": 30.7,
+       "end": 31.2
+      },
+      {
+       "n": 5,
+       "w": "this",
+       "start": 31.2,
+       "end": 31.3
+      },
+      {
+       "n": 6,
+       "w": "video",
+       "start": 31.3,
+       "end": 31.7
+      },
+      {
+       "n": 7,
+       "w": "answers.",
+       "start": 31.7,
+       "end": 32.2
+      }
+     ],
+     "start": 30.0,
+     "end": 32.2
+    },
+    {
+     "line": 5,
+     "text": "Did a network need large kernels to see far, or could stacks of small ones see as far, for less?",
+     "wavStart": 32.4,
+     "wavEnd": 39.3,
+     "wordFrom": 79,
+     "wordTo": 98,
+     "nScriptWords": 20,
+     "nMatched": 20,
+     "toolStart": 32.4,
+     "toolEnd": 39.3,
+     "words": [
+      {
+       "n": 0,
+       "w": "Did",
+       "start": 33.0,
+       "end": 33.4
+      },
+      {
+       "n": 1,
+       "w": "a",
+       "start": 33.4,
+       "end": 33.45
+      },
+      {
+       "n": 2,
+       "w": "network",
+       "start": 33.45,
+       "end": 33.9
+      },
+      {
+       "n": 3,
+       "w": "need",
+       "start": 33.9,
+       "end": 34.2
+      },
+      {
+       "n": 4,
+       "w": "large",
+       "start": 34.2,
+       "end": 34.5
+      },
+      {
+       "n": 5,
+       "w": "kernels",
+       "start": 34.5,
+       "end": 35.0
+      },
+      {
+       "n": 6,
+       "w": "to",
+       "start": 35.0,
+       "end": 35.1
+      },
+      {
+       "n": 7,
+       "w": "see",
+       "start": 35.1,
+       "end": 35.3
+      },
+      {
+       "n": 8,
+       "w": "far,",
+       "start": 35.3,
+       "end": 35.8
+      },
+      {
+       "n": 9,
+       "w": "or",
+       "start": 36.2,
+       "end": 36.6
+      },
+      {
+       "n": 10,
+       "w": "could",
+       "start": 36.6,
+       "end": 36.8
+      },
+      {
+       "n": 11,
+       "w": "stacks",
+       "start": 36.8,
+       "end": 37.3
+      },
+      {
+       "n": 12,
+       "w": "of",
+       "start": 37.3,
+       "end": 37.4
+      },
+      {
+       "n": 13,
+       "w": "small",
+       "start": 37.4,
+       "end": 37.8
+      },
+      {
+       "n": 14,
+       "w": "ones",
+       "start": 37.8,
+       "end": 38.3
+      },
+      {
+       "n": 15,
+       "w": "see",
+       "start": 38.3,
+       "end": 38.5
+      },
+      {
+       "n": 16,
+       "w": "as",
+       "start": 38.5,
+       "end": 38.6
+      },
+      {
+       "n": 17,
+       "w": "far,",
+       "start": 38.6,
+       "end": 39.1
+      },
+      {
+       "n": 18,
+       "w": "for",
+       "start": 39.3,
+       "end": 39.4
+      },
+      {
+       "n": 19,
+       "w": "less?",
+       "start": 39.4,
+       "end": 39.9
+      }
+     ],
+     "start": 33.0,
+     "end": 39.9
+    }
+   ]
+  },
+  {
+   "key": "m08s3-02",
+   "index": 1,
+   "t0": 40.09,
+   "t1": 75.51,
+   "windowDur": 35.42,
+   "speechStart": 40.69,
+   "speechEnd": 75.36,
+   "speechDur": 34.67,
+   "lead": 0.6,
+   "scriptWords": 99,
+   "alignedWords": 98,
+   "coverage": 0.9899,
+   "lines": [
+    {
+     "line": 0,
+     "text": "First, the setting, so that every number later in this video is unambiguous.",
+     "wavStart": 0.11,
+     "wavEnd": 5.01,
+     "wordFrom": 0,
+     "wordTo": 12,
+     "nScriptWords": 13,
+     "nMatched": 13,
+     "toolStart": 0.11,
+     "toolEnd": 5.01,
+     "words": [
+      {
+       "n": 0,
+       "w": "First,",
+       "start": 0.71,
+       "end": 1.31
+      },
+      {
+       "n": 1,
+       "w": "the",
+       "start": 1.31,
+       "end": 1.51
+      },
+      {
+       "n": 2,
+       "w": "setting,",
+       "start": 1.51,
+       "end": 2.01
+      },
+      {
+       "n": 3,
+       "w": "so",
+       "start": 2.31,
+       "end": 2.41
+      },
+      {
+       "n": 4,
+       "w": "that",
+       "start": 2.41,
+       "end": 2.71
+      },
+      {
+       "n": 5,
+       "w": "every",
+       "start": 2.71,
+       "end": 3.11
+      },
+      {
+       "n": 6,
+       "w": "number",
+       "start": 3.11,
+       "end": 3.51
+      },
+      {
+       "n": 7,
+       "w": "later",
+       "start": 3.51,
+       "end": 3.91
+      },
+      {
+       "n": 8,
+       "w": "in",
+       "start": 3.91,
+       "end": 4.01
+      },
+      {
+       "n": 9,
+       "w": "this",
+       "start": 4.01,
+       "end": 4.11
+      },
+      {
+       "n": 10,
+       "w": "video",
+       "start": 4.11,
+       "end": 4.61
+      },
+      {
+       "n": 11,
+       "w": "is",
+       "start": 4.61,
+       "end": 4.81
+      },
+      {
+       "n": 12,
+       "w": "unambiguous.",
+       "start": 4.81,
+       "end": 5.61
+      }
+     ],
+     "start": 0.71,
+     "end": 5.61
+    },
+    {
+     "line": 1,
+     "text": "A stack is a row of convolution layers, and I will call the number of layers in it m.",
+     "wavStart": 5.51,
+     "wavEnd": 11.11,
+     "wordFrom": 13,
+     "wordTo": 31,
+     "nScriptWords": 19,
+     "nMatched": 19,
+     "toolStart": 5.51,
+     "toolEnd": 11.11,
+     "words": [
+      {
+       "n": 0,
+       "w": "A",
+       "start": 6.11,
+       "end": 6.21
+      },
+      {
+       "n": 1,
+       "w": "stack",
+       "start": 6.21,
+       "end": 6.91
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": 7.01,
+       "end": 7.21
+      },
+      {
+       "n": 3,
+       "w": "a",
+       "start": 7.21,
+       "end": 7.31
+      },
+      {
+       "n": 4,
+       "w": "row",
+       "start": 7.31,
+       "end": 7.61
+      },
+      {
+       "n": 5,
+       "w": "of",
+       "start": 7.61,
+       "end": 7.81
+      },
+      {
+       "n": 6,
+       "w": "convolution",
+       "start": 7.81,
+       "end": 8.51
+      },
+      {
+       "n": 7,
+       "w": "layers,",
+       "start": 8.51,
+       "end": 9.01
+      },
+      {
+       "n": 8,
+       "w": "and",
+       "start": 9.41,
+       "end": 9.51
+      },
+      {
+       "n": 9,
+       "w": "I",
+       "start": 9.51,
+       "end": 9.61
+      },
+      {
+       "n": 10,
+       "w": "will",
+       "start": 9.61,
+       "end": 9.71
+      },
+      {
+       "n": 11,
+       "w": "call",
+       "start": 9.71,
+       "end": 9.91
+      },
+      {
+       "n": 12,
+       "w": "the",
+       "start": 9.91,
+       "end": 10.01
+      },
+      {
+       "n": 13,
+       "w": "number",
+       "start": 10.01,
+       "end": 10.41
+      },
+      {
+       "n": 14,
+       "w": "of",
+       "start": 10.41,
+       "end": 10.51
+      },
+      {
+       "n": 15,
+       "w": "layers",
+       "start": 10.51,
+       "end": 10.91
+      },
+      {
+       "n": 16,
+       "w": "in",
+       "start": 10.91,
+       "end": 11.01
+      },
+      {
+       "n": 17,
+       "w": "it",
+       "start": 11.01,
+       "end": 11.31
+      },
+      {
+       "n": 18,
+       "w": "m.",
+       "start": 11.41,
+       "end": 11.71
+      }
+     ],
+     "start": 6.11,
+     "end": 11.71
+    },
+    {
+     "line": 2,
+     "text": "Each layer in the stack has a kernel of size three by three, a stride of one, and a padding of one.",
+     "wavStart": 11.91,
+     "wavEnd": 18.41,
+     "wordFrom": 32,
+     "wordTo": 53,
+     "nScriptWords": 22,
+     "nMatched": 22,
+     "toolStart": 11.91,
+     "toolEnd": 18.41,
+     "words": [
+      {
+       "n": 0,
+       "w": "Each",
+       "start": 12.51,
+       "end": 12.71
+      },
+      {
+       "n": 1,
+       "w": "layer",
+       "start": 12.71,
+       "end": 13.11
+      },
+      {
+       "n": 2,
+       "w": "in",
+       "start": 13.11,
+       "end": 13.21
+      },
+      {
+       "n": 3,
+       "w": "the",
+       "start": 13.21,
+       "end": 13.26
+      },
+      {
+       "n": 4,
+       "w": "stack",
+       "start": 13.26,
+       "end": 13.81
+      },
+      {
+       "n": 5,
+       "w": "has",
+       "start": 13.91,
+       "end": 14.11
+      },
+      {
+       "n": 6,
+       "w": "a",
+       "start": 14.11,
+       "end": 14.21
+      },
+      {
+       "n": 7,
+       "w": "kernel",
+       "start": 14.21,
+       "end": 14.71
+      },
+      {
+       "n": 8,
+       "w": "of",
+       "start": 14.71,
+       "end": 14.81
+      },
+      {
+       "n": 9,
+       "w": "size",
+       "start": 14.81,
+       "end": 15.31
+      },
+      {
+       "n": 10,
+       "w": "three",
+       "start": 15.31,
+       "end": 15.51
+      },
+      {
+       "n": 11,
+       "w": "by",
+       "start": 15.51,
+       "end": 15.71
+      },
+      {
+       "n": 12,
+       "w": "three,",
+       "start": 15.71,
+       "end": 16.11
+      },
+      {
+       "n": 13,
+       "w": "a",
+       "start": 16.51,
+       "end": 16.61
+      },
+      {
+       "n": 14,
+       "w": "stride",
+       "start": 16.61,
+       "end": 16.91
+      },
+      {
+       "n": 15,
+       "w": "of",
+       "start": 16.91,
+       "end": 17.01
+      },
+      {
+       "n": 16,
+       "w": "one,",
+       "start": 17.01,
+       "end": 17.41
+      },
+      {
+       "n": 17,
+       "w": "and",
+       "start": 17.71,
+       "end": 17.91
+      },
+      {
+       "n": 18,
+       "w": "a",
+       "start": 17.91,
+       "end": 17.96
+      },
+      {
+       "n": 19,
+       "w": "padding",
+       "start": 17.96,
+       "end": 18.51
+      },
+      {
+       "n": 20,
+       "w": "of",
+       "start": 18.51,
+       "end": 18.71
+      },
+      {
+       "n": 21,
+       "w": "one.",
+       "start": 18.71,
+       "end": 19.01
+      }
+     ],
+     "start": 12.51,
+     "end": 19.01
+    },
+    {
+     "line": 3,
+     "text": "Padding means a border of extra pixels is added around the map, so that with this setting the output keeps the same size as the input.",
+     "wavStart": 19.11,
+     "wavEnd": 27.41,
+     "wordFrom": 54,
+     "wordTo": 79,
+     "nScriptWords": 26,
+     "nMatched": 25,
+     "toolStart": 19.11,
+     "toolEnd": 27.41,
+     "words": [
+      {
+       "n": 0,
+       "w": "Padding",
+       "start": 19.71,
+       "end": 20.21
+      },
+      {
+       "n": 1,
+       "w": "means",
+       "start": 20.21,
+       "end": 20.61
+      },
+      {
+       "n": 2,
+       "w": "a",
+       "start": 20.61,
+       "end": 20.71
+      },
+      {
+       "n": 3,
+       "w": "border",
+       "start": 20.71,
+       "end": 21.11
+      },
+      {
+       "n": 4,
+       "w": "of",
+       "start": 21.11,
+       "end": 21.41
+      },
+      {
+       "n": 5,
+       "w": "extra",
+       "start": 21.41,
+       "end": 21.71
+      },
+      {
+       "n": 6,
+       "w": "pixels",
+       "start": 21.71,
+       "end": 22.31
+      },
+      {
+       "n": 7,
+       "w": "is",
+       "start": 22.31,
+       "end": 22.51
+      },
+      {
+       "n": 8,
+       "w": "added",
+       "start": 22.51,
+       "end": 22.91
+      },
+      {
+       "n": 9,
+       "w": "around",
+       "start": 22.91,
+       "end": 23.11
+      },
+      {
+       "n": 10,
+       "w": "the",
+       "start": 23.11,
+       "end": 23.21
+      },
+      {
+       "n": 11,
+       "w": "map,",
+       "start": 23.21,
+       "end": 23.71
+      },
+      {
+       "n": 12,
+       "w": "so",
+       "start": 23.91,
+       "end": 24.01
+      },
+      {
+       "n": 13,
+       "w": "that",
+       "start": 24.01,
+       "end": 24.31
+      },
+      {
+       "n": 14,
+       "w": "with",
+       "start": 24.31,
+       "end": 24.41
+      },
+      {
+       "n": 15,
+       "w": "this",
+       "start": 24.41,
+       "end": 24.61
+      },
+      {
+       "n": 16,
+       "w": "setting",
+       "start": 24.61,
+       "end": 25.11
+      },
+      {
+       "n": 17,
+       "w": "the",
+       "start": 25.31,
+       "end": 25.51
+      },
+      {
+       "n": 18,
+       "w": "output",
+       "start": 25.51,
+       "end": 25.91
+      },
+      {
+       "n": 19,
+       "w": "keeps",
+       "start": null,
+       "end": null
+      },
+      {
+       "n": 20,
+       "w": "the",
+       "start": 26.21,
+       "end": 26.41
+      },
+      {
+       "n": 21,
+       "w": "same",
+       "start": 26.41,
+       "end": 26.71
+      },
+      {
+       "n": 22,
+       "w": "size",
+       "start": 26.71,
+       "end": 27.21
+      },
+      {
+       "n": 23,
+       "w": "as",
+       "start": 27.21,
+       "end": 27.41
+      },
+      {
+       "n": 24,
+       "w": "the",
+       "start": 27.41,
+       "end": 27.61
+      },
+      {
+       "n": 25,
+       "w": "input.",
+       "start": 27.61,
+       "end": 28.01
+      }
+     ],
+     "start": 19.71,
+     "end": 28.01
+    },
+    {
+     "line": 4,
+     "text": "There is no pooling inside the stack.",
+     "wavStart": 27.91,
+     "wavEnd": 29.81,
+     "wordFrom": 80,
+     "wordTo": 86,
+     "nScriptWords": 7,
+     "nMatched": 7,
+     "toolStart": 27.91,
+     "toolEnd": 29.81,
+     "words": [
+      {
+       "n": 0,
+       "w": "There",
+       "start": 28.51,
+       "end": 28.71
+      },
+      {
+       "n": 1,
+       "w": "is",
+       "start": 28.71,
+       "end": 28.81
+      },
+      {
+       "n": 2,
+       "w": "no",
+       "start": 28.81,
+       "end": 29.11
+      },
+      {
+       "n": 3,
+       "w": "pooling",
+       "start": 29.11,
+       "end": 29.51
+      },
+      {
+       "n": 4,
+       "w": "inside",
+       "start": 29.51,
+       "end": 29.91
+      },
+      {
+       "n": 5,
+       "w": "the",
+       "start": 29.91,
+       "end": 30.01
+      },
+      {
+       "n": 6,
+       "w": "stack.",
+       "start": 30.01,
+       "end": 30.41
+      }
+     ],
+     "start": 28.51,
+     "end": 30.41
+    },
+    {
+     "line": 5,
+     "text": "Every layer has C channels coming in and C channels going out.",
+     "wavStart": 30.51,
+     "wavEnd": 34.67,
+     "wordFrom": 87,
+     "wordTo": 98,
+     "nScriptWords": 12,
+     "nMatched": 12,
+     "toolStart": 30.51,
+     "toolEnd": 34.71,
+     "words": [
+      {
+       "n": 0,
+       "w": "Every",
+       "start": 31.11,
+       "end": 31.41
+      },
+      {
+       "n": 1,
+       "w": "layer",
+       "start": 31.41,
+       "end": 31.91
+      },
+      {
+       "n": 2,
+       "w": "has",
+       "start": 31.91,
+       "end": 32.31
+      },
+      {
+       "n": 3,
+       "w": "C",
+       "start": 32.31,
+       "end": 32.71
+      },
+      {
+       "n": 4,
+       "w": "channels",
+       "start": 32.71,
+       "end": 33.01
+      },
+      {
+       "n": 5,
+       "w": "coming",
+       "start": 33.01,
+       "end": 33.31
+      },
+      {
+       "n": 6,
+       "w": "in",
+       "start": 33.31,
+       "end": 33.51
+      },
+      {
+       "n": 7,
+       "w": "and",
+       "start": 33.81,
+       "end": 34.01
+      },
+      {
+       "n": 8,
+       "w": "C",
+       "start": 34.01,
+       "end": 34.21
+      },
+      {
+       "n": 9,
+       "w": "channels",
+       "start": 34.21,
+       "end": 34.71
+      },
+      {
+       "n": 10,
+       "w": "going",
+       "start": 34.71,
+       "end": 35.01
+      },
+      {
+       "n": 11,
+       "w": "out.",
+       "start": 35.01,
+       "end": 35.31
+      }
+     ],
+     "start": 31.11,
+     "end": 35.27
+    }
+   ]
+  },
+  {
+   "key": "m08s3-03",
+   "index": 2,
+   "t0": 75.51,
+   "t1": 112.13,
+   "windowDur": 36.62,
+   "speechStart": 76.11,
+   "speechEnd": 110.53,
+   "speechDur": 34.42,
+   "lead": 0.6,
+   "scriptWords": 88,
+   "alignedWords": 87,
+   "coverage": 0.9886,
+   "lines": [
+    {
+     "line": 0,
+     "text": "A channel is one of the stacked maps a layer reads or writes, like the red, green and blue maps of a colour image.",
+     "wavStart": 0.0,
+     "wavEnd": 8.09,
+     "wordFrom": 0,
+     "wordTo": 23,
+     "nScriptWords": 24,
+     "nMatched": 23,
+     "toolStart": -0.01,
+     "toolEnd": 8.09,
+     "words": [
+      {
+       "n": 0,
+       "w": "A",
+       "start": 0.59,
+       "end": 0.69
+      },
+      {
+       "n": 1,
+       "w": "channel",
+       "start": 0.69,
+       "end": 1.49
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": 1.49,
+       "end": 1.89
+      },
+      {
+       "n": 3,
+       "w": "one",
+       "start": 1.89,
+       "end": 2.09
+      },
+      {
+       "n": 4,
+       "w": "of",
+       "start": 2.09,
+       "end": 2.29
+      },
+      {
+       "n": 5,
+       "w": "the",
+       "start": 2.29,
+       "end": 2.39
+      },
+      {
+       "n": 6,
+       "w": "stacked",
+       "start": 2.39,
+       "end": 2.89
+      },
+      {
+       "n": 7,
+       "w": "maps",
+       "start": 2.89,
+       "end": 3.39
+      },
+      {
+       "n": 8,
+       "w": "a",
+       "start": 3.39,
+       "end": 3.59
+      },
+      {
+       "n": 9,
+       "w": "layer",
+       "start": 3.59,
+       "end": 3.89
+      },
+      {
+       "n": 10,
+       "w": "reads",
+       "start": 3.89,
+       "end": 4.19
+      },
+      {
+       "n": 11,
+       "w": "or",
+       "start": 4.19,
+       "end": 4.39
+      },
+      {
+       "n": 12,
+       "w": "writes,",
+       "start": 4.39,
+       "end": 4.89
+      },
+      {
+       "n": 13,
+       "w": "like",
+       "start": 5.19,
+       "end": 5.69
+      },
+      {
+       "n": 14,
+       "w": "the",
+       "start": 5.69,
+       "end": 5.79
+      },
+      {
+       "n": 15,
+       "w": "red,",
+       "start": 5.79,
+       "end": 6.29
+      },
+      {
+       "n": 16,
+       "w": "green",
+       "start": 6.29,
+       "end": 6.89
+      },
+      {
+       "n": 17,
+       "w": "and",
+       "start": 6.89,
+       "end": 7.09
+      },
+      {
+       "n": 18,
+       "w": "blue",
+       "start": 7.09,
+       "end": 7.39
+      },
+      {
+       "n": 19,
+       "w": "maps",
+       "start": 7.39,
+       "end": 7.79
+      },
+      {
+       "n": 20,
+       "w": "of",
+       "start": 7.79,
+       "end": 7.89
+      },
+      {
+       "n": 21,
+       "w": "a",
+       "start": 7.89,
+       "end": 7.94
+      },
+      {
+       "n": 22,
+       "w": "colour",
+       "start": null,
+       "end": null
+      },
+      {
+       "n": 23,
+       "w": "image.",
+       "start": 8.29,
+       "end": 8.69
+      }
+     ],
+     "start": 0.6,
+     "end": 8.69
+    },
+    {
+     "line": 1,
+     "text": "Every layer is followed by a ReLU, the rectified linear unit, which replaces each negative number by zero and keeps every other number as it is.",
+     "wavStart": 8.89,
+     "wavEnd": 18.69,
+     "wordFrom": 24,
+     "wordTo": 49,
+     "nScriptWords": 26,
+     "nMatched": 26,
+     "toolStart": 8.89,
+     "toolEnd": 18.69,
+     "words": [
+      {
+       "n": 0,
+       "w": "Every",
+       "start": 9.49,
+       "end": 9.79
+      },
+      {
+       "n": 1,
+       "w": "layer",
+       "start": 9.79,
+       "end": 10.29
+      },
+      {
+       "n": 2,
+       "w": "is",
+       "start": 10.29,
+       "end": 10.49
+      },
+      {
+       "n": 3,
+       "w": "followed",
+       "start": 10.49,
+       "end": 10.99
+      },
+      {
+       "n": 4,
+       "w": "by",
+       "start": 10.99,
+       "end": 11.29
+      },
+      {
+       "n": 5,
+       "w": "a",
+       "start": 11.29,
+       "end": 11.39
+      },
+      {
+       "n": 6,
+       "w": "ReLU,",
+       "start": 11.39,
+       "end": 11.99
+      },
+      {
+       "n": 7,
+       "w": "the",
+       "start": 12.29,
+       "end": 12.49
+      },
+      {
+       "n": 8,
+       "w": "rectified",
+       "start": 12.49,
+       "end": 13.09
+      },
+      {
+       "n": 9,
+       "w": "linear",
+       "start": 13.09,
+       "end": 13.59
+      },
+      {
+       "n": 10,
+       "w": "unit,",
+       "start": 13.59,
+       "end": 14.09
+      },
+      {
+       "n": 11,
+       "w": "which",
+       "start": 14.29,
+       "end": 14.69
+      },
+      {
+       "n": 12,
+       "w": "replaces",
+       "start": 14.69,
+       "end": 15.19
+      },
+      {
+       "n": 13,
+       "w": "each",
+       "start": 15.19,
+       "end": 15.49
+      },
+      {
+       "n": 14,
+       "w": "negative",
+       "start": 15.49,
+       "end": 15.99
+      },
+      {
+       "n": 15,
+       "w": "number",
+       "start": 15.99,
+       "end": 16.29
+      },
+      {
+       "n": 16,
+       "w": "by",
+       "start": 16.29,
+       "end": 16.49
+      },
+      {
+       "n": 17,
+       "w": "zero",
+       "start": 16.49,
+       "end": 16.99
+      },
+      {
+       "n": 18,
+       "w": "and",
+       "start": 17.19,
+       "end": 17.49
+      },
+      {
+       "n": 19,
+       "w": "keeps",
+       "start": 17.49,
+       "end": 17.79
+      },
+      {
+       "n": 20,
+       "w": "every",
+       "start": 17.79,
+       "end": 18.09
+      },
+      {
+       "n": 21,
+       "w": "other",
+       "start": 18.09,
+       "end": 18.29
+      },
+      {
+       "n": 22,
+       "w": "number",
+       "start": 18.29,
+       "end": 18.69
+      },
+      {
+       "n": 23,
+       "w": "as",
+       "start": 18.69,
+       "end": 18.89
+      },
+      {
+       "n": 24,
+       "w": "it",
+       "start": 18.89,
+       "end": 18.99
+      },
+      {
+       "n": 25,
+       "w": "is.",
+       "start": 18.99,
+       "end": 19.29
+      }
+     ],
+     "start": 9.49,
+     "end": 19.29
+    },
+    {
+     "line": 2,
+     "text": "When I count weights I leave out biases, the single extra number each filter adds.",
+     "wavStart": 19.59,
+     "wavEnd": 25.09,
+     "wordFrom": 50,
+     "wordTo": 64,
+     "nScriptWords": 15,
+     "nMatched": 15,
+     "toolStart": 19.59,
+     "toolEnd": 25.09,
+     "words": [
+      {
+       "n": 0,
+       "w": "When",
+       "start": 20.19,
+       "end": 20.29
+      },
+      {
+       "n": 1,
+       "w": "I",
+       "start": 20.29,
+       "end": 20.39
+      },
+      {
+       "n": 2,
+       "w": "count",
+       "start": 20.39,
+       "end": 20.89
+      },
+      {
+       "n": 3,
+       "w": "weights",
+       "start": 20.89,
+       "end": 21.39
+      },
+      {
+       "n": 4,
+       "w": "I",
+       "start": 21.49,
+       "end": 21.59
+      },
+      {
+       "n": 5,
+       "w": "leave",
+       "start": 21.59,
+       "end": 21.89
+      },
+      {
+       "n": 6,
+       "w": "out",
+       "start": 21.89,
+       "end": 22.09
+      },
+      {
+       "n": 7,
+       "w": "biases,",
+       "start": 22.09,
+       "end": 22.79
+      },
+      {
+       "n": 8,
+       "w": "the",
+       "start": 23.19,
+       "end": 23.29
+      },
+      {
+       "n": 9,
+       "w": "single",
+       "start": 23.29,
+       "end": 23.89
+      },
+      {
+       "n": 10,
+       "w": "extra",
+       "start": 23.89,
+       "end": 24.29
+      },
+      {
+       "n": 11,
+       "w": "number",
+       "start": 24.29,
+       "end": 24.59
+      },
+      {
+       "n": 12,
+       "w": "each",
+       "start": 24.59,
+       "end": 24.89
+      },
+      {
+       "n": 13,
+       "w": "filter",
+       "start": 24.89,
+       "end": 25.29
+      },
+      {
+       "n": 14,
+       "w": "adds.",
+       "start": 25.29,
+       "end": 25.69
+      }
+     ],
+     "start": 20.19,
+     "end": 25.69
+    },
+    {
+     "line": 3,
+     "text": "The alternative to the stack is a single layer with the same input, the same output, and padding that keeps the map size.",
+     "wavStart": 26.09,
+     "wavEnd": 34.39,
+     "wordFrom": 65,
+     "wordTo": 87,
+     "nScriptWords": 23,
+     "nMatched": 23,
+     "toolStart": 26.09,
+     "toolEnd": 34.39,
+     "words": [
+      {
+       "n": 0,
+       "w": "The",
+       "start": 26.69,
+       "end": 26.99
+      },
+      {
+       "n": 1,
+       "w": "alternative",
+       "start": 26.99,
+       "end": 27.79
+      },
+      {
+       "n": 2,
+       "w": "to",
+       "start": 27.79,
+       "end": 27.89
+      },
+      {
+       "n": 3,
+       "w": "the",
+       "start": 27.89,
+       "end": 27.99
+      },
+      {
+       "n": 4,
+       "w": "stack",
+       "start": 27.99,
+       "end": 28.59
+      },
+      {
+       "n": 5,
+       "w": "is",
+       "start": 28.79,
+       "end": 29.09
+      },
+      {
+       "n": 6,
+       "w": "a",
+       "start": 29.09,
+       "end": 29.19
+      },
+      {
+       "n": 7,
+       "w": "single",
+       "start": 29.19,
+       "end": 29.69
+      },
+      {
+       "n": 8,
+       "w": "layer",
+       "start": 29.69,
+       "end": 29.99
+      },
+      {
+       "n": 9,
+       "w": "with",
+       "start": 29.99,
+       "end": 30.19
+      },
+      {
+       "n": 10,
+       "w": "the",
+       "start": 30.19,
+       "end": 30.29
+      },
+      {
+       "n": 11,
+       "w": "same",
+       "start": 30.29,
+       "end": 30.69
+      },
+      {
+       "n": 12,
+       "w": "input,",
+       "start": 30.69,
+       "end": 31.29
+      },
+      {
+       "n": 13,
+       "w": "the",
+       "start": 31.59,
+       "end": 31.69
+      },
+      {
+       "n": 14,
+       "w": "same",
+       "start": 31.69,
+       "end": 31.89
+      },
+      {
+       "n": 15,
+       "w": "output,",
+       "start": 31.89,
+       "end": 32.39
+      },
+      {
+       "n": 16,
+       "w": "and",
+       "start": 32.79,
+       "end": 33.09
+      },
+      {
+       "n": 17,
+       "w": "padding",
+       "start": 33.09,
+       "end": 33.59
+      },
+      {
+       "n": 18,
+       "w": "that",
+       "start": 33.59,
+       "end": 33.89
+      },
+      {
+       "n": 19,
+       "w": "keeps",
+       "start": 33.89,
+       "end": 34.29
+      },
+      {
+       "n": 20,
+       "w": "the",
+       "start": 34.29,
+       "end": 34.34
+      },
+      {
+       "n": 21,
+       "w": "map",
+       "start": 34.34,
+       "end": 34.59
+      },
+      {
+       "n": 22,
+       "w": "size.",
+       "start": 34.59,
+       "end": 34.99
+      }
+     ],
+     "start": 26.69,
+     "end": 34.99
+    }
+   ]
+  }
+ ]
+}

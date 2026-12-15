@@ -10,7 +10,7 @@ export const DEFAULT_BEATS = resolve(here, '../../../../work/audio/beats-input.j
 export const WORK = resolve(here, '../../../../work');
 
 export const loadBeatsInput = (p = DEFAULT_BEATS) => JSON.parse(readFileSync(p, 'utf8'));
-export const shiftBeats = (bi, d) => ({ ...bi, segments: bi.segments.map((s) => ({ ...s, windowDur: +(s.windowDur + d).toFixed(3), lines: s.lines.map((l) => ({ ...l, start: +(l.start + d).toFixed(3), end: +(l.end + d).toFixed(3) })) })) });
+export const shiftBeats = (bi, d) => ({ ...bi, segments: bi.segments.map((s) => ({ ...s, windowDur: +(s.windowDur + d).toFixed(3), lines: s.lines.map((l) => ({ ...l, start: +(l.start + d).toFixed(3), end: +(l.end + d).toFixed(3), ...(l.words ? { words: l.words.map((w) => ({ ...w, start: w.start == null ? null : +(w.start + d).toFixed(3), end: w.end == null ? null : +(w.end + d).toFixed(3) })) } : {}) })) })) });   // words shifted too (7b)
 
 export function parseArgs(argv, valueFlags = []) {
   const o = { _: [] };
@@ -35,6 +35,33 @@ const COLLECT = String.raw`(() => {
   const opacity = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(cs(n).opacity); return o; };
   const scaleOf = (e) => { let s = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const t = cs(n).transform; if (t && t !== 'none') { try { const m = new DOMMatrix(t); s *= Math.hypot(m.a, m.b) || 1; } catch (x) {} } } return s; };
   const r2 = (v) => Math.round(v * 10) / 10;
+  // ---- OCCLUSION TEST (added in stage 7b, group D3; closes the gap found in segment 1 draft 1: labels painted under an image passed every check).
+  // For the largest client rect of a text run: the centre and 4 inner points (25 % / 75 %). document.elementFromPoint must give the text's
+  // element or a descendant. If not, walk document.elementsFromPoint (paint order, top first) down to the text's element: the first element above it
+  // that is neither an ancestor nor a descendant and that paints (img / canvas / video / svg, a background image, or a background colour with alpha)
+  // is the occluder. Alpha >= 0.9 (or an image) = covered; 0.05 to 0.9 = veiled (a tinted window over the text). Borders and bare text are ignored
+  // (a dashed ghost's border does not cover what is inside it; text over text is the OVERLAP test). pointer-events:none text cannot be hit-tested: reported as skipped.
+  const alphaOf = (c) => { if (!c || c === 'transparent') return 0; let m = /\/\s*([\d.]+%?)\s*\)\s*$/.exec(c); if (m) return m[1].endsWith('%') ? parseFloat(m[1]) / 100 : parseFloat(m[1]); m = /^rgba\(([^)]*)\)$/.exec(c); if (m) { const v = m[1].split(','); return v.length > 3 ? parseFloat(v[3]) : 1; } return 1; };
+  const paintAlpha = (e) => { if (/^(IMG|CANVAS|VIDEO|SVG|PICTURE)$/i.test(e.tagName)) return 1; const s = cs(e); if (s.backgroundImage && s.backgroundImage !== 'none') return 1; return alphaOf(s.backgroundColor); };
+  const occlusion = (p, rs) => {
+    if (cs(p).pointerEvents === 'none') return { skipped: true, points: 0, covered: 0, veiled: 0, by: null };
+    const q = rs.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
+    const pts = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].map(([u, v]) => [q.left + q.width * u, q.top + q.height * v]);
+    let n = 0, covered = 0, veiled = 0, by = null;
+    for (const [x, y] of pts) {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      n++;
+      const top = document.elementFromPoint(x, y); if (top && (top === p || p.contains(top))) continue;
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (e === p || p.contains(e)) break;                       // reached the text itself: nothing painted above it
+        if (e.contains(p)) continue;                               // an ancestor paints below its descendants
+        const a = paintAlpha(e) * opacity(e); if (a < 0.05) continue;
+        if (a >= 0.9) covered++; else veiled++;
+        by = by || sel(e); break;
+      }
+    }
+    return { skipped: false, points: n, covered, veiled, by };
+  };
   const texts = [], boxes = [];
   const ids = new WeakMap(); let nid = 0; const idOf = (e) => { let v = ids.get(e); if (!v) { v = ++nid; ids.set(e, v); } return v; };
   const ancs = (e) => { const r = []; for (let n = e.parentElement; n; n = n.parentElement) r.push(idOf(n)); return r; };
@@ -58,7 +85,7 @@ const COLLECT = String.raw`(() => {
     const vis = vx1 <= vx0 || vy1 <= vy0 ? 0 : ((vx1 - vx0) * (vy1 - vy0)) / area;
     const fs = parseFloat(cs(p).fontSize) || 16;
     const exempt = !!p.closest('[data-decor]');
-    texts.push({ sel: sel(p), text: txt.slice(0, 120), box: [r2(x0), r2(y0), r2(x1), r2(y1)], fs: r2(fs), effFs: r2(fs * scaleOf(p)), opacity: +opacity(p).toFixed(2), visFrac: +vis.toFixed(3), clipper, exempt, inGrid: !!p.closest('[data-grid],[data-ui]'), inEq: !!p.closest('[data-eq]'), aid: idOf(p), anc: ancs(p) });
+    texts.push({ sel: sel(p), text: txt.slice(0, 120), box: [r2(x0), r2(y0), r2(x1), r2(y1)], fs: r2(fs), effFs: r2(fs * scaleOf(p)), opacity: +opacity(p).toFixed(2), visFrac: +vis.toFixed(3), clipper, exempt, inGrid: !!p.closest('[data-grid],[data-ui]'), inEq: !!p.closest('[data-eq]'), occ: occlusion(p, rs), aid: idOf(p), anc: ancs(p) });
   }
   for (const e of document.body.querySelectorAll('[data-box]')) {
     if (hidden(e) || opacity(e) < 0.05) continue; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;

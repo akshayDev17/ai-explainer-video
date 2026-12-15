@@ -9,6 +9,8 @@
 //   OFFFRAME  text extends past the 1920 x 1080 frame
 //   CLIPPED   text is cut by an ancestor with overflow hidden / scroll / auto (less than 98 % of it is visible)
 //   TOOSMALL  effective font size (computed size x the transform scale) under --min-px (28 at 1920 x 1080) for text not under [data-decor]
+//   OCCLUDED  (added 7b) another element paints over the text: elementFromPoint at the text's centre and 4 inner points is not the text element or a descendant;
+//             an occluder with background alpha >= 0.9 or an image = FAIL, a tinted veil (alpha 0.05 to 0.9) = WARN; pointer-events:none text is skipped (noted)
 //   EDGE      (warning) text within 24 px of a frame edge
 // data-box elements may overlap each other (a kernel window sits on the pixel cells on purpose).
 // Exit 0 clean, 1 any OVERLAP / OFFFRAME / CLIPPED / TOOSMALL, 2 bad usage or the page failed to load.
@@ -44,6 +46,8 @@ try {
         add('OFFFRAME', t, x.sel + x.text, `${sizeBase} runs off the frame (${[x.box[0] < 0 ? `${Math.round(-x.box[0])} px left` : '', x.box[1] < 0 ? `${Math.round(-x.box[1])} px above` : '', x.box[2] > FRAME.w ? `${Math.round(x.box[2] - FRAME.w)} px right` : '', x.box[3] > FRAME.h ? `${Math.round(x.box[3] - FRAME.h)} px below` : ''].filter(Boolean).join(', ')})`);
       else if (x.box[0] < 24 || x.box[1] < 24 || x.box[2] > FRAME.w - 24 || x.box[3] > FRAME.h - 24)
         add('EDGE', t, x.sel + x.text, `${sizeBase} sits within 24 px of the frame edge`, 'WARN');
+      if (x.occ && x.occ.covered) add('OCCLUDED', t, x.sel + x.text, `${sizeBase} is painted over by ${x.occ.by} at ${x.occ.covered} of ${x.occ.points} test points (centre and 4 inner points): the text is not the topmost element there`);
+      else if (x.occ && x.occ.veiled) add('VEILED', t, x.sel + x.text, `${sizeBase} sits under a translucent ${x.occ.by} at ${x.occ.veiled} of ${x.occ.points} test points`, 'WARN');
       if (x.visFrac < 0.98 && x.clipper) add('CLIPPED', t, x.sel + x.text, `${sizeBase} is clipped by ${x.clipper} (${Math.round((1 - x.visFrac) * 100)} % of the text is cut off)`);
       if (!x.exempt && x.effFs < MIN - 0.01) add('TOOSMALL', t, x.sel + x.text, `${sizeBase} is ${x.effFs} px (computed ${x.fs} px x transform scale); narration-bearing text must be >= ${MIN} px at 1920 x 1080`);
     }
