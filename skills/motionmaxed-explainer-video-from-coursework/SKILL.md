@@ -13,7 +13,11 @@ disable-model-invocation: true
 The videos are the library of a YouTube channel for a coursework (the first one: a CNN and computer-vision course). The same videos are used in the author's online class, and selected sections are played alone at the author's company. So:
 - A video must be exciting to watch, not the course notes read aloud. Every scene shows the mechanism being narrated.
 - Never speak a bibliography, citation key, reference number or "see the paper" pointer. Name an author or a result when it helps the idea; that is attribution, not citation.
-- Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" *(open: D37 lists hook, standalone sections, chapters as clip boundaries, viewer-paced narration and scene rhythm, and an audience pass that only adds lines)*.
+- Open every video with a hook inside its first 20 seconds (D44).
+- Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" (D44).
+- The chapters the publish stage makes, each with a title, are the clip boundaries (D44).
+- Narration style and scene pacing are set for a YouTube viewer, not a reader (D44).
+- *(open, D45)* An audience pass in the script step that only adds the hook, recap and standalone lines, never cuts. Not decided; these requirements have no implementation route until it is.
 
 ## Principles that already hold
 - The list of optimizations, with measured effect and consent status, is in `OPTIMIZATIONS.md` beside this file.
