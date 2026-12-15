@@ -30,5 +30,7 @@ One row per decision in `docs/decisions.md`. The spike report is not finished un
 | D29 user review | Every video produced is in front of the user, with narration, and their verdict is recorded | Verdicts in the report | n/a |
 | D31 videos location | All videos in `videos/`, gitignored | `git check-ignore` confirms; no video elsewhere | n/a |
 | D32 and D33 script generation | Coverage ledger with omissions, ADDED list, trace table, Python number log, weak-student test with an independent key writer | All five artifacts exist; every number traces | Add an untraceable claim: the trace check must flag it |
+| D34 page contract | A real held-out scene (`__seek` only) renders through the shared renderer via the html host adapter | Frames match the scene's own seek output on identical flags | A scene whose seek is not awaited: the stale-frame check must flag it |
+| D35 render mode | One Chrome mode and flag set recorded per film; a GPU-versus-software A/B of the same frames made for the user | Mode in the ledger; both modes' stills shown to the user | Render one segment in the other mode: the mode-pin check must fail the film |
 
 **Limits of this guarantee.** It covers the decisions in `decisions.md`. If a decision is missing from that log, nothing tests it, so you should read the log for omissions. It does not prove the skill is bug-free. It does not cover things that can't run here: a real switch to another harness and other harnesses' token adapters.
