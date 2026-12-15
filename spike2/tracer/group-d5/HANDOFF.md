@@ -28,7 +28,7 @@ Repo `/Users/aprabhak/Documents/my_github/ai-explainer-video`, worktree `/Users/
 4. look.py G6 cannot tell a staged reveal from drift (suggestion in `render/gate-flags-9d.md`); G3's 2.4 s threshold counts the 1.6 s silent tail.
 5. Audio in the final is AAC (re-encoded); a lossless mux was not tried.
 6. Chrome rendering needs the system Chrome (GPU); the legacy Playwright shell path is unchanged but software only.
-7. D2 (existing skills' tests after shared-tool changes) was NOT re-run in this group: the changes are additive but nobody ran the two older skills' tests.
+7. D2: `npm test` in the worktree after all the shared-tool changes: 322 tests, 303 pass, 0 fail, 19 skipped (no before-run on an untouched checkout was made to compare skip counts).
 
 ---
 # HANDOFF: spike 2 tracer, stage group D4 done: stop-and-resume test (8a, 8b) and SEGMENT 3 (scene m08s3-03 built, checked, reviewed on stills; no render). All three scenes are finished. NEXT: the render group. PROTOTYPE - throwaway.
