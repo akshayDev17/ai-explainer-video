@@ -1,0 +1,104 @@
+{"stage":"0","ev":"begin","at":"2026-12-15T08:04:19.689Z"}
+{"stage":"0","ev":"end","at":"2026-12-15T08:05:01.421Z"}
+{"stage":"1","ev":"begin","at":"2026-12-15T08:05:16.153Z","note":"planner on scratch notes dir holding only module 08 README"}
+{"stage":"1","ev":"end","at":"2026-12-15T08:05:20.636Z"}
+{"stage":"3","ev":"begin","at":"2026-12-15T08:05:24.553Z","note":"script for section 3 ZFNet and VGG (seed 20261215 draw)"}
+{"stage":"3","ev":"rev-begin","at":"2026-12-15T08:11:08.751Z","reason":"build check flagged 5 sentences with digits (top-5, top-1): rewrite as words","retroactive":true}
+{"stage":"3","ev":"rev-end","at":"2026-12-15T08:11:20.345Z","retroactive":true}
+{"stage":"3","ev":"rev-begin","at":"2026-12-15T08:11:51.795Z","reason":"trace check flagged 20 items: 7 wrong quote/line ranges in trace rows, 13 numbers missing an A35 tag","retroactive":true}
+{"stage":"3","ev":"rev-end","at":"2026-12-15T08:12:07.117Z","retroactive":true}
+{"stage":"3","ev":"rev-begin","at":"2026-12-15T08:12:07.117Z","reason":"read-through: 'Later, the authors said' asserted an ordering the source does not state; reworded","retroactive":true}
+{"stage":"3","ev":"rev-end","at":"2026-12-15T08:12:25.559Z","retroactive":true}
+{"stage":"3","ev":"rev-begin","at":"2026-12-15T08:13:05.948Z","reason":"coverage review: section heading was not narrated; added opening sentence and trace row T84; corrected ledger wording about build order","retroactive":true}
+{"stage":"3","ev":"rev-end","at":"2026-12-15T08:14:05.078Z","retroactive":true}
+{"stage":"3","ev":"rev-begin","at":"2026-12-15T08:14:07.205Z","reason":"read-through: two clumsy number sentences (H times W times; sixty-four times sixty-four, times) rewritten","retroactive":true}
+{"stage":"3","ev":"rev-end","at":"2026-12-15T08:14:16.866Z","retroactive":true}
+{"stage":"3","ev":"end","at":"2026-12-15T08:15:45.788Z"}
+{"stage":"4","ev":"begin","at":"2026-12-15T08:18:20.522Z","note":"group B: verify A, audio for segments 1-3, cache seeded faults"}
+{"stage":"4","ev":"end","at":"2026-12-15T08:24:07.236Z"}
+{"stage":"4b","ev":"begin","at":"2026-12-15T08:24:13.745Z","note":"align.mjs --whole-track on 3-segment slice, one transcription request"}
+{"stage":"4b","ev":"rev-begin","at":"2026-12-15T08:25:17.555Z","reason":"tool's line spans use only matched script words, give a -0.01 s start and an ASR-spelling-dependent edge; derive line times from every transcript word, clamp to the audio, force monotonic (own copy)"}
+{"stage":"4b","ev":"rev-end","at":"2026-12-15T08:25:26.054Z"}
+{"stage":"4b","ev":"end","at":"2026-12-15T08:25:50.033Z"}
+{"stage":"5a","ev":"begin","at":"2026-12-15T08:31:19.000Z","note":"D1 absorbed runtime and lint/look retune"}
+{"stage":"5a","ev":"rev-begin","at":"2026-12-15T08:33:10.000Z","reason":"lint X1 guard refused a lone data-eq equation (false alarm of my own retune): data-eq now needs a math operator, grid needs area or 3 labels","retroactive":true}
+{"stage":"5a","ev":"rev-end","at":"2026-12-15T08:33:40.000Z","retroactive":true}
+{"stage":"5a","ev":"rev-begin","at":"2026-12-15T08:35:03.000Z","reason":"look.py G0 NO MOTION failed a hold-heavy test video (1 of 179 frames moving, under 5 percent): explainer threshold lowered to 1 percent","retroactive":true}
+{"stage":"5a","ev":"rev-end","at":"2026-12-15T08:35:30.000Z","retroactive":true}
+{"stage":"5a","ev":"end","at":"2026-12-15T08:40:06.156Z"}
+{"stage":"5b","ev":"begin","at":"2026-12-15T08:40:29.595Z","note":"D1 look derivation, generator, look-check"}
+{"stage":"5b","ev":"end","at":"2026-12-15T08:42:26.310Z"}
+{"stage":"5c","ev":"begin","at":"2026-12-15T08:42:29.810Z","note":"D1 three pre-render checks"}
+{"stage":"5c","ev":"rev-begin","at":"2026-12-15T08:46:40.000Z","reason":"beat-check printed one B6 'never used' failure per beat when the scene had thrown at load (cascade noise): suppressed when the page errored","retroactive":true}
+{"stage":"5c","ev":"rev-end","at":"2026-12-15T08:47:00.300Z","retroactive":true}
+{"stage":"5c","ev":"rev-begin","at":"2026-12-15T08:47:00.300Z","reason":"spoken-number parser dropped a sentence-final number word ('four.' not read as 4): tokens now strip trailing punctuation","retroactive":true}
+{"stage":"5c","ev":"rev-end","at":"2026-12-15T08:47:05.400Z","retroactive":true}
+{"stage":"5c","ev":"rev-begin","at":"2026-12-15T08:47:40.000Z","reason":"text-check judged a formula split over inline spans in pieces ('R = 1 + 2' and 'm'): [data-eq] elements are now collected and judged as one string","retroactive":true}
+{"stage":"5c","ev":"rev-end","at":"2026-12-15T08:48:30.000Z","retroactive":true}
+{"stage":"5c","ev":"end","at":"2026-12-15T08:51:43.085Z"}
+{"stage":"5d","ev":"begin","at":"2026-12-15T08:51:43.276Z","note":"scene-author guide, decisions-local, handoff"}
+{"stage":"5d","ev":"end","at":"2026-12-15T08:56:07.346Z"}
+{"stage":"6","ev":"begin","at":"2026-12-15T08:57:45.660Z","note":"D2 segment 1 storyboard"}
+{"stage":"6","ev":"end","at":"2026-12-15T09:03:09.695Z"}
+{"stage":"6b","ev":"begin","at":"2026-12-15T09:03:09.841Z","note":"build scene m08s3-01 + checks"}
+{"stage":"6b","ev":"end","at":"2026-12-15T09:06:44.466Z"}
+{"stage":"6c","ev":"begin","at":"2026-12-15T09:06:44.620Z","note":"visual review of m08s3-01 on stills and contact sheet, fix loop"}
+{"stage":"6c","ev":"rev-begin","at":"2026-12-15T09:06:44.662Z","reason":"first look at stills: weights pattern regular (rows of zero), image washed out, headline held left-aligned (lint D1)"}
+{"stage":"6c","ev":"rev-end","at":"2026-12-15T09:07:57.296Z"}
+{"stage":"6c","ev":"rev-begin","at":"2026-12-15T09:08:36.656Z","reason":"second look: line-5 right column crowded (stacks of small ones / see as far / bar too tight) and bottom empty; chip 'the next' sits over the middle of the kernel, not its left edge"}
+{"stage":"6c","ev":"rev-end","at":"2026-12-15T09:09:24.894Z"}
+{"stage":"6c","ev":"end","at":"2026-12-15T09:11:22.444Z"}
+{"stage":"7a","ev":"begin","at":"2026-12-15T09:15:23.805Z","note":"resume check by fresh agent (group D3)"}
+{"stage":"7a","ev":"end","at":"2026-12-15T09:15:38.960Z"}
+{"stage": "7b", "ev": "begin", "at": "2026-12-15T09:15:39.000Z", "note": "layout-check occlusion test; word times and sub-beats (pipeline fixes)", "retroactive": true, "why": "agent forgot to call begin live; start = end of 7a"}
+{"stage":"7b","ev":"rev-begin","at":"2026-12-15T09:17:30.000Z","reason":"occlusion fixture: first photo placement overlapped the fixture's own 'weights' text (check flagged a true positive); moved photo and label right (window approximate)","retroactive":true}
+{"stage":"7b","ev":"rev-end","at":"2026-12-15T09:18:30.000Z","retroactive":true}
+{"stage":"7b","ev":"rev-begin","at":"2026-12-15T09:19:00.000Z","reason":"make_beats_input patch was not applied the first time (cp in the && chain failed, backup missing); re-applied, regenerated, verified old fields identical (window approximate)","retroactive":true}
+{"stage":"7b","ev":"rev-end","at":"2026-12-15T09:20:30.000Z","retroactive":true}
+{"stage":"7b","ev":"end","at":"2026-12-15T09:21:39.503Z"}
+{"stage":"7c","ev":"begin","at":"2026-12-15T09:21:50.269Z","note":"segment 2 storyboard"}
+{"stage":"7c","ev":"end","at":"2026-12-15T09:25:41.066Z"}
+{"stage":"7c","ev":"begin","at":"2026-12-15T09:25:41.223Z","note":"build and checks of m08s3-02 (7c part 2)"}
+{"stage":"7c","ev":"rev-begin","at":"2026-12-15T09:28:13.000Z","reason":"first look at stills: onset frame of line 0 empty (label entered at its word), lint D1 left-anchored 'the setting', strike bar spilled across two slabs and the pooling label touched a slab, output label floated without its arrow; also beat-check B6 flagged a dead beat (w-setting) after the label moved (window approximate, logged after the fact)","retroactive":true}
+{"stage":"7c","ev":"rev-end","at":"2026-12-15T09:29:40.000Z","retroactive":true}
+{"stage":"7c","ev":"end","at":"2026-12-15T09:30:02.795Z"}
+{"stage":"7d","ev":"begin","at":"2026-12-15T09:30:02.998Z","note":"review of m08s3-02: contact sheets, seam sheet, notes"}
+{"stage":"7d","ev":"end","at":"2026-12-15T09:31:11.203Z"}
+{"stage":"8a","ev":"begin","at":"2026-12-15T09:34:38.237Z","note":"8a ledger fixes (stage-id pattern in stamp.mjs done just before this begin), marker SPIKE2-D4-MARK-7f3a91c2"}
+{"stage":"8a","ev":"end","at":"2026-12-15T09:35:46.765Z"}
+{"stage":"8b","ev":"begin","at":"2026-12-15T09:35:50.764Z","note":"8b resume verification + scene-status + seeded fault"}
+{"stage":"8b","ev":"end","at":"2026-12-15T09:37:43.035Z"}
+{"stage":"8c","ev":"begin","at":"2026-12-15T09:38:02.052Z","note":"8c storyboard for m08s3-03"}
+{"stage":"8c","ev":"end","at":"2026-12-15T09:41:27.894Z"}
+{"stage":"8d","ev":"begin","at":"2026-12-15T09:41:28.065Z","note":"8d build and checks of m08s3-03"}
+{"stage":"8d","ev":"rev-begin","at":"2026-12-15T09:45:49.836Z","reason":"first look at stills: sheet pattern of the front sheet is vertical stripes (formula hash degenerate), line 2 picture small in an empty frame (scale the kernel group), plus layout-check OCCLUDED at t=0.3 (scaled stack over the leaving ledger: push started too early, fixed before the look)"}
+{"stage":"8d","ev":"rev-end","at":"2026-12-15T09:47:10.285Z"}
+{"stage":"8d","ev":"end","at":"2026-12-15T09:47:10.330Z"}
+{"stage":"8e","ev":"begin","at":"2026-12-15T09:47:10.567Z","note":"8e review: contact sheet, seam sheet, notes; no render"}
+{"stage":"8e","ev":"end","at":"2026-12-15T09:48:18.597Z"}
+{"stage":"8f","ev":"begin","at":"2026-12-15T09:48:18.777Z","note":"8f metrics, handoff, commit"}
+{"stage":"8f","ev":"end","at":"2026-12-15T09:50:47.883Z"}
+{"stage":"9a","ev":"begin","at":"2026-12-15T09:53:07.047Z","note":"9a D34 adapter; transcript marker render-group-marker-9a-b7e41c20"}
+{"stage":"9a","ev":"end","at":"2026-12-15T10:09:35.369Z"}
+{"stage":"9b","ev":"begin","at":"2026-12-15T10:09:44.118Z","note":"9b D35 mode pin: 12 stills GPU vs software, film render config, mode-pin check + seeded fault"}
+{"stage":"9b","ev":"end","at":"2026-12-15T10:10:44.842Z"}
+{"stage":"9c","ev":"begin","at":"2026-12-15T10:11:00.788Z","note":"9c D22 render policy: final renders GPU+parallel+PNG+no frame skipping; same-port guard; lever side tests"}
+{"stage":"10a","ev":"begin","at":"2026-12-15T10:10:51.854Z","note":"10a trace-build prototype (script-built trace table), marker tracer10a-mk-7f3c9e21"}
+{"stage":"10a","ev":"rev-begin","at":"2026-12-15T10:16:14Z","reason":"retroactive (windows from my transcript): first eval vs the hand table showed one 100-word source line (369) winning every small number on word overlap; replaced the line-window score by a token-local window and added the sentence-level numbers.log arithmetic links","retroactive":true}
+{"stage":"10a","ev":"rev-end","at":"2026-12-15T10:17:15Z","retroactive":true}
+{"stage":"10a","ev":"rev-begin","at":"2026-12-15T10:17:27Z","reason":"retroactive: listing the different-line rows showed small numbers in formula sentences landing on the wrong line; added a proximity prior (second pass from the sentences anchored by large numbers)","retroactive":true}
+{"stage":"10a","ev":"rev-end","at":"2026-12-15T10:18:11Z","retroactive":true}
+{"stage":"10a","ev":"rev-begin","at":"2026-12-15T10:19:21Z","reason":"retroactive: seeded fault b8 (stride four to five) passed silently and one hand row was missed on a possessive (two's); added adjacency requirement for small numbers, possessive tokenising, partial-size rule","retroactive":true}
+{"stage":"10a","ev":"rev-end","at":"2026-12-15T10:20:35Z","retroactive":true}
+{"stage":"10a","ev":"rev-begin","at":"2026-12-15T10:21:39Z","reason":"retroactive: the agent needs a way to hand back its decisions; added --resolutions and --require-resolved, and the run script","retroactive":true}
+{"stage":"10a","ev":"rev-end","at":"2026-12-15T10:22:23Z","retroactive":true}
+{"stage":"10a","ev":"end","at":"2026-12-15T10:24:50.455Z"}
+{"stage":"9c","ev":"end","at":"2026-12-15T10:27:32.137Z"}
+{"stage":"9d","ev":"begin","at":"2026-12-15T10:27:43.068Z","note":"9d gates: look.py G0 G2 G3 G6 per segment, independence test"}
+{"stage":"9d","ev":"rev-begin","at":"2026-12-15T10:30:45.805Z","reason":"G2 real on seg 1 (4 blank frames at video start) and seg 2 (10 blank frames after the hard cut): title/kernel enter now starts at frame 0 instead of the line onset minus 12/18 frames"}
+{"stage":"9d","ev":"rev-end","at":"2026-12-15T10:33:31.437Z"}
+{"stage":"9d","ev":"end","at":"2026-12-15T10:33:31.482Z"}
+{"stage":"9e","ev":"begin","at":"2026-12-15T10:33:47.644Z","note":"9e assembly D25: assemble --parts-dir, guard, duration, audio, contact sheets, seam sheet"}
+{"stage":"9e","ev":"end","at":"2026-12-15T10:35:31.206Z"}
+{"stage":"9f","ev":"begin","at":"2026-12-15T10:35:41.130Z","note":"9f publish: chapters (one per segment) and word-aligned captions"}
+{"stage":"9f","ev":"end","at":"2026-12-15T10:36:31.211Z"}

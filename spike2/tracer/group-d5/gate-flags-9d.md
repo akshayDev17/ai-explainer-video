@@ -13,5 +13,5 @@ Run: `bash render/run-look.sh` (env -i, HOME = empty scratch dir, PATH = /opt/ho
 | 3 | G2 | none | pass | |
 | 3 | G3 | end hold 5.73 s > 2.40 | REAL by the gate, NOT fixed, open | last change at about 30.9 s; 4.1 s of the last line is spoken over a static picture. Longest of the three; the segment's final comparison (stack vs single layer) resolves early |
 | 3 | G6 | creep runs 2.87-3.67, 4.37-5.17, 10.67-11.80, 20.37-22.57, 31.87-32.70 s | FALSE ALARM (all five) | creep-strips.png: channel slabs filling with cells, the arrows and number maps drawing in, the signed bars growing then the ReLU gate, the 3 x 3 kernel cells counting in, the two-path diagram drawing; all staged reveals |
-Counts: 14 flags in all (3 G3, 10 G6 creep runs in 3 segments (1+4+5), 2 G2 on the first pass, G0 none); real 2 G2 (fixed) + 3 G3 (open); false alarm 10 G6 runs.
+Counts: 15 findings in all (3 G3, 10 G6 creep runs in 3 segments (1+4+5), 2 G2 on the first pass, G0 none); real 2 G2 (fixed) + 3 G3 (open); false alarm 10 G6 runs (15 findings).
 Suggestion for the absorbed look.py: G6 should look at WHERE the change is (a growing set of new cells or an object drawing in is a reveal, a whole-picture sub-pixel shift is drift); today it only reads mean luma and flags every cascade.

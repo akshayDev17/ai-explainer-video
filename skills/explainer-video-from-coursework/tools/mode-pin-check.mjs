@@ -16,7 +16,8 @@ const fsha = (flags) => createHash('sha1').update([...flags].filter((f) => !f.st
 const pinSha = fsha(cfg.flags);
 const sidecars = [];
 const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.render.json')) sidecars.push(p); } };
-walk(resolve(DIR));
+if (KEYS) { for (const k of KEYS) { const p = join(resolve(DIR), k, `part-${k}.render.json`); if (existsSync(p)) sidecars.push(p); } }   // with --keys: exactly <dir>/<key>/part-<key>.render.json, never stale copies elsewhere under the dir
+else walk(resolve(DIR));
 const problems = [], seen = [];
 for (const p of sidecars) {
   const r = JSON.parse(readFileSync(p, 'utf8'));

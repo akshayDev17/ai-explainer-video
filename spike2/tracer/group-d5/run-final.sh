@@ -6,7 +6,7 @@ cd $R/wt; T=skills/explainer-video-from-coursework/tools
 OUTROOT=${1:-$R/render}; ROLE=${2:-final}; PORT0=${3:-9451}
 now() { perl -MTime::HiRes=time -e 'printf "%.3f", time'; }
 S=$(now); i=0; pids=""
-for key in m08s3-01 m08s3-02 m08s3-03; do
+for key in ${KEYS:-m08s3-01 m08s3-02 m08s3-03}; do
   read t0 t1 n < <(node -e "const s=require('$R/render/film-render-config.json').segments['$key'];console.log(s.t0,s.t1,s.frames)")
   node $T/render.mjs --scene "src/scene-html.html?scene=$key" --scene-key $key --work $R/work --range $t0,$t1 --frames $n --name part-$key \
     --outdir $OUTROOT/$key --frames-dir $OUTROOT/.frames-$key --narration none --film-config $R/render/film-render-config.json \

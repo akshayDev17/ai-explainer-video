@@ -1,0 +1,14 @@
+{
+ "video": "08",
+ "harness": "claude-code",
+ "transcripts": [
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-af7674edbedf11f82.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-a9039ca388d49acd8.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-a7011a6ab51cc171f.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-ab16d168cc6f41c5a.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-ad708dda16eb8a49b.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-a8d0c34b23a76fbd9.jsonl",
+  "/Users/aprabhak/.claude/projects/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/subagents/agent-a12bef969ba1b13e5.jsonl"
+ ],
+ "note": "transcripts = this agent's own subagent transcript; any subagent it spawns would be a separate file under the same subagents/ dir and must be appended here"
+}
