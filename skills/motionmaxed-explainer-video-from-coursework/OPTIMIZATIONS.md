@@ -14,7 +14,7 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 | Frame transport JPEG q92 | off | 7.5% less wall (84.1 s vs 90.9 s) | yes, every frame (mean 48.7 dB, worst 46.9 dB) | **not given** | measured on a side test only |
 | Frame skipping on page state | off | 29% less wall in parallel (71.3 s vs 100.9 s); 51 to 56% of frames identical on spike-2 scenes (3.7% on the older s0 scene) | segments 1 and 2 identical; segment 3: 574 of 1,099 frames differ (worst 61.8 dB), cause not found | **given 2026-12-15 (D47)** | consented; enable per film in the film render config. Cause of the segment 3 difference found (Chrome paint history, not the probe); the user judged the skipped segment 3 as good as the normal one (D46) |
 | Declared still spans (the scene says "still from 12.4 s to 15.0 s", the renderer skips them without probing) | not built | not measured; would remove the 36 ms per frame page-hash check | none expected | not asked | idea, untested |
-| Project frame rate (30 now, nobody chose it) | 30 | 24 fps would render 20% fewer frames | yes (motion smoothness) | **not asked** | open question for the user |
+| Project frame rate | 30 | 24 fps would render 20% fewer frames (about 20 s per film) | yes (motion smoothness) | **asked: the user chose to stay at 30 (D51)** | closed |
 | Faster per-frame capture in general | n/a | the PNG screenshot takes about 190 to 225 ms per frame and dominates; the awaited seek costs about 28 ms of an 85 ms frame | depends | the user has render ideas to try | open |
 
 ## Authoring
