@@ -48,16 +48,27 @@ const HASH_EXPR = `(() => {
   return (h >>> 0).toString(16) + ':' + s.length;
 })()`;
 
+/* html host adapter (D34/D35/D39): a host may expose window.__probe() (the html host does: it hashes the scene's body children, not the host's own body,
+   which holds only an iframe) and window.__blindSpots() (canvas / video / web animations in the scene, which a markup hash cannot see). Hosts without them
+   behave exactly as before: the probe falls back to HASH_EXPR and the blind-spot count is 0. */
+const PROBE_EXPR = `(typeof window.__probe === 'function' ? window.__probe() : ${HASH_EXPR})`;
+const BLIND_EXPR = `(() => { if (typeof window.__blindSpots !== 'function') return 0; const b = window.__blindSpots(); return b.canvas + b.video + b.anims; })()`;
 const ANIM_EXPR = '(document.getAnimations ? document.getAnimations().length : 0)';
 const AUDIT_EVERY = 30;   // ~1 s of video; 1 extra screenshot per 30 frames when active
 
-const framePath = (dir, i) => join(dir, `frame_${String(i).padStart(5, '0')}.png`);
+let EXT = 'png';   // html host adapter (D34/D35/D39): the frame file extension follows the capture format (png default, or jpg)
+const framePath = (dir, i) => join(dir, `frame_${String(i).padStart(5, '0')}.${EXT}`);
 
 /**
  * Render [tStart, tEnd) at `fps`, writing frame_%05d.png, capturing only distinct states.
  * Returns stats; throws on a missing page (the caller already validated VIDEO_META).
  */
-export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, log = console.log }) {
+export async function runFrames({ dir, fps, tStart, tEnd, evaluate: rawEvaluate, screenshot: rawShot, log = console.log, dedup = true, ext = 'png' }) {
+  EXT = ext;   // html host adapter (D34/D35/D39)
+  /* html host adapter (D34/D35/D39): where the time goes (seek = the renderAt call, probe = the state hash, shot = the screenshot), returned in stats.ms */
+  const ms = { seek: 0, probe: 0, shot: 0 };
+  const evaluate = async (expr) => { const t = Date.now(); const v = await rawEvaluate(expr); ms[String(expr).startsWith('window.renderAt') ? 'seek' : 'probe'] += Date.now() - t; return v; };
+  const screenshot = async () => { const t = Date.now(); const v = await rawShot(); ms.shot += Date.now() - t; return v; };
   const total = Math.max(1, Math.round((tEnd - tStart) * fps));
   let screenshots = 0, reused = 0, audits = 0, mismatches = 0;
   let prevHash = null, lastAudit = 0;
@@ -74,14 +85,24 @@ export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, 
   for (let i = 0; i < total; i++) {
     const t = tStart + i / fps;
     await evaluate(`window.renderAt(${t})`);
+    if (!dedup) {   // html host adapter (D34/D35/D39): --dedup off, plain capture of every frame, no probe, no audit
+      writeFileSync(framePath(dir, i), await screenshot()); screenshots++;
+      if (i % 120 === 0 || i === total - 1) {
+        const el = (Date.now() - t0) / 1000, rate = (i + 1) / Math.max(el, 0.001);
+        process.stdout.write(`\r[render] ${i + 1}/${total}  ${rate.toFixed(1)} fps  plain capture  eta ${((total - i - 1) / Math.max(rate, 0.001)).toFixed(0)}s   `);
+      }
+      continue;
+    }
 
     /* GATE — after frame 0 draws, because a scene may inject its CSS on first render. */
     if (i === 0) {
       const anims = await evaluate(ANIM_EXPR);
       if (anims > 0) disable(`scene declares ${anims} CSS/web animation(s)`, 0);
+      const blind = await evaluate(BLIND_EXPR);   // html host adapter (D34/D35/D39): canvas / video the markup hash cannot see
+      if (blind > 0) disable(`scene has ${blind} canvas/video/animation element(s) the probe cannot see`, 0);
     }
 
-    const hash = await evaluate(HASH_EXPR);
+    const hash = await evaluate(PROBE_EXPR);   // html host adapter (D34/D35/D39): the host's own probe when it has one
     hashes.push(hash);
 
     const canReuse = !off && prevHash !== null && hash === prevHash && existsSync(framePath(dir, i - 1));
@@ -127,5 +148,5 @@ export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, 
   }
   process.stdout.write('\n');
   return { total, screenshots, reused, audits, mismatches, distinct: new Set(hashes).size,
-           disabledAt: offAt, disabledWhy: offWhy, captureSec: (Date.now() - t0) / 1000 };
+           disabledAt: offAt, disabledWhy: offWhy, captureSec: (Date.now() - t0) / 1000, ms };   // html host adapter (D34/D35/D39): ms
 }

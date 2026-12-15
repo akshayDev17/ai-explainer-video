@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tiny test scene</title></head>
+<!-- html host adapter (D34/D35/D39): a free-HTML scene in motionmaxxing's contract (__seek, __duration, __ready) with an ASYNC seek.
+     The seek paints only after 120 ms, so a host that does not await it screenshots the previous frame. Red channel = round(t * 100) % 256. -->
+<body style="margin:0"><div id="f" style="width:1920px;height:1080px;background:rgb(0,0,0)"></div>
+<script>
+window.__duration = 4;
+window.__ready = Promise.resolve();
+window.__seek = t => new Promise(res => setTimeout(() => {
+  document.getElementById('f').style.background = `rgb(${Math.round(t * 100) % 256},0,0)`;
+  res();
+}, 120));
+</script></body></html>

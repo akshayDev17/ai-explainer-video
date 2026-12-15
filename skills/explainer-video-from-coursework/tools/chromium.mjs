@@ -71,3 +71,41 @@ export function chromiumBinOrExit(tool) {
     process.exit(1);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   html host adapter (D34/D35/D39): one named Chrome mode per film (D35).
+   Without --mode, render.mjs still launches exactly what it always did (the Playwright headless shell, --disable-gpu).
+   With --mode gpu|software (or a film config) it launches the SYSTEM Chrome with a recorded flag set in which the ONLY
+   difference between the two modes is the rasteriser: gpu = no --disable-gpu, software = --disable-gpu. Spike 1 measured
+   that this switch alone moves every pixel by about 48 dB, and that the Chrome minor version and the font/lcd flags move none.
+   --------------------------------------------------------------------------- */
+// html host adapter (D34/D35/D39): flags shared by both modes
+export const COMMON_FLAGS = [
+  '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files',
+  '--disable-lcd-text', '--font-render-hinting=none', '--force-color-profile=srgb', '--no-first-run',
+  '--no-default-browser-check', '--mute-audio', '--disable-renderer-backgrounding',
+  '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--window-size=1920,1080',
+];
+// html host adapter (D34/D35/D39): the one switch between the two modes
+export const MODE_FLAGS = {
+  gpu: ['--headless=new', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  software: ['--headless=new', '--disable-gpu'],
+};
+// html host adapter (D34/D35/D39): the system Chrome a pinned mode runs (CHROME_BIN wins)
+export function findSystemChrome() {
+  if (process.env.CHROME_BIN) {
+    if (!existsSync(process.env.CHROME_BIN)) throw new Error(`CHROME_BIN is set but not found: ${process.env.CHROME_BIN}`);
+    return process.env.CHROME_BIN;
+  }
+  const cands = process.platform === 'darwin'
+    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+    : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
+  const hit = cands.find(existsSync);
+  if (!hit) throw new Error('no system Chrome found (set CHROME_BIN)');
+  return hit;
+}
+/** html host adapter (D34/D35/D39): the pinned launch description of a mode, which a film's render config records and every segment must match. */
+export function modePin(mode) {
+  if (!MODE_FLAGS[mode]) throw new Error(`unknown mode "${mode}" (gpu or software)`);
+  return { mode, chrome: findSystemChrome(), flags: [...MODE_FLAGS[mode], ...COMMON_FLAGS] };
+}
