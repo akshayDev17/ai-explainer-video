@@ -1,0 +1,7 @@
+scene-status  work /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work-seeded-8b  3 segments  checks re-run
+  m08s3-01   FINISHED    16 files  checks: beat-check PASS, layout-check PASS, text-check PASS, look-check PASS, lint G5 PASS, selftest PASS
+  m08s3-02   REDO        24 files
+      - missing index.html
+  m08s3-03   NOT STARTED 
+RESULT: redo m08s3-02 first (before the first NOT STARTED segment); resume at m08s3-02
+exit=1

@@ -38,7 +38,10 @@ if (!cmd || !['begin', 'end'].includes(cmd))
   die('usage: stamp.mjs <begin|end> --out <seriesDir> --video <NN> --stage <n> [--note s]');
 if (!outDir) die('missing --out <seriesDir>');
 if (!video) die('missing --video <NN> (the bare plan index)');
-if (!stage || !STAGES.has(stage)) die(`--stage must be one of ${[...STAGES].join(', ')}`);
+// SPIKE CHANGE (stage 8a, spike/tracer-1): stage ids are accepted by pattern (digits plus optional lowercase
+// letters, e.g. 8b, 12ab) so a new stage id no longer needs an edit to the fixed list above (the list is kept
+// as the documentation of the ids the plan uses). Before: `!STAGES.has(stage)`.
+if (!stage || !/^[0-9]+[a-z]{0,2}$/.test(stage)) die(`--stage must look like 7 or 7b (digits, then up to two lowercase letters); known ids: ${[...STAGES].join(', ')}`);
 
 mkdirSync(outDir, { recursive: true });
 const stampsDir = join(outDir, '.stamps');

@@ -1,0 +1,7 @@
+scene-status  work /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work-seeded-8b  3 segments  checks re-run
+  m08s3-01   FINISHED    16 files  checks: beat-check PASS, layout-check PASS, text-check PASS, look-check PASS, lint G5 PASS, selftest PASS
+  m08s3-02   REDO        25 files  checks: beat-check PASS, layout-check PASS, text-check FAIL, look-check PASS, lint G5 PASS, selftest PASS
+      - text-check does not pass when re-run (exit 1):   FAIL N1 t=18.96,20.31,27.96,29.11,30.36,... (7 samples)s  #v1 > span.mw:nth-of-type(3) "5": the number 5 is not in this segment's narration (narrated numbers: 1, 3) and is not allow-listed | TEXT-CHECK: FAIL (2)
+  m08s3-03   NOT STARTED 
+RESULT: redo m08s3-02 first (before the first NOT STARTED segment); resume at m08s3-02
+exit=1
