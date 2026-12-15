@@ -1,0 +1,102 @@
+=== beat-check
+beat-check ../work/scenes/m08s3-03/index.html
+  beat L0           lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-channel    lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-stacked    lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-maps       lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-reads      lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-writes     lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-red        lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-green      lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-blue       lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat w-colour     lines 0  t=0.60 s  "A channel is one of the stacked maps a layer..."
+  beat L1           lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-layer      lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-followed   lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-relu       lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-rect       lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-replaces   lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-neg        lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-zero       lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat w-keeps      lines 1  t=9.49 s  "Every layer is followed by a ReLU, the recti..."
+  beat L2           lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat w-count      lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat w-weights    lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat w-biases     lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat w-single     lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat w-each       lines 2  t=20.19 s  "When I count weights I leave out biases, the..."
+  beat L3           lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-stack      lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-single3    lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-input      lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-output     lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-padding    lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-size       lines 3  t=26.69 s  "The alternative to the stack is a single lay..."
+  beat w-channel (word) lines 0  t=0.69 s  "word 1 "channel" of: A channel is one of the..."
+  beat w-stacked (word) lines 0  t=2.39 s  "word 6 "stacked" of: A channel is one of the..."
+  beat w-maps (word) lines 0  t=2.89 s  "word 7 "maps" of: A channel is one of the st..."
+  beat w-reads (word) lines 0  t=3.89 s  "word 10 "reads" of: A channel is one of the ..."
+  beat w-writes (word) lines 0  t=4.39 s  "word 12 "writes," of: A channel is one of th..."
+  beat w-red (word) lines 0  t=5.79 s  "word 15 "red," of: A channel is one of the s..."
+  beat w-green (word) lines 0  t=6.29 s  "word 16 "green" of: A channel is one of the ..."
+  beat w-blue (word) lines 0  t=7.09 s  "word 18 "blue" of: A channel is one of the s..."
+  beat w-colour (word) lines 0  t=7.89 s  "word 21 "a" of: A channel is one of the stac..."
+  beat w-layer (word) lines 1  t=9.79 s  "word 1 "layer" of: Every layer is followed b..."
+  beat w-followed (word) lines 1  t=10.49 s  "word 3 "followed" of: Every layer is followe..."
+  beat w-relu (word) lines 1  t=11.39 s  "word 6 "ReLU," of: Every layer is followed b..."
+  beat w-rect (word) lines 1  t=12.49 s  "word 8 "rectified" of: Every layer is follow..."
+  beat w-replaces (word) lines 1  t=14.69 s  "word 12 "replaces" of: Every layer is follow..."
+  beat w-neg (word) lines 1  t=15.49 s  "word 14 "negative" of: Every layer is follow..."
+  beat w-zero (word) lines 1  t=16.49 s  "word 17 "zero" of: Every layer is followed b..."
+  beat w-keeps (word) lines 1  t=17.49 s  "word 19 "keeps" of: Every layer is followed ..."
+  beat w-count (word) lines 2  t=20.39 s  "word 2 "count" of: When I count weights I le..."
+  beat w-weights (word) lines 2  t=20.89 s  "word 3 "weights" of: When I count weights I ..."
+  beat w-biases (word) lines 2  t=22.09 s  "word 7 "biases," of: When I count weights I ..."
+  beat w-single (word) lines 2  t=23.29 s  "word 9 "single" of: When I count weights I l..."
+  beat w-each (word) lines 2  t=24.59 s  "word 12 "each" of: When I count weights I le..."
+  beat w-stack (word) lines 3  t=27.99 s  "word 4 "stack" of: The alternative to the st..."
+  beat w-single3 (word) lines 3  t=29.19 s  "word 7 "single" of: The alternative to the s..."
+  beat w-input (word) lines 3  t=30.69 s  "word 12 "input," of: The alternative to the ..."
+  beat w-output (word) lines 3  t=31.89 s  "word 15 "output," of: The alternative to the..."
+  beat w-padding (word) lines 3  t=33.09 s  "word 17 "padding" of: The alternative to the..."
+  beat w-size (word) lines 3  t=34.34 s  "word 21 "map" of: The alternative to the sta..."
+  note: shift test: 8 sample times x 2 runs (+2 s), 0 element(s) moved differently
+BEAT-CHECK: PASS
+=== text-check
+text-check ../work/scenes/m08s3-03/index.html  segment m08s3-03  8 sample times  narrated numbers {0, 1}  dimensions {}  allow-list 1
+TEXT-CHECK: PASS
+=== look-check
+look-check  look.json /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/look/look.json  sha256 dc4e61fc0b93  accent #B3500A
+  ok   L5 ink on ground: 14.25 (needs >= 7)
+  ok   L5 ink-soft on ground: 7.35 (needs >= 4.5)
+  ok   L5 accent on ground: 4.66 (needs >= 4.5)
+  ok   L5 accent-ink on accent-tint: 6.83 (needs >= 4.5)
+  scene /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/scenes/m08s3-03/index.html: look.css current, 0 fault(s)
+LOOK-CHECK: PASS
+=== layout-check dense (72 samples, 0.5 s steps) and default
+layout-check ../work/scenes/m08s3-03/index.html  segment m08s3-03  8 sample times (1.2, 8.64, 10.09, 19.24, 20.79, 25.64, ...)  min text 28 px
+LAYOUT-CHECK: PASS
+layout-check ../work/scenes/m08s3-03/index.html  segment m08s3-03  72 sample times (0.3, 0.8, 1.3, 1.8, 2.3, 2.8, ...)  min text 28 px
+LAYOUT-CHECK: PASS
+=== lint
+lint.mjs /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/scenes/m08s3-03/index.html  1920x1080  duration 36.62s  3 samples (1, 5, 9)
+C1 corner/edge micro-label....................... PASS
+C2 tracked uppercase label....................... PASS
+C3 chapter / counter index....................... PASS
+C4 production metadata (BPM/FPS/timecode/version) PASS
+C5 mono micro-label.............................. PASS
+C6 header/footer bar or row...................... PASS
+C7 kicker above headline......................... PASS
+D1 deck layout (left-anchored headline block).... PASS
+P1 progress bar.................................. PASS
+T1 letter-typed headline......................... PASS
+V1 greeting header............................... PASS
+V2 label . value line............................ PASS
+V3 status dot beside text........................ PASS
+V4 zinc-grey text................................ PASS
+V5 vibe-coded UI card (cluster).................. PASS
+X1 exemption on a container too small to be a grid or equation PASS
+GATE G5: PASS   (a lead, not a verdict: text inside images/canvas is not seen)
+=== selftest
+{"seek":{"ok":true,"samples":24,"elements":420,"canvases":0,"mismatches":[]},"asserts":null,"title":"SCENE m08s3-03","text":"layers\nm\nkernel\n3 × 3\nstride\n1\npadding\n1\npooling\nnone\nchannels\nC in\nC out\nC\nC\nin\nout"}
+SELFTEST PASS
