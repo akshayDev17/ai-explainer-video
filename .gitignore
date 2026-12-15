@@ -6,6 +6,9 @@ preview/
 parts/
 .demo/
 
+# every spike and test video lives here (see CLAUDE.md); the whole folder is local-only
+videos/
+
 # the deliverable videos are large binaries — dump them somewhere you own, not into a code repo
 *.mp4
 
