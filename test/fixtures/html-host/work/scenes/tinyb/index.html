@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tinyb test scene</title></head>
+<!-- html host adapter (D34/D35/D39): the second scene of the test film, so two segments render on two ports. Green channel = round(t * 100) % 256. -->
+<body style="margin:0"><div id="f" style="width:1920px;height:1080px;background:rgb(0,0,0)"></div>
+<script>
+window.__duration = 4;
+window.__ready = Promise.resolve();
+window.__seek = t => new Promise(res => setTimeout(() => {
+  document.getElementById('f').style.background = `rgb(0,${Math.round(t * 100) % 256},0)`;
+  res();
+}, 20));
+</script></body></html>
