@@ -1,0 +1,18 @@
+== scene m08s3-01 await 1
+exit 0
+{"scene":"m08s3-01","mode":"gpu","awaited":true,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":90,"byte_different":0,"stale":0,"verdict":"PASS (no stale frame)","first_stale":[]}
+== scene m08s3-02 await 1
+exit 0
+{"scene":"m08s3-02","mode":"gpu","awaited":true,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":90,"byte_different":0,"stale":0,"verdict":"PASS (no stale frame)","first_stale":[]}
+== scene m08s3-03 await 1
+exit 0
+{"scene":"m08s3-03","mode":"gpu","awaited":true,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":90,"byte_different":0,"stale":0,"verdict":"PASS (no stale frame)","first_stale":[]}
+== scene _fault-9a await 1
+exit 0
+{"scene":"_fault-9a","mode":"gpu","awaited":true,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":90,"byte_different":0,"stale":0,"verdict":"PASS (no stale frame)","first_stale":[]}
+== scene _fault-9a await 0
+exit 1
+{"scene":"_fault-9a","mode":"gpu","awaited":false,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":23,"byte_different":16,"stale":15,"verdict":"FAIL (15 of 23 first screenshots differ from the settled one)","first_stale":[{"k":0,"t":2.5,"psnr_db":23.439785},{"k":9,"t":2.8,"psnr_db":29.73913},{"k":10,"t":2.833,"psnr_db":29.748534},{"k":11,"t":2.867,"psnr_db":30.235583},{"k":12,"t":2.9,"psnr_db":30.578156}]}
+== scene m08s3-01 await 0
+exit 1
+{"scene":"m08s3-01","mode":"gpu","awaited":false,"chrome":"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","from":2.5,"frames_checked":90,"byte_different":8,"stale":3,"verdict":"FAIL (3 of 90 first screenshots differ from the settled one)","first_stale":[{"k":53,"t":4.267,"psnr_db":53.498034},{"k":54,"t":4.3,"psnr_db":52.426083},{"k":59,"t":4.467,"psnr_db":57.942799}]}

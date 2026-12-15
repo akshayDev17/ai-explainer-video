@@ -71,3 +71,38 @@ export function chromiumBinOrExit(tool) {
     process.exit(1);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   SPIKE CHANGE (stage 9b, spike/tracer-1) - PROTOTYPE, throwaway: one named Chrome mode per film (D35).
+   Without --mode, render.mjs still launches exactly what it always did (the Playwright headless shell, --disable-gpu).
+   With --mode gpu|software it launches the SYSTEM Chrome with a recorded flag set in which the ONLY difference between the two modes is
+   the rasteriser: gpu = no --disable-gpu (Metal via ANGLE here), software = --disable-gpu. Spike 1 (REPORT.md section 1) measured that
+   this switch alone moves every pixel ~48 dB, and that Chrome 156 vs 159 and the font/lcd flags move none.
+   --------------------------------------------------------------------------- */
+export const COMMON_FLAGS = [
+  '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files',
+  '--disable-lcd-text', '--font-render-hinting=none', '--force-color-profile=srgb', '--no-first-run',
+  '--no-default-browser-check', '--mute-audio', '--disable-renderer-backgrounding',
+  '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--window-size=1920,1080',
+];
+export const MODE_FLAGS = {
+  gpu: ['--headless=new', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  software: ['--headless=new', '--disable-gpu'],
+};
+export function findSystemChrome() {
+  if (process.env.CHROME_BIN) {
+    if (!existsSync(process.env.CHROME_BIN)) throw new Error(`CHROME_BIN is set but not found: ${process.env.CHROME_BIN}`);
+    return process.env.CHROME_BIN;
+  }
+  const cands = process.platform === 'darwin'
+    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+    : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
+  const hit = cands.find(existsSync);
+  if (!hit) throw new Error('no system Chrome found (set CHROME_BIN)');
+  return hit;
+}
+/** The pinned launch description of a mode: what a film's render config records and every segment must match. */
+export function modePin(mode) {
+  if (!MODE_FLAGS[mode]) throw new Error(`unknown mode "${mode}" (gpu or software)`);
+  return { mode, chrome: findSystemChrome(), flags: [...MODE_FLAGS[mode], ...COMMON_FLAGS] };
+}

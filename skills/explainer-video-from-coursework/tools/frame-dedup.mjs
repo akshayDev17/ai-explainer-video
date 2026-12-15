@@ -48,21 +48,28 @@ const HASH_EXPR = `(() => {
   return (h >>> 0).toString(16) + ':' + s.length;
 })()`;
 
+/* SPIKE CHANGE (stage 9c, spike/tracer-1): a host may expose window.__probe() (the html host does: it hashes the film's body children, not the
+   host's own body, which holds only an iframe) and window.__blindSpots() (canvas / video / web animations in the film). */
+const PROBE_EXPR = `(typeof window.__probe === 'function' ? window.__probe() : ${HASH_EXPR})`;
+const BLIND_EXPR = `(() => { if (typeof window.__blindSpots !== 'function') return 0; const b = window.__blindSpots(); return b.canvas + b.video + b.anims; })()`;
 const ANIM_EXPR = '(document.getAnimations ? document.getAnimations().length : 0)';
 const AUDIT_EVERY = 30;   // ~1 s of video; 1 extra screenshot per 30 frames when active
 
-const framePath = (dir, i) => join(dir, `frame_${String(i).padStart(5, '0')}.png`);
+let EXT = 'png';   // SPIKE CHANGE (9c): frame file extension follows the capture format (png or jpg)
+const framePath = (dir, i) => join(dir, `frame_${String(i).padStart(5, '0')}.${EXT}`);
 
 /**
  * Render [tStart, tEnd) at `fps`, writing frame_%05d.png, capturing only distinct states.
  * Returns stats; throws on a missing page (the caller already validated VIDEO_META).
  */
-export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, log = console.log }) {
+export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, log = console.log, dedup = true, ext = 'png' }) {
+  EXT = ext;
   const total = Math.max(1, Math.round((tEnd - tStart) * fps));
   let screenshots = 0, reused = 0, audits = 0, mismatches = 0;
   let prevHash = null, lastAudit = 0;
   let off = false, offAt = null, offWhy = null;
   const hashes = [];
+  let probeMs = 0, shotMs = 0, seekMs = 0;   // SPIKE CHANGE (9c): where the time goes
 
   const disable = (why, at) => {
     if (off) return;
@@ -73,15 +80,29 @@ export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, 
   const t0 = Date.now();
   for (let i = 0; i < total; i++) {
     const t = tStart + i / fps;
+    let tt = Date.now();
     await evaluate(`window.renderAt(${t})`);
+    seekMs += Date.now() - tt;
+    if (!dedup) {   // SPIKE CHANGE (9c): plain capture of every frame (--no-dedup), no probe, no audit
+      tt = Date.now(); writeFileSync(framePath(dir, i), await screenshot()); shotMs += Date.now() - tt; screenshots++;
+      if (i % 120 === 0 || i === total - 1) {
+        const el = (Date.now() - t0) / 1000, rate = (i + 1) / Math.max(el, 0.001);
+        process.stdout.write(`\r[render] ${i + 1}/${total}  ${rate.toFixed(1)} fps  plain capture  eta ${((total - i - 1) / Math.max(rate, 0.001)).toFixed(0)}s   `);
+      }
+      continue;
+    }
 
     /* GATE — after frame 0 draws, because a scene may inject its CSS on first render. */
     if (i === 0) {
       const anims = await evaluate(ANIM_EXPR);
       if (anims > 0) disable(`scene declares ${anims} CSS/web animation(s)`, 0);
+      const blind = await evaluate(BLIND_EXPR);   // SPIKE CHANGE (9c): canvas / video the markup hash cannot see
+      if (blind > 0) disable(`scene has ${blind} canvas/video/animation element(s) the probe cannot see`, 0);
     }
 
-    const hash = await evaluate(HASH_EXPR);
+    tt = Date.now();
+    const hash = await evaluate(PROBE_EXPR);
+    probeMs += Date.now() - tt;
     hashes.push(hash);
 
     const canReuse = !off && prevHash !== null && hash === prevHash && existsSync(framePath(dir, i - 1));
@@ -90,7 +111,7 @@ export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, 
       catch { copyFileSync(framePath(dir, i - 1), framePath(dir, i)); }  // different filesystem
       reused++;
     } else {
-      writeFileSync(framePath(dir, i), await screenshot());
+      tt = Date.now(); writeFileSync(framePath(dir, i), await screenshot()); shotMs += Date.now() - tt;
       screenshots++;
     }
     prevHash = hash;
@@ -127,5 +148,6 @@ export async function runFrames({ dir, fps, tStart, tEnd, evaluate, screenshot, 
   }
   process.stdout.write('\n');
   return { total, screenshots, reused, audits, mismatches, distinct: new Set(hashes).size,
-           disabledAt: offAt, disabledWhy: offWhy, captureSec: (Date.now() - t0) / 1000 };
+           disabledAt: offAt, disabledWhy: offWhy, captureSec: (Date.now() - t0) / 1000,
+           ms: { seek: seekMs, probe: probeMs, shot: shotMs } };
 }
