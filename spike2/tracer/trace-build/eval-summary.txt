@@ -1,0 +1,13 @@
+Counter({'SAME_LINE': 177, 'SAME_DERIVED': 49, 'IN_TOP4_NOT_TOP1': 12, 'ADJACENT_LINE(hard wrap)': 9, 'DIFFERENT_LINE': 6, 'HAND_DERIVED_SCRIPT_SOURCE': 4, 'SCRIPT_NO_SOURCE_LINE': 1}) hand pairs 258 new mentions 123
+hand pairs (sentence, number value): 258; with a cited source line 205; derived/ADDED only 53
+  SAME_LINE: 177
+  SAME_DERIVED: 49
+  IN_TOP4_NOT_TOP1: 12
+  ADJACENT_LINE(hard wrap): 9
+  DIFFERENT_LINE: 6
+  HAND_DERIVED_SCRIPT_SOURCE: 4
+  SCRIPT_NO_SOURCE_LINE: 1
+hand T rows that carry a spoken number: 62; all their pairs reproduced on the same line: 51; same or adjacent line: 55
+  T rows with at least one pair not reproduced: ['T26', 'T33', 'T35', 'T36', 'T49', 'T76', 'T81']
+specific numbers (>=20 or decimal): 90; same/adjacent/derived-agree: 87
+small numbers (<20): 168; same/adjacent/derived-agree: 148
