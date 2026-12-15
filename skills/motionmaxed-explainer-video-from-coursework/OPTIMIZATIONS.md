@@ -34,10 +34,10 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 
 ## To test next
 
-**Parallel segments plus frame skipping on scenes authored with holds** (the user asked to test this, 2026-12-15; not run yet).
+**Parallel segments plus frame skipping on scenes authored with holds** (the user asked to test this, 2026-12-15; **tested, awaiting the user's decision**).
 - **Idea:** render the segments in parallel (the film takes about as long as its slowest segment) with frame skipping on (held frames are copied, not captured). Both are already measured alone: parallel 2.84x, skipping 29% in parallel.
 - **Why it might work:** the spike-2 scenes were authored with holds, and 51 to 56% of their frames repeat.
-- **Known blocker:** on segment 3, 574 of 1,099 frames differed in pixels from a normal render (worst 61.8 dB), and the 30-frame audit did not catch it. Find the cause first (what moves that the page-state hash does not see), then retest.
+- **Result (2026-12-15):** parallel with skipping took 71.1 s and 71.0 s on two runs against 100.9 s without skipping, 29.6% less, and about 94.7 s of video per wall-minute against 66.7. Segments 1 and 2 decode identical to a normal render. Segment 3 has 574 of 1,099 frames that differ (PSNR min 61.8 dB, mean 76.7 dB; 1 to 2 px anti-aliasing fringes, max delta 22 of 255). Run B decoded identical to run A, so it is deterministic. **Cause:** not the page-state probe (hash covers the scene fully; 0 hash-equal frames changed in a full render) but Chrome: its pixels for a DOM state depend on which earlier frames were screenshotted, so no DOM probe can see it. It also happens in software mode. The audit missed it because it compares a fresh screenshot with the frame the skipping run itself wrote (same history), at 1 frame in 30, and cannot catch history dependence at any sample count. An audit that re-captures a short window frame by frame is not built. No scene rule fixes it.
 - **Test:** render the three segments in parallel with skipping on and compare with `final/`: wall time per segment and for the film, frames captured against copied, and the pixel difference per segment (decoded frame hashes and PSNR, with a side-by-side still of the worst frames).
 - **Pass:** pixel-identical or a difference the user judges invisible, and the saving reproduces on a second run.
 - **Consent (D39):** it stays off for every video the user sees until the user says yes after seeing the comparison.
