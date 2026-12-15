@@ -16,7 +16,7 @@ One row per decision in `docs/decisions.md`. The spike report is not finished un
 | D13 (Q36) no-vision alert | The alert exists and fires when the model reports no image input | Alert code present (a real text-only model is not reachable here) | not testable here beyond presence |
 | D14 neutral shared library | Shared stages are invoked through the library path, not in place | Both older skills and the new one call the same library | Point one skill at a stale copy: drift check fails |
 | D15 absorbed gates, licence | `LICENSE`, `NOTICE` and change marks present; every gate flag logged as true fault or false alarm | No false flag on pixel-grid or equation scenes after retuning | Put edge numbers in a grid: retuned lint must not flag it, an actual stray corner label must |
-| D16 extras out, 3D kept | No brand, image-plate or phone-kit files; a 3D-versus-flat A/B in the slice | Files absent; A/B produced for the user | n/a |
+| D16 extras out, 3D kept | No brand, image-plate or phone-kit files; a 3D-versus-flat A/B in the slice | Files absent; A/B produced for the user | n/a. **A/B not run: the user did not want it (D41); D16's 3D question stays open.** |
 | D17 and D23 look | Look derived once from the text and recorded; second segment reuses it | One look file; both segments read it | Change the look file mid-run: second segment must pick it up or the check fails |
 | D18 long sections | A section over the word cap is split into segments | Concatenated narration equals the original word for word | Trim a word: the equality check fails |
 | D19 metric | Seconds of video per wall-minute and tokens per finished minute, per stage | Computed from the ledger, with the run's CPU and render mode noted | n/a |
