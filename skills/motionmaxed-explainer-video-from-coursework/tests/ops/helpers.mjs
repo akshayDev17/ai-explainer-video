@@ -56,6 +56,9 @@ export function stubSkill() {
   writeFileSync(join(root, 'components', 'chip.js'), '// chip stub\n');
   writeFileSync(join(root, 'components', 'kit.css'), '.chip{}\n');
   mkdirSync(join(root, 'tools', 'scene'), { recursive: true });
+  cpSync(join(SKILL, 'tools', 'scene', '_cdp.mjs'), join(root, 'tools', 'scene', '_cdp.mjs'));                 // the two Chrome resolvers init-work reports
+  const shared = join(root, '..', 'explainer-video-from-coursework', 'tools'); mkdirSync(shared, { recursive: true });
+  cpSync(join(SKILL, '..', 'explainer-video-from-coursework', 'tools', 'chromium.mjs'), join(shared, 'chromium.mjs'));
   writeFileSync(join(root, 'tools', 'scene', 'look-gen.mjs'), `import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { join } from 'node:path';
 const a = process.argv.slice(2), work = a[a.indexOf('--work') + 1];
 const css = '/* generated from ' + JSON.stringify(JSON.parse(readFileSync(join(work, 'look/look.json'), 'utf8')).name) + ' */\\n';

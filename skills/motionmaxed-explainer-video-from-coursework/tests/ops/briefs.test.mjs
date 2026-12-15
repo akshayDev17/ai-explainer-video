@@ -93,3 +93,31 @@ test('every placeholder in every template is one the generators know how to fill
   for (const t of ['scene-author.md', 'script-agent.md', 'audio-agent.md', 'render-agent.md']) for (const p of placeholdersOf(readTemplate(t))) assert.ok(known.has(p), `${t}: ${p}`);
   assert.ok(existsSync(join(OPS, 'brief-lib.mjs')));
 });
+
+test('the audio brief fills BEFORE alignment (COUNT from audio/script.json) and aligns with --work set to the audio folder', () => {
+  const stub = stubSkill(), work = join(tmp(), 'run');
+  node(join(stub.ops, 'init-work.mjs'), ['--work', work, '--name', 'demo-video']);
+  assert.ok(!existsSync(join(work, 'audio', 'beats-input.json')));
+  writeFileSync(join(work, 'audio', 'script.json'), JSON.stringify({ segments: [{ key: 'demo-video-01', text: 'a.' }, { key: 'demo-video-02', text: 'b.' }] }));
+  const r = node(join(stub.ops, 'agent-brief.mjs'), ['--work', work, '--role', 'audio']);
+  assert.equal(r.code, 0, r.err);
+  const text = readFileSync(join(work, 'briefs', 'audio.md'), 'utf8');
+  assert.deepEqual(placeholdersOf(text), []); assert.match(text, /\(2 segments, written by another agent/);
+  assert.ok(text.includes(`align.mjs --script ${join(work, 'audio', 'script.json')} --work ${join(work, 'audio')} --whole-track`), 'align.mjs must be given the audio folder');
+  assert.ok(!text.includes(`--work ${work} --whole-track`));
+  assert.match(text, /make_beats_input\.py --work /);
+  // no script.json yet and no beats: still a clear error naming COUNT, and --set COUNT works
+  const bare = join(tmp(), 'bare'); node(join(stub.ops, 'init-work.mjs'), ['--work', bare, '--name', 'x']);
+  const e = node(join(stub.ops, 'agent-brief.mjs'), ['--work', bare, '--role', 'audio']);
+  assert.equal(e.code, 2); assert.match(e.err, /COUNT/);
+  assert.equal(node(join(stub.ops, 'agent-brief.mjs'), ['--work', bare, '--role', 'audio', '--set', 'COUNT=5']).code, 0);
+});
+
+test('the script brief names the guide, the section settings file and script_tools.py init, and leaves locking to the conductor', () => {
+  const s = setup();
+  const r = node(join(s.stub.ops, 'agent-brief.mjs'), ['--work', s.work, '--role', 'script', '--source', join(s.work, 'src.md'), '--set', 'SOURCE_RANGE=lines 5 to 40', '--set', 'SECTION=one']);
+  assert.equal(r.code, 0, r.err);
+  const t = readFileSync(join(s.work, 'briefs', 'script.md'), 'utf8');
+  assert.match(t, /references\/script-guide\.md/); assert.match(t, /script_tools\.py init --work /); assert.match(t, /section\.json/);
+  assert.match(t, /check-all\.py --work \S+ --require-resolved/); assert.match(t, /Do NOT run `freeze-text\.py lock`/);
+});

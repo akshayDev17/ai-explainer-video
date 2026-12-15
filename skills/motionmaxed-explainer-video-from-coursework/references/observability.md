@@ -1,6 +1,6 @@
 # Observability: what is recorded, how, and what the numbers mean
 
-Decisions: D7 (tokens), D8 (revision attempts), D9 (state on disk, handoff), D15 (headline metric), D40 and D41 (scripted bookkeeping), D46 (layout), D47 (the proper number). Tools are in `tools/ops/`; each takes `--work <work folder>` and finds the skill from its own location.
+Decisions: D7 (tokens), D8 (revision attempts), D9 (state on disk, handoff), D15 (headline metric), D40 (scripted bookkeeping), D46 (layout), D47 (the proper number). Tools are in `tools/ops/`; each takes `--work <work folder>` and finds the skill from its own location.
 
 ## What is recorded
 

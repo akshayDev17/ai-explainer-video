@@ -102,3 +102,16 @@ test('register refuses a short marker and one that is in no transcript; a non cl
   const [row] = rows(other);
   assert.equal(row.tokens.available, false); assert.match(row.tokens.reason, /no token adapter/); assert.equal(row.model, 'unavailable');
 });
+
+test('register on a harness with no transcript adapter records tokens unavailable explicitly and exits 0', () => {
+  const dir = join(tmp(), 'ledger-other');
+  L(['init', '--ledger', dir, '--harness', 'some-other-harness']);
+  const r = L(['register', '--ledger', dir, '--marker', 'a-marker-of-12-chars']);
+  assert.equal(r.code, 0, r.err);
+  const out = JSON.parse(r.out);
+  assert.equal(out.tokens, 'unavailable'); assert.equal(out.registered, null); assert.match(out.reason, /some-other-harness/);
+  const cfg = JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8'));
+  assert.equal(cfg.tokens_unavailable.available, false); assert.match(cfg.tokens_unavailable.reason, /no transcript adapter/); assert.ok(cfg.tokens_unavailable.recorded_at);
+  assert.deepEqual(cfg.transcripts, []);
+  assert.equal(L(['register', '--ledger', dir, '--marker', 'short']).code, 1);          // a bad marker is still refused
+});

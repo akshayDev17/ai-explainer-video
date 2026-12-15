@@ -1,6 +1,6 @@
 # tools/ops: work folder, observability, briefs, handoff, report
 
-Every tool takes `--work <work folder>` (default: the current folder), finds the skill from its own file location, and writes nothing outside the work folder. Node 20 or later, no dependencies. What the numbers mean and the limits: `../../references/observability.md`.
+Every tool takes `--work <work folder>` (default: the current folder), finds the skill from its own file location, and writes nothing outside the work folder. Node 22 or later (the shared audio, alignment and render tools need the global WebSocket), no dependencies. `init-work.mjs` ends with an environment check: it warns when Node is older than 22 and prints the Chrome that the scene tools (`CHROME_PATH`) and the shared render tools (`CHROME_BIN`) each resolve to, warning when they differ; set both to the same binary. What the numbers mean and the limits: `../../references/observability.md`.
 
 | tool | what it does |
 |---|---|
@@ -26,4 +26,4 @@ node run-report.mjs --work W --ended now --save --out W/final/RUN-REPORT.md     
 ```
 
 ## Tests
-`node --test tests/ops/` from the skill folder: offline, synthetic transcripts and ledgers with hand-computable numbers (model/tool split, union and clock-span arithmetic on six parallel stages of different lengths, init-work idempotent and relocatable against a stub skill, every brief placeholder filled).
+`node --test tests/ops/*.test.mjs` from the skill folder: offline, synthetic transcripts and ledgers with hand-computable numbers (model/tool split, union and clock-span arithmetic on six parallel stages of different lengths, init-work idempotent and relocatable against a stub skill, every brief placeholder filled).

@@ -6,7 +6,8 @@
 //   node stage-ledger.mjs rev-begin <where> --stage <id> --reason "<why>" [--at <iso>]
 //   node stage-ledger.mjs rev-end   <where> --stage <id> [--at <iso>]
 //   node stage-ledger.mjs end       <where> --stage <id> [--note s]
-//   node stage-ledger.mjs register  <where> --marker <fresh string, 12+ chars> [--root <dir> ...]   (--root: search only there; default: the registered transcripts' folders, then the harness's transcript folder)
+//   node stage-ledger.mjs register  <where> --marker <fresh string, 12+ chars> [--root <dir> ...]   (--root: search only there; default: the registered transcripts' folders, then the harness's transcript folder;
+//                                    on a harness with no transcript adapter it records tokens_unavailable in config.json and exits 0)
 //   node stage-ledger.mjs status    [<where> | --work <W>]        stages begun and not ended, open revisions
 //   node stage-ledger.mjs init      <where> [--label s] [--video s] [--harness s] [--model s]
 //
@@ -80,7 +81,13 @@ export function run(argv) {
   if (cmd === 'register') {
     const marker = a.marker;
     if (typeof marker !== 'string' || marker.length < 12) die('--marker <fresh string of 12+ chars> required: put it in the text of this very command (it is recorded in your own transcript), then register');
-    if (cfg.harness !== 'claude-code') die(`harness '${cfg.harness}' has no transcript adapter: tokens stay 'unavailable' (not an error)`);
+    if (cfg.harness !== 'claude-code') {                       // no adapter: record that explicitly, exit 0 (this is the normal case on such a harness, not a failure)
+      const record = { available: false, reason: `harness '${cfg.harness}' has no transcript adapter`, recorded_at: nowIso() };
+      cfg.tokens_unavailable = record;
+      writeFileSync(join(dir, 'config.json'), JSON.stringify(cfg, null, 1) + '\n');
+      console.log(JSON.stringify({ registered: null, tokens: 'unavailable', reason: record.reason, ledger: dir }));
+      return 0;
+    }
     const roots = a.multi.root?.length ? a.multi.root.map((r) => resolve(r)) : [...new Set(cfg.transcripts.map((f) => dirname(dirname(f))))].concat(defaultTranscriptRoots());
     const hits = findTranscriptsByMarker(marker, roots);
     if (hits.length === 0) die('no transcript contains the marker; the marker must be in the text of a command you have already run (use this same command once more)');

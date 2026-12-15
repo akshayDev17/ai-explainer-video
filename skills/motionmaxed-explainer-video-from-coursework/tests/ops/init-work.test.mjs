@@ -76,3 +76,19 @@ test('a missing runtime or components folder in the skill is reported, not fatal
   mkdirSync(join(work, 'scenes', 'x'), { recursive: true });                    // an existing folder is topped up, not recreated
   assert.match(init(stub, ['--work', work]).out, /topped up/);
 });
+
+test('environment line: warns on node older than 22, and prints both resolved Chrome paths, warning when they differ or one is unresolved', async () => {
+  const { environmentLines } = await import('../../tools/ops/init-work.mjs');
+  assert.match((await environmentLines({ nodeVersion: '20.11.0' }))[0], /^WARNING: node 20\.11\.0 is older than 22/);
+  assert.match((await environmentLines({ nodeVersion: '22.1.0' }))[0], /ok/);
+  const stub = stubSkill(), d = tmp(), a = join(d, 'chrome-a'), b = join(d, 'chrome-b');
+  writeFileSync(a, ''); writeFileSync(b, '');
+  const run = (env) => { const work = join(tmp(), 'run'); return node(join(stub.ops, 'init-work.mjs'), ['--work', work], { env: { ...process.env, ...env } }).out; };
+  const same = run({ CHROME_PATH: a, CHROME_BIN: a });
+  assert.ok(same.includes(`scene tools (CHROME_PATH or the usual places): ${a}`)); assert.ok(same.includes(`shared render tools (CHROME_BIN or the Playwright cache): ${a}`));
+  assert.doesNotMatch(same, /different Chromes/);
+  const diff = run({ CHROME_PATH: a, CHROME_BIN: b });
+  assert.ok(diff.includes(a) && diff.includes(b)); assert.match(diff, /WARNING: the scene tools and the shared render tools resolve to different Chromes/);
+  const missing = run({ CHROME_PATH: a, CHROME_BIN: join(d, 'nope') });
+  assert.match(missing, /shared render tools .*UNRESOLVED \(CHROME_BIN is set but not found/); assert.match(missing, /WARNING: a Chrome is unresolved/);
+});
