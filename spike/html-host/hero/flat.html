@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- PROTOTYPE - throwaway. Flat-DOM twin of hero3d.html: same 4 s, same housing as a CSS drawing (rounded plate, bore, 4 bolts) turned and scaled with GSAP, same headline. -->
+<html><head><meta charset="utf-8"><title>PROTOTYPE flat</title><meta name="viewport" content="width=1920, height=1080">
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#main{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse 85% 75% at 50% 34%,#EFEBE2 0%,#E2DDD2 55%,#C9C3B6 100%);font-family:system-ui,sans-serif;color:#14161C}
+#part{position:absolute;left:660px;top:210px;width:600px;height:430px;border-radius:38px;background:linear-gradient(135deg,#c3c9ce,#8d969d);box-shadow:0 30px 50px rgba(0,0,0,.25),inset 0 0 0 4px rgba(255,255,255,.5)}
+#bore{position:absolute;left:210px;top:115px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#51565b,#2a2e32);box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
+.bolt{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#d5d9dc,#7a8085)}
+#line{position:absolute;left:0;top:830px;width:1920px;text-align:center;font-size:96px;font-weight:600;white-space:pre}</style></head>
+<body><div id="main"><div id="part"><div id="bore"></div><div class="bolt" style="left:40px;top:40px"></div><div class="bolt" style="right:40px;top:40px"></div><div class="bolt" style="left:40px;bottom:40px"></div><div class="bolt" style="right:40px;bottom:40px"></div></div><div id="line">One housing, one photo.</div></div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 4, width: 1920, height: 1080, clock: 'smooth' });
+M.kf('#part', 'rotation', [[0, -14], [60, 0, 'snapSettle'], [120, 3, 'cruise']]);
+M.kf('#part', 'scale', [[0, .75], [120, 1, 'glide']]);
+M.words('#line', { at: 40, mech: 'rise' });
+window.__ready = Motion.loaded();
+</script></body></html>

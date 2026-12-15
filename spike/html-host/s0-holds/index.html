@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- PROTOTYPE - throwaway: s0 with creep drifts held (make-holds.py) -->
+<title>PROTOTYPE-holds M1 part 1 · Week two, the failure</title>
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* ACCENT = the defect (scratch). Nothing else is ever orange. */
+:root {
+  --paper: #F1F1EE;
+  --bench-a: #EEEFED;
+  --bench-b: #D9DCDB;
+  --ink: #15181C;
+  --ink-soft: #5E6770;
+  --accent: #E8502B;
+  --font: "Inter", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='500'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.003 0.85' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.28  0 0 0 0 0.30  0 0 0 0 0.32  1.5 0 0 0 -0.62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.30 0.012' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.30  0 0 0 0 0.18  0 0 0 0 0.07  1.7 0 0 0 -0.62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --speck: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.24  0 0 0 0 0.22  1.2 0 0 0 -0.55'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font); font-weight: 480; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.cam { position: absolute; inset: 0; }
+.bench { background: var(--brush), radial-gradient(ellipse at 28% 18%, var(--bench-a) 0%, #E3E5E3 48%, var(--bench-b) 100%); }
+.paper { background: radial-gradient(ellipse at 30% 20%, #F7F7F4 0%, var(--paper) 55%, #E7E7E3 100%); }
+.floor { background: var(--speck), radial-gradient(ellipse at 30% 20%, #DCD7CC 0%, #CFC9BC 55%, #BEB8AA 100%); }
+.abs { position: absolute; }
+.t { position: absolute; white-space: pre; font-weight: 520; line-height: 1.12; }
+.c { text-align: center; }
+.soft { color: var(--ink-soft); }
+.var { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+/* ---- the housing drawing (one housing per image) ---- */
+.part { position: absolute; width: 420px; height: 300px; border-radius: 26px;
+  background: var(--brush), linear-gradient(145deg, #E9ECEC 0%, #C9CDCF 55%, #B7BBBE 100%);
+  box-shadow: 0 2px 0 #fff inset, 0 -2px 0 rgba(0,0,0,.18) inset, 14px 20px 34px rgba(30,34,40,.26), 3px 4px 6px rgba(30,34,40,.22); overflow: hidden; }
+.part .rim { position: absolute; inset: 9px; border-radius: 19px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7), 0 0 0 3px rgba(40,44,50,.16) inset; }
+.part .groove { position: absolute; left: 70px; top: 10px; width: 280px; height: 280px; border-radius: 50%; border: 3px solid rgba(50,55,60,.28); box-shadow: 0 1.5px 0 rgba(255,255,255,.8); }
+.part .bore { position: absolute; left: 125px; top: 65px; width: 170px; height: 170px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #A3A8AC 0%, #7A8085 55%, #5C6166 100%);
+  box-shadow: 0 0 0 7px #D6D9DB, 0 0 0 9px rgba(40,44,50,.3), inset 7px 9px 18px rgba(0,0,0,.4), 2px 3px 5px rgba(20,24,28,.3); }
+.part .bolt { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #8E9397, #61666B); box-shadow: 0 0 0 3px #D9DCDD, inset 2px 3px 5px rgba(0,0,0,.45); }
+.part .scratch { position: absolute; height: 2.4px; border-radius: 1px; background: linear-gradient(180deg, rgba(22,26,30,.82), rgba(22,26,30,.5)); box-shadow: 0 1.2px 0 rgba(255,255,255,.85); }
+.part .scratch.acc { height: 9px; border-radius: 4px; background: linear-gradient(180deg, #F0653F, #C9401D); box-shadow: 0 1.5px 0 rgba(255,255,255,.75); clip-path: inset(0 calc(var(--c) * 1%) 0 0); --c: 100; }
+.part .gleam { position: absolute; top: -40px; height: 400px; width: 120px; left: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 100%); transform: skewX(-18deg); mix-blend-mode: soft-light; }
+.stamp { position: absolute; right: 22px; top: 100px; padding: 0 14px; border: 6px solid rgba(21,24,28,.84); border-radius: 10px; font-family: var(--mono); font-weight: 800; font-size: 56px; line-height: 66px; color: rgba(21,24,28,.84); transform: rotate(-10deg); mix-blend-mode: multiply; background: rgba(21,24,28,.05); }
+
+/* ---- A: the station ---- */
+#belt { position: absolute; left: -400px; top: 706px; width: 2720px; height: 258px; background: linear-gradient(180deg, #3A4047 0%, #2A2F35 55%, #23272C 100%); box-shadow: 0 -10px 24px rgba(30,34,40,.28) inset, 0 16px 30px rgba(30,34,40,.28); }
+#railT, #railB { position: absolute; left: -400px; width: 2720px; height: 16px; background: linear-gradient(180deg, #F2F4F4, #BFC4C6); box-shadow: 0 2px 5px rgba(30,34,40,.35); }
+#railT { top: 690px; } #railB { top: 964px; }
+#tape { position: absolute; left: 0; top: 706px; height: 258px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.11) 0 7px, rgba(255,255,255,0) 7px 90px); }
+.hp { position: absolute; width: 260px; height: 186px; top: 36px; }
+.hp .part { left: 0; top: 0; transform: scale(.62); transform-origin: 0 0; }
+#rig .arm { position: absolute; left: 944px; top: -60px; width: 32px; height: 130px; background: linear-gradient(90deg, #6B7279, #3B4147); }
+#rig .body { position: absolute; left: 790px; top: 60px; width: 340px; height: 210px; border-radius: 34px; background: linear-gradient(160deg, #4B525A 0%, #2D3238 100%); box-shadow: 0 2px 0 rgba(255,255,255,.25) inset, 14px 22px 34px rgba(30,34,40,.35); color: #F4F5F5; font-weight: 600; font-size: 60px; line-height: 210px; text-align: center; white-space: pre; }
+#rig .barrel { position: absolute; left: 880px; top: 266px; width: 160px; height: 62px; background: linear-gradient(90deg, #5A6169, #8A9198 40%, #4A5057); box-shadow: 0 8px 14px rgba(30,34,40,.3); }
+#rig .lens { position: absolute; left: 856px; top: 322px; width: 208px; height: 40px; border-radius: 0 0 104px 104px; background: radial-gradient(ellipse at 50% 0%, #C8D6E0 0%, #5E7686 60%, #2A3A46 100%); box-shadow: 0 6px 12px rgba(30,34,40,.35); }
+#cone { position: absolute; left: 735px; top: 358px; width: 450px; height: 380px; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.16)); opacity: 0; }
+#fov { position: absolute; left: 802px; top: 722px; width: 316px; height: 226px; border: 5px dashed rgba(21,24,28,.55); border-radius: 24px; }
+#flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 72%, rgba(255,255,255,1) 0%, rgba(255,255,255,.85) 35%, rgba(255,255,255,0) 75%); opacity: 0; }
+#sign { position: absolute; left: 110px; top: 72px; width: 560px; height: 132px; border-radius: 16px; background: linear-gradient(160deg, #F4F6F6, #BFC5C8); box-shadow: 0 2px 0 #fff inset, 10px 16px 26px rgba(30,34,40,.3); font-size: 80px; font-weight: 620; line-height: 132px; text-align: center; letter-spacing: .01em; white-space: pre; }
+#sign::before, #sign::after { content: ""; position: absolute; top: -90px; width: 5px; height: 92px; background: #5E6770; }
+#sign::before { left: 60px; } #sign::after { right: 60px; }
+#planner { position: absolute; left: 1250px; top: 60px; width: 580px; height: 350px; border-radius: 24px; background: #FBFAF5; box-shadow: 0 1px 0 #fff inset, 12px 20px 36px rgba(30,34,40,.3); }
+#planner .hd { position: absolute; left: 34px; top: 28px; font-size: 54px; font-weight: 600; white-space: pre; }
+#planner .day { position: absolute; top: 118px; width: 88px; height: 88px; border-radius: 16px; background: #E4E6E4; font-size: 54px; font-weight: 560; line-height: 88px; text-align: center; box-shadow: 0 1.5px 0 #fff inset; }
+#planner .ft { position: absolute; left: 34px; top: 246px; font-size: 54px; font-weight: 540; white-space: pre; }
+#friRing { position: absolute; left: 1250px; top: 0; width: 124px; height: 124px; border: 6px solid var(--ink); border-radius: 50%; }
+
+/* ---- B: model + baseline ---- */
+.chip { position: absolute; width: 340px; height: 100px; border-radius: 22px; border: 5px solid var(--ink); background: #FBFBF9; font-size: 64px; font-weight: 560; line-height: 90px; text-align: center; white-space: pre; box-shadow: 8px 12px 20px rgba(30,34,40,.16); }
+#bModel { position: absolute; left: 700px; top: 290px; width: 520px; height: 320px; border-radius: 34px; border: 6px solid var(--ink); background: #FBFBF9; box-shadow: 14px 22px 36px rgba(30,34,40,.18); }
+.photo { position: absolute; background: #FBFBF9; padding: 14px; border-radius: 6px; box-shadow: 10px 16px 28px rgba(30,34,40,.28), 0 1px 0 #fff inset; }
+.photo > .inner { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; overflow: hidden; }
+.bar { position: absolute; width: 180px; border-radius: 12px 12px 0 0; }
+
+/* ---- C: the pour ---- */
+#cBlock { position: absolute; left: 580px; top: 520px; width: 760px; height: 380px; border-radius: 22px; background: linear-gradient(180deg, #59616A 0%, #3A4047 100%); box-shadow: 0 2px 0 rgba(255,255,255,.25) inset, 18px 28px 40px rgba(30,34,40,.32); }
+#cCav { position: absolute; left: 750px; top: 560px; width: 420px; height: 300px; border-radius: 26px; background: #E6E9EA; box-shadow: 8px 10px 22px rgba(0,0,0,.4) inset; overflow: hidden; }
+#cFill { position: absolute; inset: 0; background: linear-gradient(180deg, #FFFFFF 0%, #E9EEF1 18%, #C9D1D6 100%); clip-path: inset(calc(var(--f) * 1%) 0 0 0); --f: 100; box-shadow: 0 0 60px rgba(255,255,255,.95); }
+#cGate { position: absolute; left: 940px; top: 520px; width: 40px; height: 44px; background: #E6E9EA; box-shadow: 4px 0 10px rgba(0,0,0,.35) inset; }
+#cOut { position: absolute; left: 744px; top: 554px; width: 432px; height: 312px; border: 5px dashed #F1F1EE; border-radius: 30px; }
+#cStream { position: absolute; left: 949px; top: 300px; width: 22px; height: 262px; background: linear-gradient(90deg, #C9D1D6, #FFFFFF 45%, #C9D1D6); border-radius: 11px; box-shadow: 0 0 22px rgba(255,255,255,.95); clip-path: inset(0 0 calc(var(--s) * 1%) 0); --s: 100; }
+#ladleBody { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#ladleBody .bowl { position: absolute; left: 230px; top: 70px; width: 200px; height: 104px; border-radius: 0 0 100px 100px; background: linear-gradient(180deg, #59616A, #2C3238); box-shadow: 8px 12px 20px rgba(30,34,40,.3); }
+#ladleBody .rim { position: absolute; left: 222px; top: 54px; width: 216px; height: 32px; border-radius: 50%; background: linear-gradient(180deg, #70787F, #3F454C); }
+#ladleBody .melt { position: absolute; left: 234px; top: 60px; width: 192px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFFFFF, #D7DEE2); box-shadow: 0 0 30px rgba(255,255,255,.95); }
+#ladleBody .handle { position: absolute; left: -200px; top: 84px; width: 440px; height: 24px; border-radius: 12px; background: linear-gradient(180deg, #5D656D, #2C3238); }
+
+/* ---- D: the photo and its grid ---- */
+#photo { position: absolute; left: 230px; top: 190px; width: 840px; height: 703px; background: #FBFBF9; padding: 18px; box-shadow: 14px 22px 40px rgba(30,34,40,.3), 0 1px 0 #fff inset; }
+#photoIn { position: absolute; left: 18px; top: 18px; right: 18px; bottom: 18px; overflow: hidden; }
+#photoPart { position: absolute; left: 105px; top: 126px; width: 420px; height: 300px; transform: scale(1.5); transform-origin: 0 0; }
+#photoLat { position: absolute; inset: 0; opacity: 0; background-image: linear-gradient(rgba(21,24,28,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(21,24,28,.22) 1px, transparent 1px); background-size: 12px 12px; }
+#patchw { position: absolute; left: 0; top: 0; width: 1584px; height: 720px; transform: scale(.1); transform-origin: 50% 50%; }
+.col { position: absolute; top: 0; width: 72px; height: 720px; }
+.cell { position: absolute; left: 0; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 27px; font-weight: 520; font-variant-numeric: tabular-nums; border: 1px solid rgba(241,241,238,.9); }
+#ring { position: absolute; width: 104px; height: 104px; border: 6px solid var(--ink); border-radius: 50%; background: rgba(255,255,255,.12); }
+#numCard { position: absolute; width: 190px; height: 130px; border-radius: 22px; background: var(--ink); color: #F4F4F1; font-family: var(--mono); font-size: 84px; font-weight: 600; text-align: center; line-height: 130px; box-shadow: 10px 16px 26px rgba(30,34,40,.35); }
+.dimline { position: absolute; background: var(--ink); }
+
+/* ---- E: recipe ---- */
+#eCardR { position: absolute; left: 0; top: 0; width: 800px; height: 560px; background: #FBF7EC; border-radius: 10px; box-shadow: 14px 22px 40px rgba(30,34,40,.26), 0 1px 0 #fff inset; background-image: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 79px, rgba(21,24,28,.07) 80px); }
+.ord { position: absolute; width: 280px; height: 210px; overflow: hidden; }
+.ord i { position: absolute; display: block; }
+#eSq { position: absolute; left: 507px; top: 528px; width: 66px; height: 66px; border: 4px solid var(--ink); background: linear-gradient(145deg, #E9ECEC, #AEB3B6); }
+.tileq { position: absolute; top: 700px; width: 110px; height: 110px; border-radius: 22px; background: #FBFBF9; border: 4px solid rgba(21,24,28,.22); font-size: 74px; line-height: 100px; text-align: center; font-weight: 600; box-shadow: 6px 10px 16px rgba(30,34,40,.14); }
+
+/* ---- F: report slip ---- */
+#slipR { position: absolute; left: 640px; top: 120px; width: 640px; height: 830px; background: #FBFAF5; box-shadow: 0 1px 0 #fff inset, 16px 26px 46px rgba(30,34,40,.32), 3px 5px 8px rgba(30,34,40,.2); background-image: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 37px, rgba(21,24,28,.05) 38px); }
+#slipR .perf { position: absolute; left: 0; right: 0; top: 0; height: 18px; background: radial-gradient(circle at 9px 0, transparent 7px, #FBFAF5 7.5px) 0 0/18px 18px repeat-x; }
+
+/* ---- G: the pallet (story prop, a different place) ---- */
+#deck { position: absolute; left: 223px; top: 130px; width: 1474px; height: 820px; }
+.stringer { position: absolute; left: -6px; width: 1486px; height: 96px; background: var(--grain), linear-gradient(180deg, #8F6E47, #6E5133); box-shadow: 0 10px 18px rgba(0,0,0,.3); }
+.board { position: absolute; top: 0; width: 190px; height: 820px; background: var(--grain), linear-gradient(90deg, #CBA878 0%, #D9BC8F 45%, #C29F6D 100%); box-shadow: 0 2px 0 rgba(255,255,255,.35) inset, 8px 12px 18px rgba(0,0,0,.28); }
+.board::before, .board::after { content: ""; position: absolute; left: 88px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8C8F92, #4B4F53); }
+.board::before { top: 160px; } .board::after { top: 640px; }
+.gp { position: absolute; width: 252px; height: 180px; }
+.gp .part { left: 0; top: 0; transform: scale(.6); transform-origin: 0 0; }
+#tagR { position: absolute; left: 1260px; top: 14px; width: 560px; height: 120px; border-radius: 12px 40px 40px 12px; background: #F6EFD9; box-shadow: 10px 16px 24px rgba(30,34,40,.3); font-size: 62px; font-weight: 600; line-height: 120px; padding-left: 70px; white-space: pre; }
+#tagR::before { content: ""; position: absolute; left: 20px; top: 46px; width: 28px; height: 28px; border-radius: 50%; background: #BDB7AA; box-shadow: inset 2px 3px 4px rgba(0,0,0,.35); }
+
+/* ---- H: the two questions ---- */
+.qcard { position: absolute; top: 130px; width: 780px; height: 620px; }
+.qcard .lay { position: absolute; inset: 0; border-radius: 34px; background: #FBFBF9; box-shadow: 14px 22px 40px rgba(30,34,40,.16); }
+.qcard .dash { position: absolute; inset: 0; border-radius: 34px; border: 6px dashed var(--ink-soft); }
+.qcard .sol { position: absolute; inset: 0; border-radius: 34px; border: 6px solid var(--ink); }
+.qm { position: absolute; left: 0; width: 780px; top: 60px; text-align: center; font-size: 420px; line-height: 440px; font-weight: 400; color: #C9CCCE; }
+.ql { position: absolute; left: 0; width: 780px; text-align: center; font-size: 68px; font-weight: 560; white-space: pre; }
+.mini { position: absolute; top: 320px; width: 200px; height: 170px; background: #FBFBF9; padding: 8px; border-radius: 6px; box-shadow: 6px 10px 18px rgba(30,34,40,.22); }
+.mini .inner { position: absolute; inset: 8px; overflow: hidden; }
+.mini .part { transform: scale(.4); transform-origin: 0 0; left: 14px; top: 20px; }
+.arrow { position: absolute; top: 380px; width: 70px; height: 50px; font-size: 74px; line-height: 50px; text-align: center; color: var(--ink-soft); }
+.mc { position: absolute; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 20px; font-weight: 520; border: 1px solid rgba(241,241,238,.9); }
+.qchip { position: absolute; left: 400px; width: 300px; height: 78px; border-radius: 18px; border: 5px solid var(--ink); background: #FBFBF9; font-size: 52px; font-weight: 560; line-height: 68px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="main">
+
+  <!-- A: the station (L0, first half of L3) -->
+  <section id="sA" class="scene bench">
+    <div id="camA" class="cam">
+      <div id="belt"></div><div id="railT"></div><div id="railB"></div>
+      <div id="tape"></div>
+      <div id="fov"></div>
+      <div id="cone"></div>
+      <div id="rig" data-ui="prop"><div class="arm"></div><div class="body">Station 1</div><div class="barrel"></div><div class="lens"></div></div>
+      <div id="sign" data-ui="prop">Halden Works</div>
+      <div id="planner" data-ui="prop">
+        <div class="hd">PartSight · Week 2</div>
+        <div class="day" style="left:34px">M</div><div class="day" style="left:134px">T</div><div class="day" style="left:234px">W</div><div class="day" style="left:334px">T</div><div class="day" style="left:434px" id="fri">F</div><div id="dayHi" class="abs" style="left:34px;top:118px;width:88px;height:88px;border-radius:16px;background:rgba(21,24,28,.16)"></div>
+        <div class="ft" id="plFt">baseline due Friday</div>
+      </div>
+      <div id="friRing"></div>
+    </div>
+    <div id="flash"></div>
+  </section>
+
+  <!-- B: what a model is, what a baseline is (L1, L2) -->
+  <section id="sB" class="scene paper">
+    <div id="camB" class="cam">
+      <div id="l1" class="cam">
+        <div id="bPhoto" class="photo" style="left:170px;top:322px;width:340px;height:286px"><div class="inner bench"><div class="part" style="left:36px;top:46px;transform:scale(.6);transform-origin:0 0" id="bPart"></div></div></div>
+        <div class="t soft" id="bPicLbl" style="left:170px;top:632px;width:340px;font-size:58px;text-align:center">picture</div>
+        <div class="t c" id="bArrow1" style="left:520px;top:416px;width:170px;font-size:100px;color:var(--ink-soft)">→</div>
+        <div id="bModel"><div class="t c" id="bModelT" style="left:0;top:78px;width:520px;font-size:124px;font-weight:600;letter-spacing:-.02em">model</div><div class="t c soft" id="bModelS" style="left:0;top:224px;width:520px;font-size:60px">a program</div></div>
+        <div class="t c" id="bArrow2" style="left:1230px;top:416px;width:170px;font-size:100px;color:var(--ink-soft)">→</div>
+        <div class="t soft" id="bDecLbl" style="left:1410px;top:186px;width:340px;font-size:58px;text-align:center">decision</div>
+        <div class="chip" id="bPass" style="left:1410px;top:282px">pass</div>
+        <div class="chip" id="bRework" style="left:1410px;top:420px">rework</div>
+        <div class="chip" id="bScrap" style="left:1410px;top:558px">scrap</div>
+      </div>
+      <div id="l2" class="cam">
+        <div id="axis" class="abs" style="left:300px;top:858px;width:1240px;height:26px;background:rgba(94,103,112,.55);border-radius:0 0 10px 10px"></div>
+        <div class="bar" id="bar0" style="left:380px;top:660px;height:198px;background:var(--ink)"></div>
+        <div class="t c" id="bar0L" style="left:330px;top:890px;width:280px;font-size:62px;font-weight:600">baseline</div>
+        <div class="t c soft" id="bar0F" style="left:310px;top:512px;width:320px;font-size:54px;line-height:60px">first,
+simple model</div>
+        <div id="dash" class="abs" style="left:562px;top:640px;width:1150px;height:36px;background:linear-gradient(180deg,rgba(94,103,112,.0),rgba(94,103,112,.16) 50%,rgba(94,103,112,0));background-image:repeating-linear-gradient(90deg,#5E6770 0 22px,rgba(0,0,0,0) 22px 38px),linear-gradient(180deg,rgba(94,103,112,.0),rgba(94,103,112,.16) 50%,rgba(94,103,112,0));background-size:100% 5px,100% 100%;background-position:0 50%,0 0;background-repeat:no-repeat;border-top:0;clip-path:inset(0 calc(var(--c)*1%) 0 0);--c:100"></div>
+        <div class="bar" id="bar1" style="left:700px;top:588px;height:270px;background:var(--ink-soft)"></div>
+        <div class="bar" id="bar2" style="left:940px;top:518px;height:340px;background:var(--ink-soft)"></div>
+        <div class="bar" id="bar3" style="left:1180px;top:448px;height:410px;background:var(--ink-soft)"></div>
+        <div class="t c" id="laterL" style="left:640px;top:890px;width:780px;font-size:62px;font-weight:600">later models</div>
+        <div class="t" id="beatL" style="left:1420px;top:480px;font-size:76px;font-weight:600;line-height:92px">must
+beat
+the line</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C: casting, the story of the casing (second half of L3) -->
+  <section id="sC" class="scene paper">
+    <div id="camC" class="cam">
+      <div id="cBlock"></div><div id="cCav"><div id="cFill"></div></div><div id="cGate"></div><div id="cOut"></div>
+      <div id="cStream"></div>
+      <div id="ladle" class="abs" style="left:540px;top:150px;width:440px;height:200px"><div id="ladleBody"><div class="handle"></div><div class="bowl"></div><div class="rim"></div><div class="melt"></div></div></div>
+      <div class="t" id="cLblCasing" data-ui="label" style="left:330px;top:640px;font-size:64px;font-weight:600;line-height:74px">metal
+casing</div>
+      <div class="t" id="cLblAl" data-ui="label" style="left:1040px;top:300px;font-size:64px;font-weight:600;line-height:74px">molten
+aluminium</div>
+      <div class="t" id="cLblMould" data-ui="label" style="left:1400px;top:690px;font-size:64px;font-weight:600">mould</div>
+    </div>
+  </section>
+
+  <!-- D: a photo is a grid of pixels (L4, L5) -->
+  <section id="sD" class="scene paper">
+    <div id="camD" class="cam">
+      <div id="photo"><div id="photoIn" class="bench"><div id="photoPart" class="part-wrap"></div><div id="photoLat"></div></div></div>
+      <div id="patchw" data-ui="pixel-values"></div>
+      <div id="dimTopL" class="t c" data-ui="dimension" style="left:230px;top:66px;width:840px;font-size:60px;font-weight:540">2,448 columns</div>
+      <div id="dimTop" data-ui="dimension"><div class="dimline" style="left:230px;top:148px;width:840px;height:4px"></div><div class="dimline" style="left:230px;top:132px;width:4px;height:36px"></div><div class="dimline" style="left:1066px;top:132px;width:4px;height:36px"></div></div>
+      <div id="dimLeftL" class="t c" data-ui="dimension" style="left:-186px;top:518px;width:640px;font-size:60px;font-weight:540;transform:rotate(-90deg)">2,048 rows</div>
+      <div id="dimLeft" data-ui="dimension"><div class="dimline" style="left:168px;top:190px;width:4px;height:703px"></div><div class="dimline" style="left:152px;top:190px;width:36px;height:4px"></div><div class="dimline" style="left:152px;top:889px;width:36px;height:4px"></div></div>
+      <div id="eq1" class="t" style="left:1130px;top:300px;font-size:100px;font-weight:540;font-variant-numeric:tabular-nums">2,048 × 2,448</div>
+      <div id="eq2" class="t" style="left:1130px;top:430px;font-size:100px;font-weight:540;font-variant-numeric:tabular-nums">= 5,013,504</div>
+      <div id="eq3" class="t" style="left:1130px;top:560px;font-size:100px;font-weight:600;font-variant-numeric:tabular-nums">≈ 5 million</div>
+      <div id="eq4" class="t soft" style="left:1136px;top:690px;font-size:62px">pixels in one photo</div>
+    </div>
+    <div id="ring"></div>
+    <div class="abs c" style="left:0;top:56px;width:1920px;text-align:center"><span id="lblPixel" data-ui="label" style="display:inline-block;padding:6px 36px 10px;border-radius:24px;background:rgba(247,247,244,.94);font-size:64px;font-weight:600;white-space:pre;box-shadow:6px 10px 20px rgba(30,34,40,.18)">a pixel: one dot of the grid</span></div>
+    <div id="numCard"></div>
+    <div class="abs c" style="left:0;top:934px;width:1920px;text-align:center"><span id="lblNum" data-ui="label" style="display:inline-block;padding:6px 36px 10px;border-radius:24px;background:rgba(247,247,244,.94);font-size:64px;font-weight:600;white-space:pre;box-shadow:6px 10px 20px rgba(30,34,40,.18)">holding one brightness number</span></div>
+  </section>
+
+  <!-- E: the recipe (L6) : world is 3840 wide, camera pans from E1 to E2 -->
+  <section id="sE" class="scene paper">
+    <div id="camE" class="cam">
+      <div id="eCardG" class="abs" style="left:1010px;top:110px;width:800px;height:560px"><div class="abs" style="left:0;top:0;width:800px;height:560px;transform:rotate(1.6deg)">
+        <div id="eCardR"></div>
+        <div class="t" id="eTitle" style="left:56px;top:34px;font-size:104px;font-weight:620;letter-spacing:-.01em">recipe</div>
+        <div class="t" id="eStep1" style="left:56px;top:196px;font-size:66px;line-height:84px">1  shrink every picture
+    to 224 × 224</div>
+        <div class="t" id="eStep2" style="left:56px;top:398px;font-size:66px;line-height:84px">2  report accuracy</div>
+      </div></div>
+      <div id="eOrd">
+        <div class="ord abs photo" id="o1" style="left:110px;top:150px;width:300px;height:230px"><div class="inner" style="background:linear-gradient(180deg,#9CC2DE,#DCEAF2 70%)"><i style="left:150px;top:30px;width:50px;height:50px;border-radius:50%;background:#F7E7A6"></i><i style="left:-40px;top:110px;width:260px;height:160px;border-radius:50%;background:#7C9A74"></i><i style="left:120px;top:130px;width:260px;height:160px;border-radius:50%;background:#5F7F5B"></i></div></div>
+        <div class="ord abs photo" id="o2" style="left:430px;top:250px;width:300px;height:230px"><div class="inner" style="background:linear-gradient(180deg,#F2C79A,#F7E6CF 70%)"><i style="left:60px;top:40px;width:44px;height:44px;border-radius:50%;background:#FFF3C9"></i><i style="left:-30px;top:120px;width:340px;height:200px;border-radius:50%;background:#8A6F55"></i></div></div>
+        <div class="ord abs photo" id="o3" style="left:170px;top:430px;width:300px;height:230px"><div class="inner" style="background:linear-gradient(180deg,#B8D4C0,#E7F0E3 70%)"><i style="left:96px;top:46px;width:108px;height:108px;border-radius:50%;background:#E6B2C0"></i><i style="left:134px;top:70px;width:32px;height:60px;border-radius:50%;background:#F3DD8A"></i><i style="left:-20px;top:150px;width:340px;height:150px;border-radius:50%;background:#6E9170"></i></div></div>
+        <div class="t soft" id="ordL" style="left:200px;top:720px;font-size:66px;font-weight:600;color:var(--ink)">ordinary photos</div>
+      </div>
+      <div id="eBig" class="abs" style="left:180px;top:260px;width:720px;height:603px"><div id="eBigS" class="photo" style="left:0;top:0;width:720px;height:603px"><div class="inner bench"><div class="part" id="eBigPart" style="left:80px;top:100px;transform:scale(1.28);transform-origin:0 0"></div></div></div></div>
+      <div id="eGhost" class="abs" style="left:180px;top:260px;width:720px;height:603px;border:5px dashed rgba(94,103,112,.6);border-radius:8px"></div>
+      <div id="eSq"></div>
+      <div id="e224" class="t c" style="left:210px;top:618px;width:660px;font-size:120px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums">224 × 224</div>
+      <div id="eOld" class="t c soft" style="left:210px;top:762px;width:660px;font-size:90px;font-variant-numeric:tabular-nums;text-decoration:line-through">5,013,504</div>
+      <div id="eNew" class="t c" style="left:210px;top:870px;width:660px;font-size:90px;font-weight:600;font-variant-numeric:tabular-nums">50,176 pixels</div>
+
+      <!-- E2: accuracy -->
+      <div id="aWord" class="t var" style="left:2394px;top:290px;font-size:110px">accuracy</div>
+      <div id="aEq" class="t" style="left:2934px;top:290px;font-size:110px;font-weight:400">=</div>
+      <div id="aNum" class="t c var" style="left:3054px;top:190px;width:700px;font-size:104px">parts right</div>
+      <div id="aBar" class="abs" style="left:3074px;top:330px;width:660px;height:7px;background:var(--ink);border-radius:3px"></div>
+      <div id="aDen" class="t c var" style="left:3054px;top:360px;width:700px;font-size:104px">all parts</div>
+      <div id="tileRow"></div>
+      <div id="tileFrame" class="abs" style="left:2368px;top:676px;width:1330px;height:160px;border:5px solid var(--ink-soft);border-radius:30px"></div>
+    </div>
+  </section>
+
+  <!-- F: the report (L7) -->
+  <section id="sF" class="scene paper">
+    <div id="camF" class="cam">
+      <div id="slipW" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+        <div id="slipR"><div class="perf"></div>
+          <div class="t soft" style="left:44px;top:62px;font-size:54px">Week 2 · Station 1</div>
+          <div class="t" style="left:44px;top:140px;font-size:78px;font-weight:580">Accuracy</div>
+          <div class="t" id="slipNum" style="left:34px;top:250px;font-size:190px;line-height:210px;font-weight:540;letter-spacing:-.035em;font-variant-numeric:tabular-nums">0.0%</div>
+          <div class="t soft" id="slipSub" style="left:44px;top:520px;font-size:54px;line-height:70px">994 right ÷ 1,000 parts</div>
+          <div class="t" id="slipOk" style="left:44px;top:690px;font-size:64px;font-weight:600">Status: green</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- G: the customer's pallet: a different place and a story prop, not what the camera sees (L8) -->
+  <section id="sG" class="scene floor">
+    <div id="camG" class="cam">
+      <div id="palletW" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+        <div id="deck"></div>
+      </div>
+      <div id="hoursW" class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>
+      <div id="tagW" class="abs" style="left:0;top:0;width:1920px;height:1080px"><div id="tagR" data-ui="prop">Customer return</div></div>
+      <div id="gLbl" class="t c" data-ui="label" style="left:100px;top:972px;width:860px;font-size:66px;font-weight:620">pallet: a wooden platform</div>
+    </div>
+  </section>
+
+  <!-- H: the two questions (L9-L12) -->
+  <section id="sH" class="scene paper">
+    <div id="camH" class="cam">
+      <div id="q1" class="qcard" style="left:110px">
+        <div class="lay"></div><div class="dash"></div><div id="q1s" class="sol"></div>
+        <div id="q1m" class="qm">?</div>
+        <div id="q1a" class="ql" style="top:62px">What is a picture,</div>
+        <div id="q1b" class="ql" style="top:150px">to a computer?</div>
+        <div id="q1photo" class="mini" style="left:66px"><div class="inner bench"><div class="part" id="q1part"></div></div></div>
+        <div id="q1arrow" class="arrow" style="left:290px">→</div>
+        <div id="q1grid" data-ui="pixel-values"></div>
+      </div>
+      <div id="q2" class="qcard" style="left:1030px">
+        <div class="lay"></div><div class="dash"></div><div id="q2s" class="sol"></div>
+        <div id="q2m" class="qm">?</div>
+        <div id="q2a" class="ql" style="top:62px">What exactly must</div>
+        <div id="q2b" class="ql" style="top:150px">this station decide?</div>
+        <div id="q2photo" class="mini" style="left:66px"><div class="inner bench"><div class="part" id="q2part"></div></div></div>
+        <div id="q2arrow" class="arrow" style="left:290px">→</div>
+        <div id="q2c1" class="qchip" style="top:300px">pass</div>
+        <div id="q2c2" class="qchip" style="top:392px">rework</div>
+        <div id="q2c3" class="qchip" style="top:484px">scrap</div>
+      </div>
+      <svg id="brk" class="abs" style="left:480px;top:752px;width:960px;height:130px" viewBox="0 0 960 130"><path d="M30 8 V62 H930 V8 M480 62 V122" fill="none" stroke="#5E6770" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div id="endT" class="t c" style="left:0;top:884px;width:1920px;font-size:92px;font-weight:580;letter-spacing:-.01em">The next minutes answer both.</div>
+    </div>
+  </section>
+
+</div>
+
+<script src="./runtime/vendor/gsap.min.js"></script>
+<script src="./runtime/motion.js"></script>
+<script src="./beats.js"></script>
+<script>
+/* ============ constants first, then everything that uses them ============ */
+const FPS = 30;
+const DUR = 91.17;                                   // window length of s0 in timeline.json (windows.s0.dur)
+const SEG = window.NARRATION.segments.find(s => s.key === 's0');
+const OFF = SEG.t0 - SEG.windowStart;                // line times are relative to t0; the clip starts at windowStart
+const lineStart = SEG.lines.map(l => OFF + l.start);
+const lineEnd = SEG.lines.map(l => OFF + l.end);
+const at = (i, frac = 0) => lineStart[i] + frac * (lineEnd[i] - lineStart[i]);      // seconds, anchored to a spoken line
+const f = (i, frac = 0, d = 0) => Math.round(at(i, frac) * FPS) + d;                // frames, anchored to a spoken line
+const LAST = Math.round(DUR * FPS) - 1;
+
+const M = Motion.film({ fps: FPS, duration: DUR, width: 1920, height: 1080, clock: 'smooth' });
+const $ = s => document.querySelector(s);
+const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return (n >>> 0) / 4294967296; };
+const ctr = (P, s) => ({ scale: s, x: -s * (P.x - 960), y: -s * (P.y - 540) });   // camera key that puts world point P on screen centre
+const MID = { x: 960, y: 540 };
+
+/* ---------- build: the housing drawing (one housing per image) ---------- */
+function partHTML(i, { scratch = true, stamp = false, acc = false, id = '' } = {}) {
+  const sy = 236 + Math.round(hash(i * 7 + 1) * 24), sx = 36 + Math.round(hash(i * 7 + 2) * 36), sw = (acc ? 250 : 200) + Math.round(hash(i * 7 + 3) * 40), ang = (hash(i * 7 + 4) - .5) * 2.4;
+  return `<div class="rim"></div><div class="groove"></div><div class="bore"></div>
+    <div class="bolt" style="left:30px;top:30px"></div><div class="bolt" style="left:366px;top:30px"></div><div class="bolt" style="left:30px;top:246px"></div><div class="bolt" style="left:366px;top:246px"></div>
+    ${scratch ? `<div class="scratch${acc ? ' acc' : ''}" ${id ? `id="${id}"` : ''} style="left:${sx}px;top:${sy}px;width:${sw}px;transform:rotate(${ang}deg)"></div>` : ''}
+    ${stamp ? `<div class="stamp" id="st${i}">PASS</div>` : ''}`;
+}
+
+/* ---------- A: belt, housings on it ---------- */
+const V = 2.6, HERO_X = 1000, STOP_X = 960 - HERO_X;               // belt speed px/frame; the hero housing stops under the camera
+const fbA = f(3, .12), faA = fbA - 28, DA = V * faA + 80;
+const TAPEW = 4800;
+if (DA + 1960 > TAPEW - 300) throw new Error('belt too short ' + DA);
+{
+  const tape = $('#tape'); tape.style.width = TAPEW + 'px';
+  for (let k = -1; k <= 6; k++) {
+    const cx = HERO_X + 560 * k, d = document.createElement('div'); d.className = 'hp'; d.style.left = cx - 130 + 'px';
+    d.innerHTML = `<div class="part">${partHTML(20 + k, { scratch: true })}</div>`; tape.appendChild(d);
+  }
+}
+/* ---------- B: little housing in the "picture" ---------- */
+$('#bPart').innerHTML = partHTML(31, { scratch: false });
+/* ---------- D: the photo + the 22 x 10 patch ---------- */
+const PC = { x: 523, y: 541 }, K = 10, COLS = 22, ROWS = 10;       // patch centre in the scene (the left edge of the bore), zoom to read it
+$('#photoPart').innerHTML = `<div class="part" style="left:0;top:0">${partHTML(3, { scratch: true })}</div>`;
+$('#patchw').style.left = PC.x - 792 + 'px'; $('#patchw').style.top = PC.y - 360 + 'px';
+const gv = (c, r) => {                                              // brightness: bright rim left of the bore edge (col 11), darker bore right of it
+  let v;
+  if (c <= 1) v = 168 + Math.round((hash(r * 9 + c) - .5) * 10);
+  else if (c <= 8) v = 202 + Math.round((hash(r * 13 + c * 5) - .5) * 10);
+  else if (c <= 10) v = 218 + Math.round((hash(r * 17 + c * 3) - .5) * 8);
+  else if (c === 11) v = 92 + Math.round((hash(r * 5 + c) - .5) * 10);
+  else v = 100 + (c - 12) * 3 + Math.round((hash(r * 19 + c * 7) - .5) * 10);
+  return v;
+};
+for (let c = 0; c < COLS; c++) {
+  const col = document.createElement('div'); col.className = 'col'; col.id = 'dc' + c; col.style.left = c * 72 + 'px';
+  for (let r = 0; r < ROWS; r++) {
+    const v = gv(c, r), cell = document.createElement('div'); cell.className = 'cell'; cell.style.top = r * 72 + 'px';
+    cell.style.background = `rgb(${v},${v},${v + 1})`; cell.style.color = v < 125 ? '#F4F4F1' : 'rgba(21,24,28,.82)'; cell.textContent = v; col.appendChild(cell);
+  }
+  $('#patchw').appendChild(col);
+}
+const outline = document.createElement('div'); outline.id = 'patchOut'; outline.style.cssText = 'position:absolute;left:-40px;top:-40px;width:1664px;height:800px;border:40px solid var(--ink)'; $('#patchw').appendChild(outline);
+const RC = 14, RR = 4, RING = { x: 168 + RC * 72 + 36, y: 180 + RR * 72 + 36 };   // screen position of the highlighted cell once the camera sits on the patch
+$('#ring').style.left = RING.x - 52 + 'px'; $('#ring').style.top = RING.y - 52 + 'px';
+$('#numCard').textContent = gv(RC, RR); $('#numCard').style.left = RING.x + 80 + 'px'; $('#numCard').style.top = RING.y - 66 + 'px';
+/* ---------- E: tiles ---------- */
+{
+  const row = $('#tileRow'), marks = ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✕'];
+  marks.forEach((m, i) => { const d = document.createElement('div'); d.className = 'tileq'; d.id = 'tq' + i; d.style.left = 2400 + i * 130 + 'px'; d.innerHTML = `<span id="mk${i}" style="display:block">${m}</span>`; row.appendChild(d); });
+}
+$('#eBigPart').innerHTML = partHTML(3, { scratch: true });
+/* ---------- G: pallet ---------- */
+{
+  const deck = $('#deck');
+  [[120, 0], [400, 0], [680, 0]].forEach(([y]) => { const s = document.createElement('div'); s.className = 'stringer'; s.style.top = y + 'px'; deck.appendChild(s); });
+  for (let b = 0; b < 7; b++) { const d = document.createElement('div'); d.className = 'board'; d.style.left = b * 214 + 'px'; deck.appendChild(d); }
+  const hw = $('#hoursW');
+  for (let i = 0; i < 12; i++) {
+    const c = i % 4, r = Math.floor(i / 4), d = document.createElement('div'); d.className = 'gp'; d.id = 'gp' + i;
+    d.style.left = 337 + c * 330 + Math.round((hash(i * 3 + 1) - .5) * 14) + 'px'; d.style.top = 214 + r * 236 + Math.round((hash(i * 3 + 2) - .5) * 12) + 'px';
+    d.innerHTML = `<div class="part" style="transform:scale(.6) rotate(${((hash(i * 3 + 3) - .5) * 5).toFixed(2)}deg)">${partHTML(i + 50, { scratch: true, stamp: true, acc: true, id: 'sc' + i })}</div>`;
+    hw.appendChild(d);
+  }
+}
+/* ---------- H: tiny grid in question 1 ---------- */
+{
+  const g = $('#q1grid');
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    const v = 90 + Math.round(hash(c * 11 + r * 3 + 5) * 120), d = document.createElement('div'); d.className = 'mc'; d.id = 'mc' + c + r;
+    d.style.left = 400 + c * 58 + 'px'; d.style.top = 300 + r * 58 + 'px'; d.style.background = `rgb(${v},${v},${v + 1})`; d.style.color = v < 125 ? '#F4F4F1' : 'rgba(21,24,28,.82)'; d.textContent = v; g.appendChild(d);
+  }
+}
+$('#q1part').innerHTML = partHTML(8, { scratch: false }); $('#q2part').innerHTML = partHTML(9, { scratch: false });
+
+/* ============================ scene visibility ============================ */
+const cutB = f(1, 0, -4), cutA2 = f(3, 0, -6), cutC = f(3, .52, -3), cutD = f(4, 0, -4), cutE = f(6, 0, -4), cutF = f(7, 0, -4), cutG = f(8, 0, -4), cutH = f(9, 0, -4);
+M.show('#sA', 0);
+M.cut(cutB, { hide: ['#sA'], show: ['#sB'] });
+M.cut(cutA2, { hide: ['#sB'], show: ['#sA'] });
+M.cut(cutC, { hide: ['#sA'], show: ['#sC'] });
+M.cut(cutD, { hide: ['#sC'], show: ['#sD'] });
+M.cut(cutE, { hide: ['#sD'], show: ['#sE'] });
+M.cut(cutF, { hide: ['#sE'], show: ['#sF'] });
+M.cut(cutG, { hide: ['#sF'], show: ['#sG'] });
+M.cut(cutH, { hide: ['#sG'], show: ['#sH'] });
+
+/* ===================== L0: week two, Halden Works, station one, baseline by Friday ===================== */
+const PL = { x: 1540, y: 235 }, SG = { x: 390, y: 138 }, RG = { x: 960, y: 270 };
+M.camera('#camA', [
+  [0, ctr(PL, 1.5)],
+  [f(0, .17), ctr(PL, 1.5), 'cruise'],
+  [f(0, .31), ctr(MID, 1.0), 'softInOut'],
+  [f(0, .37), ctr(MID, 1.0), 'cruise'],
+  [f(0, .47), ctr(SG, 1.55), 'softInOut'],
+  [f(0, .58), ctr(SG, 1.55), 'cruise'],
+  [f(0, .69), ctr(RG, 1.7), 'softInOut'],
+  [f(0, .78), ctr(RG, 1.7), 'cruise'],
+  [f(0, .88), ctr(PL, 1.5), 'softInOut'],
+  [f(0, 1.0), ctr(PL, 1.58)],
+  [f(2, 1.0), ctr(MID, 1.0)],                                       // out of sight (scene B is on screen)
+  [cutA2, ctr(MID, 1.0)],
+  [f(3, .22), ctr({ x: 960, y: 610 }, 1.3), 'softInOut'],           // push in on the housing under the camera
+  [f(3, .5), ctr({ x: 960, y: 620 }, 1.42)]
+], { origin: '50% 50%', ease: 'softInOut' });
+M.kf('#tape', 'x', [[0, STOP_X - DA], [faA, STOP_X - 80], [fbA, STOP_X, 'softLand']]);
+M.enter('#planner', { at: f(0, 0, -14), frames: 12, ease: 'softLand', from: { y: -90, rotation: -5 } });         // "in week two of PartSight"
+M.enter('#sign', { at: f(0, .34), frames: 14, ease: 'popOver', from: { y: -150, rotation: 4 } });                 // "a factory called Halden Works"
+M.kf('#dayHi', 'x', [[f(0, .03), 0], [f(0, .17), 200, 'softInOut'], [f(0, .85), 300, 'softInOut'], [f(0, .93), 400, 'crashIn']]);   // the week passes: M, T, W ... F
+M.kf('#dayHi', 'opacity', [[0, 0], [f(0, .03), 0], [f(0, .05), 1]]);
+M.hide('#plFt', 0); M.hide('#friRing', 0);
+M.enter('#plFt', { at: f(0, .83), frames: 10, ease: 'softLand', from: { y: 14 } });                              // "a baseline"
+const friAt = f(0, .92);
+M.enter('#friRing', { at: friAt, frames: 9, ease: 'crashIn', from: { scale: 1.9, blur: 4 } });                    // "by Friday"
+$('#friRing').style.left = 1250 + 434 - 18 + 'px'; $('#friRing').style.top = 60 + 118 - 18 + 'px';
+/* L3 first half: the camera photographs one housing */
+M.kf('#cone', 'opacity', [[0, 0], [fbA, 0], [fbA + 8, .4], [f(3, .3) - 1, .4], [f(3, .3), 1], [f(3, .3) + 9, .35, 'softLand']]);
+M.kf('#flash', 'opacity', [[0, 0], [f(3, .3) - 1, 0], [f(3, .3), .9], [f(3, .3) + 8, 0, 'softLand']]);
+M.enter('#fov', { at: fbA + 6, frames: 9, ease: 'snapSettle', from: { scale: 1.25, opacity: 0 } });             // one housing at a time
+M.kf('#rig', 'y', [[f(3, .3) - 1, 0], [f(3, .3), 8], [f(3, .3) + 7, 0, 'softLand']]);                           // shutter kick
+
+/* ===================== L1: a model ===================== */
+M.camera('#camB', [
+  [cutB, ctr({ x: 960, y: 450 }, 1.3)],
+  [f(1, .28), ctr({ x: 760, y: 450 }, 1.2), 'softInOut'],
+  [f(1, .36), ctr({ x: 760, y: 450 }, 1.2), 'cruise'],
+  [f(1, .62), ctr({ x: 1200, y: 450 }, 1.2), 'softInOut'],
+  [f(1, 1.0), ctr(MID, 1.0), 'softInOut'],
+  [f(2, .0), ctr(MID, 1.0)],
+  [f(2, .45), ctr(MID, 1.0), 'softInOut'],
+  [f(2, 1.0), ctr(MID, 1.0), 'softInOut']
+], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#bModel', { at: f(1, .0), frames: 12, ease: 'popOver', from: { scale: .8, y: 30 } });                   // "A model is a program"
+M.enter('#bModelT', { at: f(1, .0) + 4, frames: 10, ease: 'softLand', from: { y: 20 } });
+M.enter('#bModelS', { at: f(1, .12), frames: 10, ease: 'softLand', from: { y: 16 } });
+M.enter('#bPhoto', { at: f(1, .30), frames: 12, ease: 'softLand', from: { x: -160, rotation: -6 } });            // "that reads a picture"
+M.enter('#bPicLbl', { at: f(1, .36), frames: 10, ease: 'softLand', from: { y: 14 } });
+M.enter('#bArrow1', { at: f(1, .43), frames: 8, ease: 'softLand', from: { x: -30 } });
+M.enter('#bArrow2', { at: f(1, .58), frames: 8, ease: 'softLand', from: { x: -30 } });                           // "and outputs a decision"
+M.enter('#bDecLbl', { at: f(1, .62), frames: 10, ease: 'softLand', from: { y: 14 } });
+M.enter('#bPass', { at: f(1, .74), frames: 9, ease: 'crashIn', from: { scale: 1.4, x: 40 } });                   // "pass,"
+M.enter('#bRework', { at: f(1, .83), frames: 9, ease: 'crashIn', from: { scale: 1.4, x: 40 } });                 // "rework"
+M.enter('#bScrap', { at: f(1, .92), frames: 9, ease: 'crashIn', from: { scale: 1.4, x: 40 } });                  // "or scrap"
+M.exit('#l1', { at: f(2, 0, -6), frames: 10, ease: 'accelExit', to: { y: -110, blur: 8 }, smear: true, hide: true });
+
+/* ===================== L2: a baseline ===================== */
+const bl = f(2, 0, 0);
+M.enter('#axis', { at: bl + 2, frames: 10, ease: 'softLand', from: { opacity: 0 } });
+M.enter('#bar0', { at: f(2, .12), frames: 12, ease: 'softLand', from: { y: 120, opacity: 0 } });                // "a baseline"
+M.enter('#bar0L', { at: f(2, .14), frames: 10, ease: 'softLand', from: { y: 18 } });
+M.enter('#bar0F', { at: f(2, .30), frames: 10, ease: 'softLand', from: { y: 18 } });                           // "a first, simple model"
+M.kf('#dash', '--c', [[f(2, .50), 100], [f(2, .64), 0, 'softLand']], { fmt: v => String(v) });                  // the line every later model must clear
+M.enter('#bar1', { at: f(2, .64), frames: 11, ease: 'softLand', from: { y: 90, opacity: 0 } });                // "every later model"
+M.enter('#bar2', { at: f(2, .72), frames: 11, ease: 'softLand', from: { y: 90, opacity: 0 } });
+M.enter('#bar3', { at: f(2, .80), frames: 11, ease: 'softLand', from: { y: 90, opacity: 0 } });
+M.enter('#laterL', { at: f(2, .66), frames: 10, ease: 'softLand', from: { y: 16 } });
+M.enter('#beatL', { at: f(2, .86), frames: 12, ease: 'crashIn', from: { scale: 1.3, x: 30 } });                 // "must beat"
+M.hide('#l2', 0); M.show('#l2', bl - 5, 99999);
+
+/* ===================== L3 second half: casting the casing ===================== */
+const cs = f(3, .52);
+M.camera('#camC', [
+  [cutC, ctr({ x: 900, y: 560 }, 1.15)],
+  [f(3, .72), ctr({ x: 960, y: 520 }, 1.3), 'softInOut'],
+  [f(3, 1.0), ctr({ x: 960, y: 640 }, 1.18), 'softInOut'],
+  [cutD, ctr({ x: 960, y: 640 }, 1.2)]
+], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#cBlock', { at: cs - 3, frames: 12, ease: 'softLand', from: { y: 80 } });
+M.enter('#cCav', { at: cs - 3, frames: 12, ease: 'softLand', from: { y: 80 } });
+M.enter('#cGate', { at: cs - 3, frames: 12, ease: 'softLand', from: { y: 80 } });
+M.enter('#cOut', { at: f(3, .60), frames: 10, ease: 'popOver', from: { scale: 1.08, y: 0 } });                  // the cavity shaped like the housing
+M.enter('#cLblCasing', { at: f(3, .61), frames: 10, ease: 'softLand', from: { x: -30 } });                      // "a metal casing"
+M.enter('#ladle', { at: f(3, .66), frames: 12, ease: 'softLand', from: { y: -240, rotation: 0 } });
+M.kf('#ladleBody', 'rotation', [[f(3, .66) + 10, 0], [f(3, .76), 22, 'softInOut']]);
+M.kf('#cStream', '--s', [[f(3, .74), 100], [f(3, .80), 0, 'softLand']], { fmt: v => String(v) });                // "pouring"
+M.enter('#cLblAl', { at: f(3, .74), frames: 10, ease: 'softLand', from: { x: 30 } });                            // "molten aluminium"
+M.kf('#cFill', '--f', [[f(3, .80), 100], [f(3, .97), 0, 'softInOut']], { fmt: v => String(v) });                // "into a mould": the cavity fills
+M.enter('#cLblMould', { at: f(3, .88), frames: 10, ease: 'softLand', from: { x: 30 } });
+M.hide('#cStream', cutD - 6);
+
+/* ===================== L4: a grid of pixels ===================== */
+const dv0 = f(4, .15), dv1 = f(4, .50), pr0 = f(5, 0), pr1 = f(5, .22);
+M.snap('#photo', { at: cutD, from: { scale: 1.12 }, to: { scale: 1 }, tail: 16, origin: '50% 50%' });
+M.kf('#photoLat', 'opacity', [[f(4, .06), 0], [f(4, .16), .8, 'softLand'], [f(4, .46), .8], [f(4, .52), 0, 'softLand'], [f(5, .22), 0], [f(5, .34), .45, 'softLand'], [LAST, .45]]);   // faint lattice: the photo is made of cells
+M.camera('#camD', [
+  [cutD, ctr(MID, 1.0)],
+  [dv0, ctr(MID, 1.0)],
+  [dv1, { scale: K, x: -K * (PC.x - 960), y: -K * (PC.y - 540) }, 'softInOut'],
+  [pr0 - 2, { scale: K * 1.025, x: -K * 1.025 * (PC.x - 960), y: -K * 1.025 * (PC.y - 540) }, 'cruise'],
+  [pr1, ctr(MID, 1.0), 'softInOut'],
+  [f(5, 1.0), ctr({ x: 960, y: 540 }, 1.06), 'softInOut']
+], { origin: '50% 50%', ease: 'softInOut' });
+M.kf('#patchw', 'opacity', [[0, 0], [f(4, .36), 0], [f(4, .50), 1, 'softLand']]);                                  // cells show as the zoom lands
+M.cascade(Array.from({ length: COLS }, (_, c) => '#dc' + c), { at: f(4, .42), gaps: [1], fn: (el, fr) => M.enter(el, { at: fr, frames: 8, ease: 'softLand', from: { y: 24 } }) });
+M.hide('#patchOut', 0); M.show('#patchOut', f(5, .22), 99999);
+M.enter('#ring', { at: f(4, .56), frames: 9, ease: 'crashIn', from: { scale: 1.8, blur: 5 } });                    // "a pixel"
+M.enter('#lblPixel', { at: f(4, .56), frames: 11, ease: 'softLand', from: { y: -24 } });                            // "one dot of the grid"
+M.enter('#numCard', { at: f(4, .74), frames: 10, ease: 'popOver', from: { scale: .6, x: -30 } });                   // "holding one brightness number"
+M.enter('#lblNum', { at: f(4, .76), frames: 11, ease: 'softLand', from: { y: 24 } });
+const outD = pr0 - 6;
+['#ring', '#lblPixel', '#numCard', '#lblNum'].forEach(id => M.exit(id, { at: outD, frames: 8, ease: 'accelExit', to: { opacity: 0, y: id === '#lblNum' ? 30 : -30 }, hide: true }));
+/* L5: 2,048 rows x 2,448 columns = about five million */
+['#dimTopL', '#dimTop', '#dimLeftL', '#dimLeft', '#eq1', '#eq2', '#eq3', '#eq4'].forEach(id => M.hide(id, 0));
+M.enter('#dimLeft', { at: f(5, .12), frames: 10, ease: 'softLand', from: { x: -40 } });
+M.enter('#dimLeftL', { at: f(5, .14), frames: 10, ease: 'softLand', from: { x: -30 } });                           // "two thousand forty-eight rows"
+M.enter('#dimTop', { at: f(5, .40), frames: 10, ease: 'softLand', from: { y: -30 } });
+M.enter('#dimTopL', { at: f(5, .42), frames: 10, ease: 'softLand', from: { y: -26 } });                            // "by ... two thousand four hundred forty-eight columns"
+M.enter('#eq1', { at: f(5, .52), frames: 11, ease: 'softLand', from: { x: 40 } });                                  // the product, term by term
+M.enter('#eq2', { at: f(5, .66), frames: 11, ease: 'softLand', from: { x: 40 } });
+M.enter('#eq3', { at: f(5, .78), frames: 11, ease: 'crashIn', from: { scale: 1.3, x: 40 } });                       // "about five million"
+M.enter('#eq4', { at: f(5, .86), frames: 10, ease: 'softLand', from: { y: 16 } });                                  // "pixels"
+/* ===================== L6: the recipe: shrink to 224 x 224, report accuracy ===================== */
+M.camera('#camE', [
+  [cutE, ctr(MID, 1.0)],
+  [f(6, .12), ctr(MID, 1.0)],
+  [f(6, .24), ctr({ x: 560, y: 560 }, 1.12), 'softInOut'],
+  [f(6, .35), ctr({ x: 560, y: 640 }, 1.34), 'softInOut'],
+  [f(6, .50), ctr({ x: 560, y: 700 }, 1.2), 'softInOut'],
+  [f(6, .58), ctr(MID, 1.0), 'softInOut'],
+  [f(6, .60), ctr(MID, 1.0)],
+  [f(6, .60) + 11, ctr({ x: 1920 + 970, y: 540 }, 1.0), 'whip'],
+  [f(6, .80), ctr({ x: 1920 + 970, y: 540 }, 1.0), 'cruise'],
+  [f(6, 1.0), ctr({ x: 1920 + 970, y: 540 }, 1.0), 'softInOut']
+], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#eCardG', { at: f(6, 0), frames: 14, ease: 'softLand', from: { x: 320, rotation: 5 } });                    // "a recipe"
+['#o1', '#o2', '#o3'].forEach((id, k) => M.enter(id, { at: f(6, .09) + k * 6, frames: 11, ease: 'softLand', from: { y: 70, rotation: k % 2 ? 6 : -6 } }));   // "ordinary photos"
+M.enter('#ordL', { at: f(6, .13), frames: 10, ease: 'softLand', from: { y: 16 } });
+['#o1', '#o2', '#o3', '#ordL'].forEach((id, k) => M.exit(id, { at: f(6, .21) + k * 2, frames: 9, ease: 'accelExit', to: { x: -260, blur: 6 }, smear: true, hide: true }));
+M.enter('#eBig', { at: f(6, .22), frames: 12, ease: 'softLand', from: { x: -200, scale: .92 } });                      // "every picture" (a station-one photo)
+M.enter('#eStep1', { at: f(6, .25), frames: 10, ease: 'softLand', from: { y: 18 } });                                  // "shrink every picture to 224 x 224"
+M.kf('#eBigS', 'scaleX', [[f(6, .30), 1], [f(6, .38), 224 / 2448, 'softInOut']]);                                     // true proportions: 224 of 2,448 across ...
+M.kf('#eBigS', 'scaleY', [[f(6, .30), 1], [f(6, .38), 224 / 2048, 'softInOut']]);                                     // ... and 224 of 2,048 down
+M.enter('#eGhost', { at: f(6, .38) + 1, frames: 10, ease: 'softLand', from: { opacity: 0 } });
+M.hide('#eBig', f(6, .38) + 1); M.show('#eSq', f(6, .38) + 1, 99999);
+M.enter('#e224', { at: f(6, .41), frames: 9, ease: 'crashIn', from: { scale: 1.4, blur: 5 } });
+M.enter('#eOld', { at: f(6, .47), frames: 10, ease: 'softLand', from: { y: 18 } });
+M.enter('#eNew', { at: f(6, .52), frames: 10, ease: 'popOver', from: { y: 18, scale: .9 } });
+M.enter('#eStep2', { at: f(6, .55), frames: 10, ease: 'softLand', from: { y: 18 } });                                  // "then report accuracy"
+M.enter('#aWord', { at: f(6, .628), frames: 11, ease: 'softLand', from: { y: 30 } });                                  // accuracy
+M.enter('#aEq', { at: f(6, .665), frames: 8, ease: 'softLand', from: { x: -20 } });                                     // =
+M.cascade(Array.from({ length: 10 }, (_, i) => '#tq' + i), { at: f(6, .70), gaps: [3], fn: (el, fr) => M.enter(el, { at: fr, frames: 9, ease: 'softLand', from: { y: 40 } }) });   // "the share of parts"
+M.enter('#tileFrame', { at: f(6, .84), frames: 12, ease: 'softLand', from: { scale: 1.06, opacity: 0 } });             // all parts
+M.enter('#aBar', { at: f(6, .85), frames: 8, ease: 'softLand', from: { opacity: 0 } });
+M.enter('#aDen', { at: f(6, .86), frames: 10, ease: 'softLand', from: { y: 16 } });
+for (let i = 0; i < 10; i++) { M.hide('#mk' + i, 0); M.enter('#mk' + i, { at: f(6, .88) + i * 3, frames: 8, ease: i === 9 ? 'softLand' : 'crashIn', from: { scale: i === 9 ? 1 : 2.2 } }); }   // "the model got right"
+M.enter('#aNum', { at: f(6, .90), frames: 10, ease: 'softLand', from: { y: -16 } });
+/* creep drift removed (PROTOTYPE) */
+
+/* ===================== L7: the report said 99.4% ===================== */
+M.camera('#camF', [[cutF, ctr({ x: 960, y: 520 }, 1.0)], [f(7, .35), ctr({ x: 960, y: 520 }, 1.0), 'softInOut'], [f(7, 1.0), ctr({ x: 960, y: 520 }, 1.0), 'softInOut']], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#slipR', { at: f(7, 0), frames: 15, ease: 'softLand', from: { y: 900, rotation: 8 }, smear: { axis: 'y', px: 34, frames: 3 } });
+M.count('#slipNum', { at: f(7, 0) + 14, from: 0, to: 994, frames: 28, round: true, format: v => (v / 10).toFixed(1) + '%' });   // "ninety-nine point four percent"
+M.enter('#slipSub', { at: f(7, .50), frames: 10, ease: 'softLand', from: { y: 14 } });
+M.enter('#slipOk', { at: f(7, .66), frames: 10, ease: 'softLand', from: { y: 14 } });
+M.exit('#slipR', { at: cutG - 9, frames: 8, ease: 'accelExit', to: { y: 900, rotation: 10 }, smear: true, hide: true });
+
+/* ===================== L8: the customer's pallet (story prop, a different place) ===================== */
+const GP5 = { x: 790, y: 596 };                                                    // the scratch on one housing of the pallet
+M.camera('#camG', [
+  [cutG, ctr(MID, 1.0)],
+  [f(8, .14), ctr(MID, 1.0), 'cruise'],
+  [f(8, .26), ctr({ x: 530, y: 840 }, 1.5), 'softInOut'],                          // "a wooden platform": the boards close up
+  [f(8, .42), ctr({ x: 530, y: 840 }, 1.5), 'cruise'],
+  [f(8, .50), ctr(MID, 1.0), 'softInOut'],                                         // "stacked with finished housings"
+  [f(8, .66), ctr(MID, 1.0), 'cruise'],
+  [f(8, .74), ctr(GP5, 2.2), 'softInOut'],                                         // "every one scratched": one scratch close up
+  [f(8, .80), ctr(GP5, 2.2), 'cruise'],
+  [f(8, .86), ctr(MID, 1.0), 'softInOut'],                                         // "every one had passed station one"
+  [f(8, 1.0), ctr(MID, 1.0), 'softInOut']
+], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#palletW', { at: cutG, frames: 22, ease: 'softLand', from: { x: 560 } });                                   // "a customer sent back a pallet"
+M.enter('#tagW', { at: f(8, .07), frames: 14, ease: 'popOver', from: { y: -170, rotation: 3 } });
+M.enter('#gLbl', { at: f(8, .30), frames: 10, ease: 'softLand', from: { y: 18 } });
+M.exit('#gLbl', { at: f(8, .44), frames: 8, ease: 'accelExit', to: { y: 30, opacity: 0 }, hide: true });
+M.cascade(Array.from({ length: 12 }, (_, i) => '#gp' + i), { at: f(8, .45), gaps: [4], fn: (el, fr) => M.enter(el, { at: fr, frames: 10, ease: 'crashIn', from: { y: -300, scale: 1.12, blur: 4 } }) });   // "stacked with finished housings"
+for (let i = 0; i < 12; i++) M.kf('#sc' + i, '--c', [[f(8, .62) + i * 4, 100], [f(8, .62) + i * 4 + 9, 0, 'softLand']], { fmt: v => String(v) });   // "every one scratched"
+M.cascade(Array.from({ length: 12 }, (_, i) => '#st' + (i + 50)), { at: f(8, .86), gaps: [3], fn: (el, fr) => M.enter(el, { at: fr, frames: 8, ease: 'crashIn', from: { scale: 2.6 } }) });   // "every one had passed station one"
+
+/* ===================== L9-L12: two questions never asked; the next minutes answer both ===================== */
+const Q1 = { x: 500, y: 440 }, Q2 = { x: 1420, y: 440 };
+M.camera('#camH', [
+  [cutH, ctr(MID, 1.0)],
+  [f(10, 0, -6), ctr(MID, 1.0), 'cruise'],
+  [f(10, .2), ctr(Q1, 1.45), 'softInOut'],
+  [f(11, 0, -12), ctr(Q1, 1.45), 'cruise'],
+  [f(11, 0, -2), ctr(Q2, 1.45), 'whip'],
+  [f(12, 0, -4), ctr(Q2, 1.45), 'cruise'],
+  [f(12, .22), ctr(MID, 1.0), 'softInOut'],
+  [LAST, ctr(MID, 1.0), 'softInOut']
+], { origin: '50% 50%', ease: 'softInOut' });
+M.enter('#q1', { at: f(9, 0), frames: 11, ease: 'popOver', from: { scale: .86, y: 40 } });                           // "Two questions ..."
+M.enter('#q2', { at: f(9, .5), frames: 11, ease: 'popOver', from: { scale: .86, y: 40 } });                          // "... had never been asked" (both still empty, dashed)
+M.kf('#q1s', 'opacity', [[0, 0], [f(10, 0), 0], [f(10, .16), 1, 'softLand']]);
+M.kf('#q2s', 'opacity', [[0, 0], [f(11, 0), 0], [f(11, .12), 1, 'softLand']]);
+M.kf('#q1m', 'opacity', [[0, 1], [f(10, 0), 1], [f(10, .12), 0, 'softLand']]);
+M.kf('#q2m', 'opacity', [[0, 1], [f(11, 0), 1], [f(11, .10), 0, 'softLand']]);
+M.enter('#q1a', { at: f(10, 0) + 3, frames: 10, ease: 'softLand', from: { y: 26 } });                                // "What is a picture,"
+M.enter('#q1b', { at: f(10, .52), frames: 10, ease: 'softLand', from: { y: 26 } });                                  // "to a computer?"
+M.enter('#q1photo', { at: f(10, .60), frames: 10, ease: 'softLand', from: { x: -50 } });
+M.enter('#q1arrow', { at: f(10, .72), frames: 8, ease: 'softLand', from: { x: -20 } });
+M.cascade(Array.from({ length: 16 }, (_, i) => '#mc' + (i % 4) + Math.floor(i / 4)), { at: f(10, .76), gaps: [1], fn: (el, fr) => M.enter(el, { at: fr, frames: 7, ease: 'softLand', from: { scale: .6 } }) });
+M.enter('#q2a', { at: f(11, .06), frames: 10, ease: 'softLand', from: { y: 26 } });                                  // "And what exactly must"
+M.enter('#q2b', { at: f(11, .42), frames: 10, ease: 'softLand', from: { y: 26 } });                                  // "this station decide?"
+M.enter('#q2photo', { at: f(11, .56), frames: 10, ease: 'softLand', from: { x: -50 } });
+M.enter('#q2arrow', { at: f(11, .64), frames: 8, ease: 'softLand', from: { x: -20 } });
+['#q2c1', '#q2c2', '#q2c3'].forEach((id, k) => M.enter(id, { at: f(11, .72) + k * 6, frames: 9, ease: 'crashIn', from: { scale: 1.35, x: 30 } }));
+M.enter('#brk', { at: f(12, .06), frames: 14, ease: 'softLand', from: { y: -22, opacity: 0 } });                      // both questions feed one answer
+M.words('#endT', { at: f(12, 0, 3), mech: 'rise', dist: 52, gaps: [5, 5, 5, 5], frames: 12, ease: 'softLand' });      // "The next minutes answer both."
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 16 }); });
+</script>
+</body>
+</html>

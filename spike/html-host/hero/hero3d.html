@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- PROTOTYPE - throwaway. 4 s (120 f) motionmaxxing hero3d scene: a simple extruded housing (rounded plate, bore hole, 4 bolts). runtime/ is a symlink to the skill runtime (not edited). -->
+<html><head><meta charset="utf-8"><title>PROTOTYPE hero3d</title><meta name="viewport" content="width=1920, height=1080">
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#main{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse 85% 75% at 50% 34%,#EFEBE2 0%,#E2DDD2 55%,#C9C3B6 100%);font-family:system-ui,sans-serif;color:#14161C}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#line{position:absolute;left:0;top:830px;width:1920px;text-align:center;font-size:96px;font-weight:600;white-space:pre}</style></head>
+<body><div id="main"><canvas id="gl"></canvas><div id="line">One housing, one photo.</div></div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 4, width: 1920, height: 1080, clock: 'smooth' });
+M.hero3d('#gl', {
+  envMap: 'studio', toneMapping: 'neutral', exposure: 1.15,
+  key: { position: [-6, 6.5, 6], intensity: 2.2 }, rim: { position: [6, 3, -6], intensity: 4 }, ground: { y: -1.62, opacity: 0.38 },
+  camera: { fov: 30, position: [0, 0.3, 11], target: [0, -0.2, 0] },
+  build: (THREE) => {
+    const w = 4.2, h = 3.0, r = .26, s = new THREE.Shape();
+    s.moveTo(-w/2 + r, -h/2); s.lineTo(w/2 - r, -h/2); s.quadraticCurveTo(w/2, -h/2, w/2, -h/2 + r); s.lineTo(w/2, h/2 - r); s.quadraticCurveTo(w/2, h/2, w/2 - r, h/2);
+    s.lineTo(-w/2 + r, h/2); s.quadraticCurveTo(-w/2, h/2, -w/2, h/2 - r); s.lineTo(-w/2, -h/2 + r); s.quadraticCurveTo(-w/2, -h/2, -w/2 + r, -h/2);
+    const hole = new THREE.Path(); hole.absarc(0, 0, .85, 0, Math.PI * 2, true); s.holes.push(hole);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 3, curveSegments: 48 });
+    const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: '#9aa3ab', metalness: .85, roughness: .32 });
+    const body = new THREE.Mesh(geo, mat); body.position.z = -.25; g.add(body);
+    const bg = new THREE.CylinderGeometry(.14, .14, .12, 24);
+    for (const [x, y] of [[-1.8, -1.2], [1.8, -1.2], [-1.8, 1.2], [1.8, 1.2]]) { const b = new THREE.Mesh(bg, mat); b.rotation.x = Math.PI / 2; b.position.set(x, y, .32); g.add(b); }
+    return { housing: g };
+  },
+  state: (t, o, { key }) => ({
+    camera: { position: key(t, [[0, [0, .3, 14]], [4, [0, .3, 10.5], 'glide']]), target: [0, -.2, 0], fov: 30 },
+    objects: { housing: { rotation: key(t, [[0, [.5, -1.2, 0]], [2, [.12, -.3, 0], 'snapSettle'], [4, [.05, .2, 0], 'cruise']]) } } }) });
+M.words('#line', { at: 40, mech: 'rise' });
+window.__ready = Motion.loaded();
+</script></body></html>

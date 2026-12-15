@@ -1,0 +1,16 @@
+== coursework(headless-shell,--disable-gpu) hero3d
+[gl] ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+[dedup] 120/120 screenshots · 0.0% reused · 27 distinct states · audits 0 (0 mismatched) · capture 30.7s · ms seek/hash/shot/audit 5125/38/25541/0 · dedup off from 0 (forced)
+determinism (fresh session, other order): 2/2 pixel-identical
+== coursework(headless-shell,--disable-gpu) flat
+[gl] ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+[dedup] 120/120 screenshots · 0.0% reused · 120 distinct states · audits 0 (0 mismatched) · capture 30.0s · ms seek/hash/shot/audit 3107/36/26858/0 · dedup off from 0 (forced)
+determinism (fresh session, other order): 2/2 pixel-identical
+== motionmaxxing(system Chrome,GPU) hero3d
+[gl] ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+[dedup] 120/120 screenshots · 0.0% reused · 27 distinct states · audits 0 (0 mismatched) · capture 23.2s · ms seek/hash/shot/audit 2999/37/20166/0 · dedup off from 0 (forced)
+determinism (fresh session, other order): 2/2 pixel-identical
+== motionmaxxing(system Chrome,GPU) flat
+[gl] ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+[dedup] 120/120 screenshots · 0.0% reused · 120 distinct states · audits 0 (0 mismatched) · capture 22.9s · ms seek/hash/shot/audit 3099/37/19717/0 · dedup off from 0 (forced)
+determinism (fresh session, other order): 2/2 pixel-identical

@@ -1,0 +1,4 @@
+[probe-only] 102/2735 frames unchanged vs previous = 3.7% ceiling, 99.0s for 2735 seek+hash
+[probe-only] unchanged % per 10 s bucket: 0s:0 10s:0 20s:0 30s:0 40s:0 50s:16 60s:9 70s:8 80s:0 90s:0
+[probe-only] 352/2735 frames unchanged vs previous = 12.9% ceiling, 97.3s for 2735 seek+hash
+[probe-only] unchanged % per 10 s bucket: 0s:0 10s:0 20s:0 30s:0 40s:0 50s:18 60s:29 70s:25 80s:37 90s:71

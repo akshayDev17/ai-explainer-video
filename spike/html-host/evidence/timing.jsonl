@@ -1,0 +1,5 @@
+{"video":"31","stage":"7","attempt":1,"seconds":203.7,"ended_at":"2026-12-15T06:21:20.994Z","note":"3a motionmaxxing own full render s0 (jpeg q92, system Chrome 159 GPU)"}
+{"video":"32","stage":"7","attempt":1,"seconds":522,"ended_at":"2026-12-15T06:30:03.073Z","note":"3b window renderer html host + dedup (headless-shell 1248, PNG)"}
+{"video":"33","stage":"7","attempt":1,"seconds":524.3,"ended_at":"2026-12-15T06:39:04.243Z","note":"2a/3b rerun: window renderer html host + dedup, s0 as built (headless-shell, PNG)"}
+{"video":"34","stage":"7","attempt":1,"seconds":595,"ended_at":"2026-12-15T06:54:14.797Z","note":"2a window renderer html host + dedup (settled frames), s0 as built"}
+{"video":"35","stage":"7","attempt":1,"seconds":538.3,"ended_at":"2026-12-15T07:03:13.172Z","note":"2b window renderer html host + dedup (settled frames), s0 with creep drifts held"}

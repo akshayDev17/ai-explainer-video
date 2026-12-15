@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- PROTOTYPE - throwaway. `html` host for the coursework window renderer.
+     ?film=<file url of a motionmaxxing index.html>&t0=<window start in timeline seconds>
+     renderAt(t): t is absolute timeline seconds (tStart + i/fps). The film's own clock starts at the window start,
+     so the film is seeked to (t - t0). Units: motionmaxxing's __seek takes SECONDS (frame = floor(t*fps)), not frames. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff;overflow:hidden}iframe{border:0;width:1920px;height:1080px;display:block}</style></head>
+<body><iframe id="film"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const T0 = parseFloat(q.get('t0') || '0');
+const fr = document.getElementById('film');
+fr.addEventListener('load', async () => {
+  const w = fr.contentWindow;
+  try { await w.document.fonts.ready; } catch (e) {}
+  await Promise.all([...w.document.images].map(i => i.decode ? i.decode().catch(() => {}) : null));
+  try { if (w.__ready && typeof w.__ready.then === 'function') await w.__ready; else if (typeof w.__ready === 'function') await w.__ready(); } catch (e) { window.HOST_ERROR = 'film __ready rejected: ' + e; return; }
+  if (typeof w.__seek !== 'function') { window.HOST_ERROR = 'film has no __seek'; return; }
+  const fps = (w.Motion && w.__fps) || 30;
+  // async on purpose: like motionmaxxing's __mdFrame, wait two rAFs after the seek so the compositor has presented the frame.
+  // Without it the first screenshot after a seek is stale on ~25% of s0 frames (see REPORT Q1). The coursework render.mjs does not await renderAt (needs awaitPromise:true).
+  const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  window.renderAt = async t => { w.__seek(Math.max(0, t - T0)); await raf2(); return true; };
+  // dedup probe: serialization of the film root (inline styles carry GSAP transforms, opacity, filter, CSS vars)
+  window.__probeExpr = () => {
+    const d = w.document, s = [...d.body.children].filter(e => e.tagName !== 'SCRIPT').map(e => e.outerHTML).join('');   // #main AND the runtime's body-level <svg><defs> that holds the smear feGaussianBlur filters
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16) + ':' + s.length;
+  };
+  // things the markup hash cannot see: force plain capture
+  window.__blindSpots = () => ({ canvas: w.document.querySelectorAll('canvas').length, video: w.document.querySelectorAll('video').length,
+                                 anims: w.document.getAnimations ? w.document.getAnimations().length : 0 });
+  window.VIDEO_META = { width: 1920, height: 1080, fps, total: w.__duration };
+});
+fr.src = q.get('film');
+</script></body></html>
