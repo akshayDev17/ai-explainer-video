@@ -1,0 +1,6 @@
+HOME=/tmp/empty-home-gDOG contents: [       0 entries]; ~/.claude reachable? ls: /tmp/empty-home-gDOG/.claude: No such file or directory
+[chromium] /Applications/Google Chrome.app/Contents/MacOS/Google Chrome (mode gpu)
+[guard] page reports scene "m08s3-03" = expected, port 9480
+[dedup] 1099/1099 screenshots · 0.0% reused · 0 distinct states · audits 0 (0 mismatched) · capture 91.1s
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/independence/m08s3-03/part-m08s3-03.mp4 (silent — no narration.wav found)
+exit 0
