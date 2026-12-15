@@ -42,5 +42,12 @@ Numbers come from spike 2 on one machine (Apple M4 Pro, 12 cores), on 112 s of h
 - **Pass:** pixel-identical or a difference the user judges invisible, and the saving reproduces on a second run.
 - **Consent (D39):** it stays off for every video the user sees until the user says yes after seeing the comparison.
 
+**Script-built trace table on a different script** (the user agreed, 2026-12-15; not run yet).
+- **Why:** `trace_build.py` has run on one script only (a section of module 8), and its matching thresholds (context score, adjacency, proximity prior) were tuned on it, so the 87.6% agreement with the hand table is in-sample. Reusability is not proven.
+- **Test:** run the unchanged tool, no retuning, on a different script (another section or module, with its own hand-built trace table, or one built by an independent agent) and report: agreement with the hand table, numbers marked WEAK or UNTRACED, the share of sentences left to the agent, and the runtime.
+- **Pass:** agreement close to the first script's, and no seeded fault (changed digit, invented number) missed that was caught before. If the agreement drops a lot, the thresholds were overfit and need a held-out re-tune.
+- **Known miss to carry over:** swapping one real number for another that appears on the same line passes silently; the hand tag check still catches it.
+- **Where it lives now:** the spike branch only; it moves into the skill after this test.
+
 ## What the user can still try
 The user has render-speed ideas to test against the recorded baseline (see `OPTIMIZATIONS.md` rows above and the spike 2 handoff). Add each as a row with its measured effect and consent status.
