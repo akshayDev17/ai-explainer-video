@@ -263,7 +263,7 @@ Offered 24 fps (20% fewer frames, about 20 s less render per film, slightly less
 **Not decided and not built:** a symbolic check of each spoken formula against the source formula. The classifier's rules were written on one script, so these rates are in-sample.
 
 ### D45 · One branch for the skill work — settled
-The user, when offered a split of the docs branch into a docs PR and a separate skill branch: "everything stays together motherfucker, no splitting this time. i dont want ur fucked up hallucinations ruining something beautiful we are about to create".
+The user, when offered a split of the docs branch into a docs PR and a separate skill branch: "everything stays together ... no splitting this time. i dont want ur ... hallucinations ruining something beautiful we are about to create" (the omissions are swearing).
 **Decision:** the skill's draft, its decisions, the coverage matrix and the docs stay together on `docs/decisions-render-contract`, which gets `main` merged into it (never rebased); no splitting or renaming is proposed. Shared-tool code changes (D35, D41) go on their own feature branches with a PR, as before.
 
 ## Old numbers to new
