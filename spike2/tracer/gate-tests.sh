@@ -5,7 +5,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${OUT:-$HERE/../../../work/d1/gates}"; mkdir -p "$OUT"
 ORIGLINT="$HOME/.agents/skills/motionmaxxing/scripts/lint.mjs"; ORIGLOOK="${ORIGLOOK:-/private/tmp/claude-501/-Users-aprabhak-Documents-my-github-My-Courseworks-CNN-Computer-Vision/b289625b-4c90-44f8-930e-7a375ffe1ba3/scratchpad/look_nodrawtext.py}"
 echo "### lint (G5), retuned vs original, 6 samples each"
-for f in lint-clean lint-grid-pass lint-grid-noattr lint-stray-corner lint-stray-in-grid; do
+for f in lint-clean lint-grid-pass lint-grid-noattr lint-stray-corner lint-stray-in-grid lint-stray-in-ui; do
   node "$HERE/motionmaxed/scripts/lint.mjs" "$HERE/fixtures/$f/index.html" --duration 6 --samples 6 > "$OUT/lint-$f.txt" 2>&1; rc=$?
   node "$ORIGLINT" "$HERE/fixtures/$f/index.html" --duration 6 --samples 6 > "$OUT/lint-orig-$f.txt" 2>&1; rco=$?
   printf '%-20s retuned exit=%s %-34s original exit=%s %s\n' "$f" "$rc" "$(grep 'GATE G5' "$OUT/lint-$f.txt" | cut -c1-34)" "$rco" "$(grep 'GATE G5' "$OUT/lint-orig-$f.txt" | cut -c1-34)"

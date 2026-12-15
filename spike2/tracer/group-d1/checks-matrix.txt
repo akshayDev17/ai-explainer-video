@@ -1,0 +1,25 @@
+fixture                    beat    layout  text    lint   
+scene-clean                ok(p)   ok(p)   ok(p)   ok(p)   
+beat-bare-second           ok(F)   .       .       .       
+beat-line-9                ok(F)   .       .       .       
+beat-out-of-order          ok(F)   .       .       .       
+beat-uncovered             ok(F)   .       .       .       
+beat-hardcoded-time        ok(F)   .       .       .       
+beat-unused                ok(F)   .       .       .       
+layout-overlap             ok(p)   ok(F)   ok(p)   .       
+layout-offframe            ok(p)   ok(F)   ok(p)   .       
+layout-small               ok(p)   ok(F)   ok(p)   .       
+layout-clipped             ok(p)   ok(F)   ok(p)   .       
+text-wrong-number          ok(p)   ok(p)   ok(F)   .       
+text-wrong-stride          ok(p)   ok(p)   ok(F)   .       
+text-unlisted-number       ok(p)   ok(p)   ok(F)   .       
+text-allow-ok              ok(p)   ok(p)   ok(p)   .       
+text-allow-bad-source      ok(p)   ok(p)   ok(F)   .       
+text-allow-no-source       ok(p)   ok(p)   ok(F)   .       
+text-derived-ok            ok(p)   ok(p)   ok(p)   .       
+text-derived-wrong-digit   ok(p)   ok(p)   ok(F)   .       
+text-formula-unlisted      ok(p)   ok(p)   ok(F)   .       
+text-formula-listed        ok(p)   ok(p)   ok(p)   .       
+text-seg2-clean            ok(p)   ok(p)   ok(p)   .       
+text-seg2-wrong            ok(p)   ok(p)   ok(F)   .       
+expectations met: 58   not met: 0

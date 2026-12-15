@@ -1,0 +1,19 @@
+warn: no font found for timecodes; sheet will have none
+file        /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/creep.mp4
+duration    6.00s   fps 30.000   size 1920x1080   codec h264   frames 180
+cuts        0 detected (scene>=0.30 | scene>=0.12+structure | pixel spike)
+shot length mean 6.00s over 1 shots
+still       no frozen stretch >= 0.6s
+static-ish  longest 4.20-5.70s (1.50s, frame diff < 0.35/255; slow drift counts)
+final shot  0.00-6.00s (6.00s)   end hold ~ 0.03 s (picture unchanged for the last 1 frames)
+audio       none
+files       /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/orig-creep/sheet.jpg  cuts.txt  still.txt  (no mid.jpg: no cuts)
+
+GATES
+  G0 render exists              PASS  duration 6.00 s matches --expect 6.00 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end card hold, CTA share   PASS  end hold 0.03 s: ends mid-motion (NOTE: fine when intended); no cuts: final-shot share not computed
+  G1 proof readable / G4 one hero per frame: by eye on the sheet.   G5 no page chrome: node lint.mjs index.html
+MOTION
+  mean frame-to-frame luma change 0.1/255 (human-made films: median 6.8, IQR 4.4-9.8): below the human band
+  question: between the beats, what on screen is alive? (drift, creep, a caret, a loop), or is the film mostly held?

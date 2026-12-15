@@ -1,0 +1,9 @@
+beat-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-unlisted-number/index.html
+  beat title        lines 0  t=0.70 s  "This video covers ZFNet and VGG: smaller ker..."
+  beat kernel11     lines 1  t=7.10 s  "AlexNet's first layer used kernels eleven by..."
+  beat weights      lines 2  t=14.80 s  "A kernel is a small grid of learned numbers,..."
+  beat jump         lines 3  t=24.70 s  "The stride is how many pixels the kernel jum..."
+  beat question     lines 4  t=30.00 s  "So here is the question this video answers...."
+  beat choice       lines 5  t=33.00 s  "Did a network need large kernels to see far,..."
+  note: shift test: 12 sample times x 2 runs (+2 s), 0 element(s) moved differently
+BEAT-CHECK: PASS

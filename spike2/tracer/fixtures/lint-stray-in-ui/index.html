@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lint stray label wearing data-ui (exemption must be refused)</title>
+<link rel="stylesheet" href="../../motionmaxed/runtime/fonts.css">
+<style>
+:root{--ground:#F7F5F0;--ink:#1B1F27;--ink-soft:#4B5563;--accent:#C2410C;--grid:#C9CED6;}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}
+#main{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.abs{position:absolute;white-space:pre}
+.lab{position:absolute;font-size:28px;line-height:32px;color:var(--ink-soft);width:60px;text-align:center}
+.cell{position:absolute;width:64px;height:64px;border:1px solid var(--grid)}
+</style></head><body><div id="main"><div id="title" class="abs" style="left:560px;top:400px;font-size:72px;line-height:90px">Slide the kernel across</div><div data-ui class="abs" style="left:1790px;top:40px;font-size:28px;line-height:32px;color:#4B5563">17</div></div>
+<script src="../../motionmaxed/runtime/vendor/gsap.min.js"></script><script src="../../motionmaxed/runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 6, width: 1920, height: 1080, clock: 'smooth' });
+M.enter('#title', { at: 6, frames: 12, from: { y: 30 } });
+window.__ready = Motion.loaded();
+</script></body></html>

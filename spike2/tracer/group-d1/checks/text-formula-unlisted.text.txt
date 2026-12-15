@@ -1,0 +1,4 @@
+text-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-formula-unlisted/index.html  segment m08s3-01  12 sample times  narrated numbers {1, 4, 11}  dimensions {11 × 11}  allow-list 0
+  FAIL N3 t=23.95,25.3,29.15,30.6,32.15,... (7 samples)s  div#eqn "R = 1 + 2m": a formula that is not allow-listed. The narration says formulas in words, so list it in SCENE_BEATS.allow with a source (trace-table T.. row or numbers.json key) and a why
+  FAIL N1 t=23.95,25.3,29.15,30.6,32.15,... (7 samples)s  div#eqn "R = 1 + 2": the number 2 is not in this segment's narration (narrated numbers: 1, 4, 11) and is not allow-listed
+TEXT-CHECK: FAIL (2)

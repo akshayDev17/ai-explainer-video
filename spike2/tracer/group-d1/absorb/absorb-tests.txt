@@ -1,0 +1,16 @@
+== real copy
+RESULT: PASS (no reference)
+RESULT: PASS
+== seeded reference: bash "$SKILL/scripts/providers.sh"
+   RESULT: FAIL (1 lines)
+== seeded reference: ELEVENLABS_API_KEY
+   RESULT: FAIL (1 lines)
+== seeded reference: ~/.claude/skills/motionmaxxing/runtime
+   RESULT: FAIL (1 lines)
+== seeded reference: node brand.mjs https://x.test
+   RESULT: FAIL (1 lines)
+== seeded reference: imagegen plate
+   RESULT: FAIL (1 lines)
+== seeded unmarked change to runtime/motion.js
+   NOTICE: present, names Tejas Makwana
+RESULT: FAIL

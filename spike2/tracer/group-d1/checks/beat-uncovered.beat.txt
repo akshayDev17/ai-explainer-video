@@ -1,0 +1,9 @@
+beat-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/beat-uncovered/index.html
+  beat title        lines 0  t=0.70 s  "This video covers ZFNet and VGG: smaller ker..."
+  beat kernel11     lines 1  t=7.10 s  "AlexNet's first layer used kernels eleven by..."
+  note: shift test skipped: fix the declaration failures first
+  FAIL B4 narration line 2 ("A kernel is a small grid of learned numbers, calle...", 14.8-24 s) has no beat: nothing is declared to change on screen at that line (use a beat or lines:[from,to])
+  FAIL B4 narration line 3 ("The stride is how many pixels the kernel jumps bet...", 24.7-29.2 s) has no beat: nothing is declared to change on screen at that line (use a beat or lines:[from,to])
+  FAIL B4 narration line 4 ("So here is the question this video answers....", 30-32.2 s) has no beat: nothing is declared to change on screen at that line (use a beat or lines:[from,to])
+  FAIL B4 narration line 5 ("Did a network need large kernels to see far, or co...", 33-39.9 s) has no beat: nothing is declared to change on screen at that line (use a beat or lines:[from,to])
+BEAT-CHECK: FAIL (4)

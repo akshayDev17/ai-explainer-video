@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CHANGED FOR EXPLAINERS: retuned so that a pixel grid or axis that prints coordinates/numbers at its edges, and equations, are not flagged as page chrome:
-//   (1) a container marked data-grid or data-eq (or the original data-ui) is exempt from the chrome/deck rules C1-C7 and D1; the two new attributes are only honoured
+//   (1) a container marked data-grid, data-eq or data-ui is exempt from the chrome/deck rules C1-C7 and D1; all three attributes (data-ui included: in the original it was unguarded) are only honoured
 //       on a container that is a real grid or equation (>= 2% of the frame, or >= 3 text blocks, or for data-eq an operator in the text); a stray label wearing the attribute is NOT exempt and raises X1.
 //   (2) C3 (counter) and C4 (metadata) only fire for text in a chrome zone (corner, edge strip, top/bottom band): 'Step 2' or '3 / 4' inside a diagram, or 12:30 in a worked example, is content.
 //   (3) every exemption actually used is printed ('note: ... exempt'), so a reviewer sees what was waived.
@@ -132,15 +132,14 @@ const PAGE_LIB = String.raw`(() => {
     const isSurface = (a) => {
       if (surfCache.has(a)) return surfCache.get(a);
       let res = false;
-      if (a.hasAttribute && a.hasAttribute('data-ui')) res = true;
-      else if (a.hasAttribute && (a.hasAttribute('data-grid') || a.hasAttribute('data-eq'))) {
+      if (a.hasAttribute && (a.hasAttribute('data-ui') || a.hasAttribute('data-grid') || a.hasAttribute('data-eq'))) {
         // CHANGED FOR EXPLAINERS: grids and equations are exempt, but only a container that is big enough or holds several labels counts as one
         const r = a.getBoundingClientRect(), area = (r.width * r.height) / (W * H);
         let nText = 0; const w2 = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
         for (let q = w2.nextNode(); q; q = w2.nextNode()) if (q.textContent.trim()) nText++;
         const mathy = a.hasAttribute('data-eq') && /[=+\u2212\u00d7\u00f7\u2211\u222b\u221a\u2248<>^\/]/.test(a.textContent);   // an equation holds an operator
         res = area >= 0.02 || nText >= 3 || mathy;
-        if (!res) badExempt.push({ id: id(a), snip: snip(a, a.textContent.trim()), bbox: [r.left / W, r.top / H, r.right / W, r.bottom / H], attr: a.hasAttribute('data-grid') ? 'data-grid' : 'data-eq' });
+        if (!res) badExempt.push({ id: id(a), snip: snip(a, a.textContent.trim()), bbox: [r.left / W, r.top / H, r.right / W, r.bottom / H], attr: a.hasAttribute('data-ui') ? 'data-ui' : a.hasAttribute('data-grid') ? 'data-grid' : 'data-eq' });
       }
       else if (a !== document.body && a !== document.documentElement) {
         const s = cs(a), c = rgba(s.backgroundColor);

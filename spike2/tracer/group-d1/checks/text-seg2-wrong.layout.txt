@@ -1,0 +1,2 @@
+layout-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-seg2-wrong/index.html  segment m08s3-02  12 sample times (1.31, 5.56, 6.71, 11.66, 13.11, 18.96, ...)  min text 28 px
+LAYOUT-CHECK: PASS

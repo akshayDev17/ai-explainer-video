@@ -1,0 +1,21 @@
+warn: no font found for timecodes; sheet will have none
+file        /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/hold.mp4
+duration    6.00s   fps 30.000   size 1920x1080   codec h264   frames 180
+cuts        3 detected (scene>=0.30 | scene>=0.12+structure | pixel spike): 1.20, 2.60, 3.80
+shot length mean 1.50s over 4 shots
+            min 1.20s  max 2.20s
+still       0.00-1.20s (1.20s); 1.20-2.60s (1.40s); 2.60-3.80s (1.20s); 3.80-6.00s (2.20s)
+static-ish  longest 3.80-6.00s (2.20s, frame diff < 0.35/255; slow drift counts)
+final shot  3.80-6.00s (2.20s)   end hold ~ 2.17 s (picture unchanged for the last 65 frames)
+audio       none
+files       /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/look-hold/sheet.jpg  cuts.txt  still.txt  mid.jpg  strips.jpg
+
+GATES
+  G0 render exists              PASS  duration 6.00 s matches --expect 6.00 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   PASS  end hold 2.17 s (0.6-2.4); final shot 2.20 s = 37 % of the scene (NOTE only for explainers)
+  G6 holds, not creep           PASS  no creep run >= 0.8 s; 98 % of frames are true holds (diff < 0.02, skippable)
+  G1 proof readable / G4 one hero per frame: by eye on the sheet.   G5 no page chrome: node lint.mjs index.html
+MOTION
+  mean frame-to-frame luma change 0.1/255 (human-made films: median 6.8, IQR 4.4-9.8): below the human band
+  question: an explainer holds on purpose (D22); is there a change on screen at every narrated line that explains something? (G6 fails creep)

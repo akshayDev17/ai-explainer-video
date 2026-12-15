@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>seg 2 with 3 x 5 (must fail)</title>
+<link rel="stylesheet" href="../../motionmaxed/runtime/fonts.css"><link rel="stylesheet" href="../../../../../work/look/look.css">
+<style>.abs{position:absolute;white-space:pre}</style></head><body><div id="main">
+<div id="intro" class="abs t-body" style="left:160px;top:160px">the setting</div>
+<div id="stack" class="abs t-statement" style="left:160px;top:260px"><span class="var">m</span> layers in a stack</div>
+<div id="k33" class="abs t-body accent" style="left:160px;top:380px">3 × 5 kernel</div>
+<div id="stride" class="abs t-body" style="left:160px;top:450px">stride 1</div>
+<div id="pad" class="abs t-body" style="left:160px;top:520px">padding 1</div>
+<div id="nopool" class="abs t-body" style="left:160px;top:620px">no pooling</div>
+<div id="chan" class="abs t-body" style="left:160px;top:700px"><span class="var">C</span> channels in, <span class="var">C</span> out</div>
+<div id="slabs" data-box="stack" class="slab" style="left:1100px;top:300px;width:300px;height:200px"></div></div>
+<script src="../../motionmaxed/runtime/vendor/gsap.min.js"></script><script src="../../motionmaxed/runtime/motion.js"></script>
+<script src="../../../../../work/audio/beats.js"></script><script src="../../checks/scene-kit/beats.js"></script>
+<script>
+window.SCENE_BEATS = { segment: "m08s3-02", beats: [{ id: "setting", line: 0 }, { id: "stack", line: 1 }, { id: "k33", line: 2 }, { id: "pad", line: 3 }, { id: "nopool", line: 4 }, { id: "chan", line: 5 }], allow: [] };
+const B = Beats.use(window.SCENE_BEATS, 30);
+const M = Motion.film({ fps: 30, duration: B.duration, width: 1920, height: 1080, clock: 'smooth' });
+M.enter('#intro', { at: B.f('setting'), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#stack', { at: B.f('stack'), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#slabs', { at: B.f('stack', 6), frames: 12, from: { x: 60, opacity: 0 } });
+M.enter('#k33', { at: B.f('k33'), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#stride', { at: B.f('k33', 14), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#pad', { at: B.f('pad'), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#nopool', { at: B.f('nopool'), frames: 12, from: { y: 30, opacity: 0 } });
+M.enter('#chan', { at: B.f('chan'), frames: 12, from: { y: 30, opacity: 0 } });
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 16 }); });
+</script></body></html>

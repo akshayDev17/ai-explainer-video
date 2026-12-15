@@ -1,0 +1,4 @@
+pattern: \$SKILL|\$\{SKILL|~/\.claude/skills|\.claude/skills|\.agents/skills|providers\.sh|elevenlabs|11labs|brand capture|brand\.mjs|fetch_logo|imagegen|image plate|generated plate|image-plate|native-ui|NativeUI|voice\.py|mix\.py|sync\.mjs|blind_review|precedent\.py|SKILL\.md|brand\.md
+dir: /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/motionmaxed
+files scanned: 57   (text files grep -I; binaries skipped)
+RESULT: PASS (no reference)

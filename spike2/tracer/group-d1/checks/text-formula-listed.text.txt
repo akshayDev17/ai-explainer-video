@@ -1,0 +1,2 @@
+text-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-formula-listed/index.html  segment m08s3-01  12 sample times  narrated numbers {1, 4, 11}  dimensions {11 × 11}  allow-list 1
+TEXT-CHECK: PASS

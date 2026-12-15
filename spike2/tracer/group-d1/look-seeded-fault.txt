@@ -1,0 +1,14 @@
+1. baseline
+LOOK-CHECK: PASS
+2. accent edited in look.json to #1D6FB8 (look.css NOT regenerated)
+  scene /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/fixtures/look-scene/index.html: look.css STALE, 2 fault(s)
+  FAIL L2 /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/fixtures/look-scene/index.html
+       STALE: look.css was generated from look.json sha256 dc4e61fc0b93 but look.json is now 807567cad138; changed tokens: --accent #B3500A -> #1D6FB8. Run: node checks/make-look.mjs
+  FAIL L3 /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/fixtures/look-scene/index.html
+LOOK-CHECK: FAIL (2 fault(s))
+3. look.css regenerated from the edited look.json: scene picks the new accent up
+LOOK-CHECK: PASS
+   scene accent as seen in the browser:
+   look.json accent 807567cad138
+4. restored look.json; regenerated look.css is byte-identical to the original
+LOOK-CHECK: PASS

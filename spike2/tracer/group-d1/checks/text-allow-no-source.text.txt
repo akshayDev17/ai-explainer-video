@@ -1,0 +1,5 @@
+text-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-allow-no-source/index.html  segment m08s3-01  12 sample times  narrated numbers {1, 4, 11}  dimensions {11 × 11}  allow-list 1
+  FAIL N4 allow[0] "3 × 3": no source (a trace-table id T.. or a numbers.json key); an allow-list entry must name where the value comes from
+  FAIL N2 t=7.7,14.05,15.4,23.95,25.3,... (10 samples)s  div#k11 "3 × 3 kernel": dimension "3 × 3" is not said as "3 by 3" in this segment's narration and is not allow-listed
+  FAIL N1 t=7.7,14.05,15.4,23.95,25.3,... (10 samples)s  div#k11 "3 × 3 kernel": the number 3 is not in this segment's narration (narrated numbers: 1, 4, 11) and is not allow-listed
+TEXT-CHECK: FAIL (3)

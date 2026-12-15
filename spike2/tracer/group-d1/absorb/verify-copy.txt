@@ -1,0 +1,19 @@
+CHANGED  NOTICE (marked)
+CHANGED  README.md (marked)
+CHANGED  references/judgment.md (marked)
+CHANGED  references/layout.md (marked)
+CHANGED  references/slop.md (marked)
+CHANGED  references/type.md (marked)
+CHANGED  references/world.md (marked)
+CHANGED  runtime/README.md (marked)
+CHANGED  runtime/hero3d/hero3d.js (marked)
+CHANGED  runtime/hero3d/tools/fontconv.py (marked)
+CHANGED  scripts/_cdp.mjs (marked)
+CHANGED  scripts/lint.mjs (marked)
+CHANGED  scripts/look.py (marked)
+NEW      taste-rules.md (marked)
+NEW      templates/scene.html (marked)
+verbatim: 42   changed and marked: 13   changed WITHOUT mark: 0   new files: 2
+LICENSE: identical to the original
+NOTICE: present, names Tejas Makwana
+RESULT: PASS

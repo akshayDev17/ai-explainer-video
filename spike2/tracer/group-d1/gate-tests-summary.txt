@@ -1,0 +1,30 @@
+### lint (G5), retuned vs original, 6 samples each
+lint-clean           retuned exit=0 GATE G5: PASS   (a lead, not a ver original exit=0 GATE G5: PASS   (a lead, not a ver
+lint-grid-pass       retuned exit=0 GATE G5: PASS   (a lead, not a ver original exit=1 GATE G5: FAIL  (C1, C3)   (a lead,
+lint-grid-noattr     retuned exit=1 GATE G5: FAIL  (C1)   (a lead, not original exit=1 GATE G5: FAIL  (C1, C3)   (a lead,
+lint-stray-corner    retuned exit=1 GATE G5: FAIL  (C1)   (a lead, not original exit=1 GATE G5: FAIL  (C1)   (a lead, not
+lint-stray-in-grid   retuned exit=1 GATE G5: FAIL  (C1, X1)   (a lead, original exit=1 GATE G5: FAIL  (C1)   (a lead, not
+lint-stray-in-ui     retuned exit=1 GATE G5: FAIL  (C1, X1)   (a lead, original exit=0 GATE G5: PASS   (a lead, not a ver
+### look.py gates on synthetic videos (made from fixture screenshots with ffmpeg; see gates/README in the report)
+-- hold (retuned, exit 0)
+  G0 render exists              PASS  duration 6.00 s matches --expect 6.00 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   PASS  end hold 2.17 s (0.6-2.4); final shot 2.20 s = 37 % of the scene (NOTE only for explainers)
+  G6 holds, not creep           PASS  no creep run >= 0.8 s; 98 % of frames are true holds (diff < 0.02, skippable)
+-- hold-ease (retuned, exit 0)
+  G0 render exists              PASS  duration 5.50 s matches --expect 5.50 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   FAIL  end hold 3.50 s > 2.40 s; no cuts: final-shot share not computed
+  G6 holds, not creep           PASS  no creep run >= 0.8 s; 91 % of frames are true holds (diff < 0.02, skippable)
+-- creep (retuned, exit 0)
+  G0 render exists              PASS  duration 6.00 s matches --expect 6.00 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   PASS  end hold 0.03 s: ends mid-motion (NOTE: fine when intended); no cuts: final-shot share not computed
+  G6 holds, not creep           FAIL  creep runs of >= 0.8 s (the picture moves a little every frame: make it a hold, or give it a real move): 0.00-6.00 s (6.0 s); 61 % of frames are true ho
+-- drift (retuned, exit 0)
+  G0 render exists              PASS  duration 6.00 s matches --expect 6.00 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   PASS  end hold 0.00 s: ends mid-motion (NOTE: fine when intended); no cuts: final-shot share not computed
+  G6 holds, not creep           FAIL  creep runs of >= 0.8 s (the picture moves a little every frame: make it a hold, or give it a real move): 0.00-6.00 s (6.0 s); 0 % of frames are true hol
+-- creep (ORIGINAL look.py, no-drawtext copy): gates G0=PASS G2=PASS G3=PASS | static-ish  longest 4.20-5.70s (1.50s, frame diff < 0.35/255; slow drift counts)
+-- drift (ORIGINAL look.py, no-drawtext copy): gates G0=PASS G2=PASS G3=PASS | static-ish  longest 3.70-3.90s (0.20s, frame diff < 0.35/255; slow drift counts)

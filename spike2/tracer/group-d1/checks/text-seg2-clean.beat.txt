@@ -1,0 +1,9 @@
+beat-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-seg2-clean/index.html
+  beat setting      lines 0  t=0.71 s  "First, the setting, so that every number lat..."
+  beat stack        lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat k33          lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat pad          lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat nopool       lines 4  t=28.51 s  "There is no pooling inside the stack...."
+  beat chan         lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  note: shift test: 12 sample times x 2 runs (+2 s), 0 element(s) moved differently
+BEAT-CHECK: PASS

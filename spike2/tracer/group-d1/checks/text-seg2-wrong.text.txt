@@ -1,0 +1,4 @@
+text-check /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/checks/../fixtures/text-seg2-wrong/index.html  segment m08s3-02  12 sample times  narrated numbers {1, 3}  dimensions {3 × 3}  allow-list 0
+  FAIL N2 t=13.11,18.96,20.31,27.96,29.11,... (8 samples)s  div#k33 "3 × 5 kernel": dimension "3 × 5" is not said as "3 by 5" in this segment's narration and is not allow-listed
+  FAIL N1 t=13.11,18.96,20.31,27.96,29.11,... (8 samples)s  div#k33 "3 × 5 kernel": the number 5 is not in this segment's narration (narrated numbers: 1, 3) and is not allow-listed
+TEXT-CHECK: FAIL (2)

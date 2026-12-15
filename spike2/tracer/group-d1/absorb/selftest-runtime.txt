@@ -1,0 +1,2 @@
+{"seek":{"ok":true,"samples":40,"elements":25,"canvases":0,"mismatches":[]},"asserts":{"ok":true,"failures":[]},"title":"Motion runtime self-test page","text":"  \n  "}
+SELFTEST PASS

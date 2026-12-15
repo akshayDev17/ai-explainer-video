@@ -1,0 +1,20 @@
+lint.mjs /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/fixtures/text-seg2-wrong/index.html  1920x1080  duration 40s  8 samples (2.5, 7.5, 12.5, 17.5, 22.5, 27.5, 32.5, 37.5)
+C1 corner/edge micro-label....................... PASS
+C2 tracked uppercase label....................... PASS
+C3 chapter / counter index....................... PASS
+C4 production metadata (BPM/FPS/timecode/version) PASS
+C5 mono micro-label.............................. PASS
+C6 header/footer bar or row...................... PASS
+C7 kicker above headline......................... PASS
+D1 deck layout (left-anchored headline block).... WARN  (1 distinct)
+    t=7.5,12.5,17.5,22.5,27.5,32.5,... (7 samples)  "m layers in a stack"  <div#stack.abs.t-statement> "m layers in a stack"  bbox=[0.083,0.241,0.359,0.312]  fs=5.9%H
+      left-anchored single-line headline (ok only as a split phrase under ~1.2 s)
+P1 progress bar.................................. PASS
+T1 letter-typed headline......................... PASS
+V1 greeting header............................... PASS
+V2 label . value line............................ PASS
+V3 status dot beside text........................ PASS
+V4 zinc-grey text................................ PASS
+V5 vibe-coded UI card (cluster).................. PASS
+X1 exemption on a container too small to be a grid or equation PASS
+GATE G5: PASS   (a lead, not a verdict: text inside images/canvas is not seen)

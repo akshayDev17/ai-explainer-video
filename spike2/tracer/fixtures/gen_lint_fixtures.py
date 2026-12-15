@@ -49,6 +49,9 @@ fixtures = {
  'lint-stray-in-grid': page('lint stray label wearing data-grid (exemption must be refused)',
    '<div id="title" class="abs" style="left:560px;top:400px;font-size:72px;line-height:90px">Slide the kernel across</div>'
    '<div data-grid class="abs" style="left:1790px;top:40px;font-size:28px;line-height:32px;color:#4B5563">17</div>'),
+ 'lint-stray-in-ui': page('lint stray label wearing data-ui (exemption must be refused)',
+   '<div id="title" class="abs" style="left:560px;top:400px;font-size:72px;line-height:90px">Slide the kernel across</div>'
+   '<div data-ui class="abs" style="left:1790px;top:40px;font-size:28px;line-height:32px;color:#4B5563">17</div>'),
  'lint-clean': page('lint clean scene (must pass)',
    '<div id="title" class="abs" style="left:560px;top:400px;font-size:72px;line-height:90px">Slide the kernel across</div>'
    '<div class="abs" style="left:560px;top:560px;font-size:44px;line-height:56px;color:#4B5563">one step at a time, three numbers a step</div>'),

@@ -1,0 +1,85 @@
+{
+  "name": "paper-and-kernel",
+  "series": "CNN course explainers (derived from module 08's text only; D17, D23)",
+  "theme": "light",
+  "format": { "width": 1920, "height": 1080, "fps": 30, "unit_px": 40, "note": "one grid cell of the paper ground = 40 px; pixel cells in scenes are multiples of it (40, 80, 120)" },
+  "tokens": {
+    "--ground": "#F6F3EC",
+    "--ground-2": "#ECE7DA",
+    "--paper-line": "#DCD6C6",
+    "--ink": "#1B2330",
+    "--ink-soft": "#445064",
+    "--ink-faint": "#8A93A0",
+    "--px-0": "#FBFAF6",
+    "--px-1": "#D9D8D2",
+    "--px-2": "#A3A5A8",
+    "--px-3": "#5F6670",
+    "--px-4": "#262D38",
+    "--accent": "#B3500A",
+    "--accent-tint": "#F4DEC6",
+    "--accent-ink": "#7A3606",
+    "--ch-r": "#C4413D",
+    "--ch-g": "#3E8E57",
+    "--ch-b": "#3B6BC4",
+    "--font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "roles": {
+    "--ground": "page: warm paper with a 40 px graph-paper grid (the grid is the pixel unit)",
+    "--ground-2": "a second sheet laid on the paper: a feature map, a layer slab, a panel",
+    "--paper-line": "the graph-paper lines and cell borders only; never text",
+    "--ink": "all text and the outlines of data",
+    "--ink-soft": "secondary text: labels, coordinates, axis numbers",
+    "--ink-faint": "non-text strokes: guides, ghost outlines of where something was",
+    "--px-0..--px-4": "a pixel's grey level, light to dark: image pixels and feature-map values (the PartSight crop is single-channel, so pixels are grey)",
+    "--accent": "THE KERNEL and only the kernel: the window that slides, its learned weights, and any count of those weights (a weight tally). Nothing else is ever this colour.",
+    "--accent-tint": "the fill inside a kernel window, so the pixels under it stay visible",
+    "--accent-ink": "text sitting on --accent-tint",
+    "--ch-r/--ch-g/--ch-b": "content colours, used only to depict the red, green and blue channel maps of a colour image; never for emphasis, never as text"
+  },
+  "type": {
+    "family": "Inter (the runtime's variable font, OFL): one family for everything",
+    "numerals": "tabular figures for every number (font-variant-numeric: tabular-nums)",
+    "scale_px": { "label": 28, "body": 40, "statement": 64, "number": 88 },
+    "min_px": 28,
+    "weights": { "label": 500, "body": 450, "statement": 500, "number": 500 },
+    "variables": "a variable from the maths (m, C, k, w, b, x) is set italic and in ink, e.g. <span class=\"var\">m</span>"
+  },
+  "rules": {
+    "numbers": [
+      "A number on screen is written in digits exactly as the narration's trace table gives it: 11, 3, 4, 36,864. Never in words.",
+      "A dimension is written with the multiplication sign and spaces: 11 × 11, 3 × 3 (not 11x11).",
+      "A number on screen is either said in the narration at that moment, or it is a derived value that the scene lists in its allow-list with the trace-table id or numbers.json key it comes from.",
+      "A counted quantity lands on the narrated value and steps per frame (M.count); it never shows an intermediate number the narration does not say unless it is in the allow-list.",
+      "Pixel values and grid coordinates are exempt from the narration rule when they sit inside a data-grid (they are the picture, not claims)."
+    ],
+    "formulas": [
+      "A formula is set in ink, 56 px or larger, class eq, with variables italic. It is revealed term by term at the line that defines each term.",
+      "A formula never appears before the narration has defined every symbol in it.",
+      "Equations and grids are wrapped in data-eq / data-grid so the page-chrome lint does not mistake their edge numbers for chrome."
+    ],
+    "accent": [
+      "One accent colour, one meaning: the kernel. If the thing being lit is not a kernel, a kernel's weights or a count of weights, it is not accent-coloured; use ink weight, size or position.",
+      "At most one accent-lit object per frame, except when two kernels are being compared (then both, and nothing else)."
+    ],
+    "ground": "never a flat swatch change between scenes: every scene sits on the same paper; a second sheet (--ground-2) is laid on it when a feature map or slab needs its own surface"
+  },
+  "props": [
+    { "name": "pixel grid", "class": "cell", "what": "a square cell with a paper-line border; fill from --px-0..--px-4; its value printed inside in tabular digits when the narration says it", "from": "an image is 'the image'; a kernel 'produces one output number at every position'" },
+    { "name": "kernel window", "class": "kernel", "what": "a square outline in --accent, 4 px, with an --accent-tint fill at 55 percent; its weights printed inside in --accent-ink", "from": "'a kernel is a small grid of learned numbers, called weights, that slides'" },
+    { "name": "stride ghost", "class": "ghost", "what": "the previous window position as a dashed --ink-faint outline, and the jump as a short arrow in --ink-soft", "from": "'the stride is how many pixels the kernel jumps between one position and the next'" },
+    { "name": "layer slab", "class": "slab", "what": "a --ground-2 sheet with a --ink-faint edge, offset 8 px per copy to show a stack; a stack of m layers is m slabs, a single large layer is one wide slab", "from": "'a stack is a row of convolution layers ... m'; 'the alternative ... a single layer'" },
+    { "name": "channel stack", "class": "ch-r / ch-g / ch-b", "what": "offset sheets tinted --ch-r, --ch-g, --ch-b at 35 percent, in that order, for a colour image; C channels are C offset sheets", "from": "'the red, green and blue maps of a colour image'; 'C channels coming in and C channels going out'" },
+    { "name": "weight tally", "class": "t-number accent", "what": "a big tabular number in --accent that counts weights (M.count), with the product that makes it written under it in --ink-soft", "from": "'when I count weights I leave out biases'" },
+    { "name": "ReLU clip", "class": "-", "what": "negative cells in a feature map snap to --px-0 with a hard step (no fade) and the number inside becomes 0", "from": "'replaces each negative number by zero and keeps every other number as it is'" }
+  ],
+  "background": { "ground": "--ground", "grid": "40 px lines in --paper-line, 1 px, over the whole frame", "no": ["gradients", "vignette", "glow", "grain", "dark mode in this series"] },
+  "derived_from": [
+    { "choice": "light theme, warm paper ground with a 40 px graph grid", "text_evidence": "The subject is grids of numbers: images are pixel grids, kernels are 'a small grid of learned numbers', feature maps are 'stacked maps' (script m08s3-01 line 2, m08s3-03 line 0). Graph paper is the surface such objects are drawn on. Light theme was the user's earlier choice for these videos.", "source": ["work/audio/script.json m08s3-01..03", "modules/08-classic-architectures/README.md:239-244"] },
+    { "choice": "pixels are greys (--px-0..4), not hues", "text_evidence": "The running example is a single-channel crop: 'a 256×256 single-channel crop around each bore' (README line 13); an intensity map has no hue. Hue is therefore free to carry the one meaning below.", "source": ["modules/08-classic-architectures/README.md:13", "README.md:802"] },
+    { "choice": "one accent = the kernel (its window, weights and weight counts)", "text_evidence": "Section 3's whole question is about kernels: 'could stacks of small ones see as far, for less?' (README 239-240). The three narrated objects that move or are counted are the kernel, its weights and the weight total ('9 · 64 · 64 = 36,864 weights', README 269-271). Everything else in the module (images, maps, channels, layers) is data the kernel acts on, so it stays neutral.", "source": ["README.md:239-240", "README.md:269-271", "script m08s3-01 lines 1-3"] },
+    { "choice": "amber-brown accent (#B3500A), not a red, green or blue", "text_evidence": "The script names red, green and blue maps of a colour image (m08s3-03 line 0), so those three hues are taken by content (--ch-r/g/b). Amber sits between red and green on the wheel, clear of all three, and meets 4.5:1 on the paper for text.", "source": ["script m08s3-03 line 0"] },
+    { "choice": "recurring props: pixel grid, kernel window, stride ghost, layer slab, channel stack, weight tally, ReLU clip", "text_evidence": "Each prop is a thing the three narrated segments define in words: kernel and weights (m08s3-01 line 2), stride (line 3), stack of m layers with size 3 × 3, stride 1, padding 1, no pooling (m08s3-02 lines 1-4), C channels (line 5; m08s3-03 line 0), ReLU (m08s3-03 line 1), weight count and the single-layer alternative (lines 2-3). README 242-244 lists the same assumptions.", "source": ["script m08s3-01..03", "README.md:242-244"] },
+    { "choice": "numbers as digits with the × sign, tabular figures; formulas italic variables in ink", "text_evidence": "The script says numbers in words ('eleven by eleven') while the README and trace table write 11×11, $m$, $C$, $9mC^2$. On screen the written form is the checkable one, and the module is arithmetic-heavy (36,864; 110,592; 200,704), so columns of digits must align: tabular figures.", "source": ["trace-table.md T01, T03, T04", "README.md:269-271"] },
+    { "choice": "Inter at 28/40/64/88 px", "text_evidence": "The motionmaxxing taste rules fix one neutral sans (Inter-class) and a 28 px minimum for narration-bearing text is the user's layout-check bar; the module's text mixes prose and symbols, which a neutral sans carries without a second face.", "source": ["motionmaxed/references/type.md", "D21"] }
+  ]
+}

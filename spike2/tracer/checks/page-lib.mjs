@@ -1,0 +1,107 @@
+// PROTOTYPE - throwaway (spike/tracer-1). Shared by beat-check, layout-check and text-check: open a scene in headless Chrome, inject
+// BEATS_INPUT from the audio stage (optionally time-shifted), seek it with window.__seek(t), and read the visible text and boxes.
+import { readFileSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { launchChrome } from '../motionmaxed/scripts/_cdp.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const DEFAULT_BEATS = resolve(here, '../../../../work/audio/beats-input.json');
+export const WORK = resolve(here, '../../../../work');
+
+export const loadBeatsInput = (p = DEFAULT_BEATS) => JSON.parse(readFileSync(p, 'utf8'));
+export const shiftBeats = (bi, d) => ({ ...bi, segments: bi.segments.map((s) => ({ ...s, windowDur: +(s.windowDur + d).toFixed(3), lines: s.lines.map((l) => ({ ...l, start: +(l.start + d).toFixed(3), end: +(l.end + d).toFixed(3) })) })) });
+
+export function parseArgs(argv, valueFlags = []) {
+  const o = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) { const k = a.slice(2); if (valueFlags.includes(k)) o[k] = argv[++i]; else o[k] = true; } else o._.push(a);
+  }
+  return o;
+}
+
+// The in-page reader. window.__collect() -> { W, H, texts: [...], boxes: [...] } for the CURRENT seek position.
+const COLLECT = String.raw`(() => {
+  const W = innerWidth, H = innerHeight, cs = (e) => getComputedStyle(e);
+  const sel = (e) => {
+    if (e.id) return e.tagName.toLowerCase() + '#' + e.id;
+    const cls = (typeof e.className === 'string' ? e.className : '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
+    const p = e.parentElement; let nth = '';
+    if (p) { const same = [...p.children].filter((c) => c.tagName === e.tagName); if (same.length > 1) nth = ':nth-of-type(' + (same.indexOf(e) + 1) + ')'; }
+    return (p && p.id ? '#' + p.id + ' > ' : '') + e.tagName.toLowerCase() + (cls ? '.' + cls : '') + nth;
+  };
+  const hidden = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) if (cs(n).display === 'none' || cs(n).visibility === 'hidden') return true; return false; };
+  const opacity = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(cs(n).opacity); return o; };
+  const scaleOf = (e) => { let s = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const t = cs(n).transform; if (t && t !== 'none') { try { const m = new DOMMatrix(t); s *= Math.hypot(m.a, m.b) || 1; } catch (x) {} } } return s; };
+  const r2 = (v) => Math.round(v * 10) / 10;
+  const texts = [], boxes = [];
+  const ids = new WeakMap(); let nid = 0; const idOf = (e) => { let v = ids.get(e); if (!v) { v = ++nid; ids.set(e, v); } return v; };
+  const ancs = (e) => { const r = []; for (let n = e.parentElement; n; n = n.parentElement) r.push(idOf(n)); return r; };
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE)$/.test(p.tagName)) continue;
+    const txt = n.textContent.replace(/\s+/g, ' ').trim(); if (!txt) continue;
+    if (hidden(p) || opacity(p) < 0.05) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const rs = [...rg.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5); if (!rs.length) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of rs) { x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom); }
+    // the text's visible fraction after the clipping of ancestors that hide overflow
+    let vx0 = x0, vy0 = y0, vx1 = x1, vy1 = y1, clipper = null; const area = Math.max(1, (x1 - x0) * (y1 - y0));
+    for (let a = p; a && a !== document.documentElement; a = a.parentElement) {
+      const s = cs(a); if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const q = a.getBoundingClientRect(); const nx0 = Math.max(vx0, q.left), ny0 = Math.max(vy0, q.top), nx1 = Math.min(vx1, q.right), ny1 = Math.min(vy1, q.bottom);
+      const before = Math.max(0, (vx1 - vx0) * (vy1 - vy0)), after = nx1 <= nx0 || ny1 <= ny0 ? 0 : (nx1 - nx0) * (ny1 - ny0);
+      if (after < before - 1 && a.id !== 'main' && a !== document.body) clipper = clipper || sel(a);
+      vx0 = nx0; vy0 = ny0; vx1 = nx1; vy1 = ny1;
+    }
+    const vis = vx1 <= vx0 || vy1 <= vy0 ? 0 : ((vx1 - vx0) * (vy1 - vy0)) / area;
+    const fs = parseFloat(cs(p).fontSize) || 16;
+    const exempt = !!p.closest('[data-decor]');
+    texts.push({ sel: sel(p), text: txt.slice(0, 120), box: [r2(x0), r2(y0), r2(x1), r2(y1)], fs: r2(fs), effFs: r2(fs * scaleOf(p)), opacity: +opacity(p).toFixed(2), visFrac: +vis.toFixed(3), clipper, exempt, inGrid: !!p.closest('[data-grid],[data-ui]'), inEq: !!p.closest('[data-eq]'), aid: idOf(p), anc: ancs(p) });
+  }
+  for (const e of document.body.querySelectorAll('[data-box]')) {
+    if (hidden(e) || opacity(e) < 0.05) continue; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    boxes.push({ sel: sel(e), box: [r2(r.left), r2(r.top), r2(r.right), r2(r.bottom)], kind: e.getAttribute('data-box') || '', aid: idOf(e), anc: ancs(e) });
+  }
+  const eqs = [];   // whole [data-eq] strings (a formula split over inline spans is one formula)
+  for (const e of document.body.querySelectorAll('[data-eq]')) {
+    if (hidden(e) || opacity(e) < 0.05) continue; const r = e.getBoundingClientRect(); const txt = e.textContent.replace(/\s+/g, ' ').trim(); if (!txt || r.width < 1) continue;
+    eqs.push({ sel: sel(e), text: txt.slice(0, 160), box: [r2(r.left), r2(r.top), r2(r.right), r2(r.bottom)] });
+  }
+  return { W, H, texts, boxes, eqs };
+})()`;
+
+export async function openScene(scenePath, { beats = null, shift = 0, headless = true } = {}) {
+  const br = await launchChrome({ args: ['--allow-file-access-from-files'] });
+  const page = await br.newPage({ width: 1920, height: 1080, scale: 1 });
+  const errors = [];
+  page.on('Runtime.exceptionThrown', (p) => errors.push((p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || 'exception').split('\n')[0]));
+  page.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push('console.error: ' + (p.args || []).map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 200)); });
+  if (beats) {
+    const inj = JSON.stringify(shift ? shiftBeats(beats, shift) : beats);
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const INJ = ${inj}; Object.defineProperty(window, 'BEATS_INPUT', { get: () => INJ, set: () => {}, configurable: true }); })();` });
+  }
+  await page.goto(pathToFileURL(resolve(scenePath)).href, { timeout: 45000 });
+  try { await page.eval('window.__ready && window.__ready.then ? window.__ready.then(() => 1) : 1', { timeout: 60000 }); } catch (e) { errors.push('__ready: ' + e.message); }
+  const api = {
+    page, errors,
+    has: (expr) => page.eval(`!!(${expr})`),
+    json: async (expr) => JSON.parse(await page.eval(`JSON.stringify(${expr})`)),
+    async seek(t) {
+      await page.eval(`(async () => { if (typeof window.__seek !== 'function') throw new Error('no window.__seek: the scene must call Motion.film()'); await window.__seek(${t}); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return 1; })()`, { timeout: 40000 });
+    },
+    async collect() { return JSON.parse(await page.eval(`JSON.stringify(${COLLECT})`, { timeout: 30000 })); },
+    async close() { try { await br.close(); } catch {} },
+  };
+  return api;
+}
+
+// times worth looking at, from a segment of beats-input: a little after every line starts (things have landed) and just before it ends
+export function sampleTimes(seg, extra = []) {
+  const ts = new Set();
+  for (const l of seg.lines) { ts.add(+(l.start + 0.6).toFixed(2)); ts.add(+(Math.max(l.start + 0.05, l.end - 0.05)).toFixed(2)); }
+  for (const t of extra) ts.add(+t.toFixed(2));
+  return [...ts].filter((t) => t >= 0 && t <= seg.windowDur).sort((a, b) => a - b);
+}
+export const segmentOf = (bi, key) => bi.segments.find((s) => s.key === key);

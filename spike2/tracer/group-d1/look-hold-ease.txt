@@ -1,0 +1,21 @@
+warn: no font found for timecodes; sheet will have none
+file        /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/hold-ease.mp4
+duration    5.50s   fps 30.000   size 1920x1080   codec h264   frames 165
+cuts        0 detected (scene>=0.30 | scene>=0.12+structure | pixel spike)
+shot length mean 5.50s over 1 shots
+still       0.00-1.63s (1.63s); 1.90-5.50s (3.60s)
+static-ish  longest 1.97-5.50s (3.53s, frame diff < 0.35/255; slow drift counts)
+final shot  0.00-5.50s (5.50s)   end hold ~ 3.50 s (picture unchanged for the last 105 frames)
+WARNING     end hold 3.50s > 2.40s: the last element sits resolved from 2.00s to the end. Trim: ffmpeg -i /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/hold-ease.mp4 -t 2.80 -c copy trimmed.mp4  (or keep the exit moving)
+audio       none
+files       /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/wt/spike2/tracer/../../../work/d1/gates/look-hold-ease/sheet.jpg  cuts.txt  still.txt  (no mid.jpg: no cuts)
+
+GATES
+  G0 render exists              PASS  duration 5.50 s matches --expect 5.50 s; audio none (not required)
+  G2 no empty frame             PASS  no run of > 3 flat frames
+  G3 end hold                   FAIL  end hold 3.50 s > 2.40 s; no cuts: final-shot share not computed
+  G6 holds, not creep           PASS  no creep run >= 0.8 s; 91 % of frames are true holds (diff < 0.02, skippable)
+  G1 proof readable / G4 one hero per frame: by eye on the sheet.   G5 no page chrome: node lint.mjs index.html
+MOTION
+  mean frame-to-frame luma change 0.0/255 (human-made films: median 6.8, IQR 4.4-9.8): below the human band
+  question: an explainer holds on purpose (D22); is there a change on screen at every narrated line that explains something? (G6 fails creep)
