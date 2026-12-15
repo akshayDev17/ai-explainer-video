@@ -1,0 +1,27 @@
+[chromium] /Applications/Google Chrome.app/Contents/MacOS/Google Chrome (mode gpu)
+[guard] page reports scene "m08s3-01" = expected, port 9421
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-01/part-m08s3-01.mp4 (silent — no narration.wav found)
+[chromium] /Applications/Google Chrome.app/Contents/MacOS/Google Chrome (mode gpu)
+[guard] page reports scene "m08s3-02" = expected, port 9422
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-02/part-m08s3-02.mp4 (silent — no narration.wav found)
+[render] WARNING: --mode software overrides the film's pinned mode gpu; the mode-pin check will fail this film
+[chromium] /Applications/Google Chrome.app/Contents/MacOS/Google Chrome (mode software)
+[guard] page reports scene "m08s3-03" = expected, port 9423
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-03/part-m08s3-03.mp4 (silent — no narration.wav found)
+--- check (must FAIL)
+  ok  m08s3-01   mode gpu       flags c12c4ddf1b4e format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-01/part-m08s3-01.render.json
+  ok  m08s3-02   mode gpu       flags c12c4ddf1b4e format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-02/part-m08s3-02.render.json
+  x  m08s3-03   mode software  flags b23316906f03 format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault/m08s3-03/part-m08s3-03.render.json
+pin: mode gpu, flags c12c4ddf1b4e, /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+MODE-PIN FAIL: 1 segment(s) do not match the film's pin
+   - m08s3-03: mode software != pinned gpu; flag set differs (sha b23316906f03 != c12c4ddf1b4e)
+exit 1
+--- control: all three gpu (must PASS)
+[chromium] /Applications/Google Chrome.app/Contents/MacOS/Google Chrome (mode gpu)
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-fault-control/m08s3-03/part-m08s3-03.mp4 (silent — no narration.wav found)
+  ok  m08s3-01   mode gpu       flags c12c4ddf1b4e format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-control/m08s3-01/part-m08s3-01.render.json
+  ok  m08s3-02   mode gpu       flags c12c4ddf1b4e format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-control/m08s3-02/part-m08s3-02.render.json
+  ok  m08s3-03   mode gpu       flags c12c4ddf1b4e format png dedup false  /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/pin-control/m08s3-03/part-m08s3-03.render.json
+pin: mode gpu, flags c12c4ddf1b4e, /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+MODE-PIN PASS: 3 segment(s) all rendered in the pinned mode
+exit 0

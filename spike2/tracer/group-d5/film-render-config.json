@@ -1,0 +1,45 @@
+{
+ "note": "PROTOTYPE - throwaway. The film render config (D35 pin + speed options). Every segment render reads it (render.mjs --film-config); tools/mode-pin-check.mjs fails the film when any segment differs.",
+ "film": "m08s3-slice",
+ "pinned_at": "2026-12-15T10:10:19.151Z",
+ "mode": "gpu",
+ "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "chrome_version": "Google Chrome 159.0.8154.59",
+ "webgl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+ "flags": [
+  "--headless=new",
+  "--enable-unsafe-swiftshader",
+  "--ignore-gpu-blocklist",
+  "--no-sandbox",
+  "--hide-scrollbars",
+  "--force-device-scale-factor=1",
+  "--allow-file-access-from-files",
+  "--disable-lcd-text",
+  "--font-render-hinting=none",
+  "--force-color-profile=srgb",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--mute-audio",
+  "--disable-renderer-backgrounding",
+  "--disable-background-timer-throttling",
+  "--disable-backgrounding-occluded-windows",
+  "--window-size=1920,1080"
+ ],
+ "host": "skills/explainer-video-from-coursework/src/scene-html.html",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "options": {
+  "format": "png",
+  "jpeg_quality": null,
+  "dedup": false,
+  "parallel": true
+ },
+ "consent": {
+  "gpu": "yes - user 2026-12-15: \"u can use the gpu for rendering, like when did i ever stop u?\" (D35, D22)",
+  "parallel_segments_separate_ports": "yes - D22, agreed earlier",
+  "png_transport": "default, lossless: no consent needed",
+  "jpeg_transport": "NOT consented (lossy); measured on a side test only",
+  "frame_skipping_on_page_state": "NOT consented; measured on a side test only"
+ }
+}

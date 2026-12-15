@@ -19,7 +19,7 @@ for k in (0, 1):
     parts = []
     for i in range(len(chunk)):
         parts.append(f'[{2*i}:v]scale=512:288[g{i}];[{2*i+1}:v]scale=512:288[s{i}];'
-                     f'[{2*i}:v][{2*i+1}:v]blend=all_mode=difference,eq=brightness=0:contrast=16,scale=512:288[d{i}];'
+                     f'[{2*i}:v][{2*i+1}:v]blend=all_mode=difference,lutyuv=y=clip(val*16\\,0\\,255):u=128:v=128,scale=512:288[d{i}];'
                      f'[g{i}][s{i}][d{i}]hstack=3[row{i}]')
     fc = ';'.join(parts) + ';' + ''.join(f'[row{i}]' for i in range(len(chunk))) + f'vstack={len(chunk)}'
     cmd += ['-filter_complex', fc, '-frames:v', '1', f'{base}/ab-sheet-{k+1}.png']

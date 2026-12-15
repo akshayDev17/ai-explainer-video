@@ -1,0 +1,89 @@
+{
+ "rows": [
+  {
+   "t": "0001.2",
+   "psnr_db": 63.189592,
+   "mean_abs_diff_Y": 0.0806916,
+   "gpu": "render/ab-stills/gpu/t0001.2.png",
+   "software": "render/ab-stills/software/t0001.2.png"
+  },
+  {
+   "t": "0003.4",
+   "psnr_db": 72.745892,
+   "mean_abs_diff_Y": 0.00334925,
+   "gpu": "render/ab-stills/gpu/t0003.4.png",
+   "software": "render/ab-stills/software/t0003.4.png"
+  },
+  {
+   "t": "0007.6",
+   "psnr_db": 79.667434,
+   "mean_abs_diff_Y": 0.000512635,
+   "gpu": "render/ab-stills/gpu/t0007.6.png",
+   "software": "render/ab-stills/software/t0007.6.png"
+  },
+  {
+   "t": "0010.6",
+   "psnr_db": 68.27294,
+   "mean_abs_diff_Y": 0.000802951,
+   "gpu": "render/ab-stills/gpu/t0010.6.png",
+   "software": "render/ab-stills/software/t0010.6.png"
+  },
+  {
+   "t": "0015.3",
+   "psnr_db": 77.244021,
+   "mean_abs_diff_Y": 0.00105421,
+   "gpu": "render/ab-stills/gpu/t0015.3.png",
+   "software": "render/ab-stills/software/t0015.3.png"
+  },
+  {
+   "t": "0019.4",
+   "psnr_db": 71.264741,
+   "mean_abs_diff_Y": 0.00393663,
+   "gpu": "render/ab-stills/gpu/t0019.4.png",
+   "software": "render/ab-stills/software/t0019.4.png"
+  },
+  {
+   "t": "0025.2",
+   "psnr_db": 70.940022,
+   "mean_abs_diff_Y": 0.00425347,
+   "gpu": "render/ab-stills/gpu/t0025.2.png",
+   "software": "render/ab-stills/software/t0025.2.png"
+  },
+  {
+   "t": "0030.5",
+   "psnr_db": 67.798935,
+   "mean_abs_diff_Y": 6.84799e-05,
+   "gpu": "render/ab-stills/gpu/t0030.5.png",
+   "software": "render/ab-stills/software/t0030.5.png"
+  },
+  {
+   "t": "0031.1",
+   "psnr_db": 50.131035,
+   "mean_abs_diff_Y": 0.0101061,
+   "gpu": "render/ab-stills/gpu/t0031.1.png",
+   "software": "render/ab-stills/software/t0031.1.png"
+  },
+  {
+   "t": "0033.5",
+   "psnr_db": 67.798935,
+   "mean_abs_diff_Y": 6.84799e-05,
+   "gpu": "render/ab-stills/gpu/t0033.5.png",
+   "software": "render/ab-stills/software/t0033.5.png"
+  },
+  {
+   "t": "026.95",
+   "psnr_db": 65.240479,
+   "mean_abs_diff_Y": 0.00599537,
+   "gpu": "render/ab-stills/gpu/t026.95.png",
+   "software": "render/ab-stills/software/t026.95.png"
+  },
+  {
+   "t": "036.45",
+   "psnr_db": 61.38532,
+   "mean_abs_diff_Y": 0.00340422,
+   "gpu": "render/ab-stills/gpu/t036.45.png",
+   "software": "render/ab-stills/software/t036.45.png"
+  }
+ ],
+ "worst_t": "0031.1"
+}

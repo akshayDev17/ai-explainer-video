@@ -9,8 +9,8 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const a = process.argv.slice(2), g = (n, d) => { const i = a.indexOf('--' + n); return i === -1 ? d : a[i + 1]; };
-const CFG = g('config'), DIR = g('parts'), KEYS = g('keys') ? g('keys').split(',') : null;
-if (!CFG || !DIR) { console.error('usage: mode-pin-check.mjs --config <film-render-config.json> --parts <dir> [--keys a,b,c]'); process.exit(2); }
+const ROLE = g('role', 'final'), CFG = g('config'), DIR = g('parts'), KEYS = g('keys') ? g('keys').split(',') : null;
+if (!CFG || !DIR) { console.error('usage: mode-pin-check.mjs --config <film-render-config.json> --parts <dir> [--keys a,b,c] [--role final]'); process.exit(2); }
 const cfg = JSON.parse(readFileSync(CFG, 'utf8'));
 const fsha = (flags) => createHash('sha1').update([...flags].filter((f) => !f.startsWith('--remote-debugging-port') && !f.startsWith('--user-data-dir')).sort().join('\n')).digest('hex').slice(0, 12);
 const pinSha = fsha(cfg.flags);
@@ -20,7 +20,7 @@ walk(resolve(DIR));
 const problems = [], seen = [];
 for (const p of sidecars) {
   const r = JSON.parse(readFileSync(p, 'utf8'));
-  if (r.role && r.role !== 'final') continue;                 // side tests (lever measurements, A/B stills) are outside the film
+  if ((r.role || 'final') !== ROLE) continue;                 // side tests (lever measurements, A/B stills) are outside the film unless asked for with --role
   if (KEYS && !KEYS.includes(r.segment)) continue;
   seen.push(r.segment);
   const why = [];
