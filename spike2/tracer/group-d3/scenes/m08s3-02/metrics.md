@@ -1,0 +1,26 @@
+# Authoring speed and size facts, segment m08s3-02 (group D3) - PROTOTYPE, throwaway
+
+Harness claude-code, model claude-sonnet-5-5, tokens read from this agent's transcript by `token-reader.mjs` (never estimated). Narration of the segment: 34.67 s of speech, window 35.42 s, 6 lines, 99 words. Ledger: `/Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/ledger/ledger.jsonl` (stage ids 7a to 7d; 7c has two attempts: attempt 1 = storyboard, attempt 2 = build and checks, because I closed and reopened the stage at the storyboard/build boundary).
+
+| Fact | Value |
+|---|---|
+| Wall time, start of the storyboard (7c attempt 1, 09:21:50 UTC) to first passing draft (all four checks, lint, selftest PASS, about 09:28:00 UTC) | about 6 min 10 s (storyboard 230.8 s, build and checks to first pass about 140 s of the 261.6 s attempt) |
+| Wall time to the reviewed state (storyboard start to end of 7d, 09:31:11 UTC) | 9 min 21 s of scene stage time (230.8 + 261.6 + 68.2 s); plus 7a resume check 15.2 s and 7b pipeline fixes 360.5 s |
+| Segment 1 for comparison (6, 6b, 6c) | 8 min 54 s to first passing draft, 13 min 6 s to reviewed state; 2 revisions |
+| First passing draft: automated checks | beat-check FAILED once on the first run (3 dead declared beats: real, B6), then all PASS; lint 1 WARN (D1, real). The occlusion test found nothing on this scene (none to find) |
+| Revisions after the draft | 1 (logged live as retroactive window, 87 s, 8,376 output tokens; reason in the ledger): onset frame, left-anchored label, strike bar, label placement, a dead beat |
+| Size | `index.html` 236 lines (47 markup and style, 181 script incl. the 36-line beats block); component files untouched except two one-option extensions (`pixel-grid.js` skip, `kernel.js` lines) and one new file `chip.js` (14 lines); review helpers `review-shots.mjs` 19, `seam-shots.mjs` 10 lines; the page builds 168 elements |
+| Declared beats | 5 line beats (L0, L1, L2, L4, L5; line 3 has none, it is covered by its sub-beats) and 31 sub-beats "word N of line i"; 0 hand-typed frame offsets from words.json; the frame numbers left are landing durations (6 to 14) and cascade gaps |
+| Tokens per stage (output / cache read / messages) | 7a 839 / 166,240 / 2; 7b 25,771 / 3,410,656 / 27; 7c#1 28,192 / 655,505 / 4; 7c#2 31,974 / 4,444,031 / 19; 7d 8,139 / 784,097 / 3 |
+| Reuse (D20, held-out material) | 3 of 4 component files reused from segment 1 (75 %), 2 of them with a one-option extension; 1 new file (`chip.js`, extracted from a segment-1 inline block as promised); 105 reused component lines vs 14 new component lines plus about 228 scene lines. Runtime and look classes all reused. Detail in `component-log.md` |
+
+## Where the absorbed copy, the guide or the handoff slowed me
+1. **Stage ids.** `stamp.mjs` knew 6, 6b, 6c, 7, 8 but the orchestrator names stages 7a to 7d: the first `begin` would have failed. Added `7a 7b 7c 7d` to STAGES (additive, one line). The handoff should list the ids a successor will be told.
+2. **Which transcript is mine.** Nothing says how to tell: the `subagents/` folder holds every agent of the session. I matched my own prompt text (`grep -l "STEP 0, resume check"`) and the file named by the Agent tool's description. Worth a line in the handoff ("find your transcript by grepping the first words of your prompt").
+3. **I forgot `begin` for 7b** (the ledger has no way to backdate a begin): I wrote the start marker and the `begin` event by hand, flagged retroactive, with the end of 7a as the start. A `begin --at` flag like `rev-begin --at` would remove this.
+4. **zsh and `&&` chains** (the Bash tool runs zsh): a `cp ... &&` guarding a patch failed silently and the patch was skipped; found because the output lacked the new field. The guide says to run under bash; the handoff repeats it; I still used a variable-in-zsh once (`$L begin ...`) and had to wrap the ledger in a script (`/private/tmp/claude-501/led.sh`).
+5. **No contact-sheet command.** I rewrote `review-shots.mjs` (now driven by the declared beats and the word times: one still per sub-beat) and `seam-shots.mjs`; both belong in `checks/` next to `shot.mjs`. `make-sheet.sh` was reusable as is.
+6. **Guide had no sub-beat section** (it could not: 7b adds it); I appended section 6 to `work/scene-guide.md`. A scene author still has to know that a line with only sub-beats is covered and that every declared sub-beat must be used (B6 caught three of mine).
+7. **Components needed two small extensions** (a ring needs a hole, a kernel without numbers needs its cell lines): both were one option each; the segment-1 scene still passes.
+8. **The guide's quality bar versus the content.** For a pure-definition segment (a setting, no new mechanism) the bar "show the mechanism" is met by borrowing the mechanism of the previous segment (kernel, hop, grid); the guide has no advice on what to do for a line like "there is no pooling" (something absent). I drew the thing that is absent and crossed it out; the user should judge it.
+9. **Numbers on screen.** Segment 1 printed illustrative weights and sums; segment 2's narration states none, and zero padding is not said, so I did not print any (stated in the component log). The guide should say when a computed number may be shown: only if every input of the computation is narrated or allow-listed.

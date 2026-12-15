@@ -1,0 +1,89 @@
+beat-check ../work/scenes/m08s3-02/index.html
+  beat L0           lines 0  t=0.71 s  "First, the setting, so that every number lat..."
+  beat w-every      lines 0  t=0.71 s  "First, the setting, so that every number lat..."
+  beat w-unamb      lines 0  t=0.71 s  "First, the setting, so that every number lat..."
+  beat L1           lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat w-stack      lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat w-row        lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat w-conv       lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat w-number     lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat w-m          lines 1  t=6.11 s  "A stack is a row of convolution layers, and ..."
+  beat L2           lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-kernel     lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-three      lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-by         lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-three2     lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-stride     lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-one        lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-padding    lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-one2       lines 2  t=12.51 s  "Each layer in the stack has a kernel of size..."
+  beat w-border     lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-extra      lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-added      lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-so         lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-output     lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-same       lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat w-input      lines 3  t=19.71 s  "Padding means a border of extra pixels is ad..."
+  beat L4           lines 4  t=28.51 s  "There is no pooling inside the stack...."
+  beat w-no         lines 4  t=28.51 s  "There is no pooling inside the stack...."
+  beat w-pooling    lines 4  t=28.51 s  "There is no pooling inside the stack...."
+  beat w-inside     lines 4  t=28.51 s  "There is no pooling inside the stack...."
+  beat L5           lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-layer      lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-C1         lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-in         lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-C2         lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-going      lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-out        lines 5  t=31.11 s  "Every layer has C channels coming in and C c..."
+  beat w-every (word) lines 0  t=2.71 s  "word 5 "every" of: First, the setting, so th..."
+  beat w-unamb (word) lines 0  t=4.81 s  "word 12 "unambiguous." of: First, the settin..."
+  beat w-stack (word) lines 1  t=6.21 s  "word 1 "stack" of: A stack is a row of convo..."
+  beat w-row (word) lines 1  t=7.31 s  "word 4 "row" of: A stack is a row of convolu..."
+  beat w-conv (word) lines 1  t=7.81 s  "word 6 "convolution" of: A stack is a row of..."
+  beat w-number (word) lines 1  t=10.01 s  "word 13 "number" of: A stack is a row of con..."
+  beat w-m (word)   lines 1  t=11.41 s  "word 18 "m." of: A stack is a row of convolu..."
+  beat w-kernel (word) lines 2  t=14.21 s  "word 7 "kernel" of: Each layer in the stack ..."
+  beat w-three (word) lines 2  t=15.31 s  "word 10 "three" of: Each layer in the stack ..."
+  beat w-by (word)  lines 2  t=15.51 s  "word 11 "by" of: Each layer in the stack has..."
+  beat w-three2 (word) lines 2  t=15.71 s  "word 12 "three," of: Each layer in the stack..."
+  beat w-stride (word) lines 2  t=16.61 s  "word 14 "stride" of: Each layer in the stack..."
+  beat w-one (word) lines 2  t=17.01 s  "word 16 "one," of: Each layer in the stack h..."
+  beat w-padding (word) lines 2  t=17.96 s  "word 19 "padding" of: Each layer in the stac..."
+  beat w-one2 (word) lines 2  t=18.71 s  "word 21 "one." of: Each layer in the stack h..."
+  beat w-border (word) lines 3  t=20.71 s  "word 3 "border" of: Padding means a border o..."
+  beat w-extra (word) lines 3  t=21.41 s  "word 5 "extra" of: Padding means a border of..."
+  beat w-added (word) lines 3  t=22.51 s  "word 8 "added" of: Padding means a border of..."
+  beat w-so (word)  lines 3  t=23.91 s  "word 12 "so" of: Padding means a border of e..."
+  beat w-output (word) lines 3  t=25.51 s  "word 18 "output" of: Padding means a border ..."
+  beat w-same (word) lines 3  t=26.41 s  "word 21 "same" of: Padding means a border of..."
+  beat w-input (word) lines 3  t=27.61 s  "word 25 "input." of: Padding means a border ..."
+  beat w-no (word)  lines 4  t=28.81 s  "word 2 "no" of: There is no pooling inside t..."
+  beat w-pooling (word) lines 4  t=29.11 s  "word 3 "pooling" of: There is no pooling ins..."
+  beat w-inside (word) lines 4  t=29.51 s  "word 4 "inside" of: There is no pooling insi..."
+  beat w-layer (word) lines 5  t=31.41 s  "word 1 "layer" of: Every layer has C channel..."
+  beat w-C1 (word)  lines 5  t=32.31 s  "word 3 "C" of: Every layer has C channels co..."
+  beat w-in (word)  lines 5  t=33.31 s  "word 6 "in" of: Every layer has C channels c..."
+  beat w-C2 (word)  lines 5  t=34.01 s  "word 8 "C" of: Every layer has C channels co..."
+  beat w-going (word) lines 5  t=34.71 s  "word 10 "going" of: Every layer has C channe..."
+  beat w-out (word) lines 5  t=35.01 s  "word 11 "out." of: Every layer has C channel..."
+  note: shift test: 12 sample times x 2 runs (+2 s), 0 element(s) moved differently
+BEAT-CHECK: PASS
+layout-check ../work/scenes/m08s3-02/index.html  segment m08s3-02  12 sample times (1.31, 5.56, 6.71, 11.66, 13.11, 18.96, ...)  min text 28 px
+LAYOUT-CHECK: PASS
+text-check ../work/scenes/m08s3-02/index.html  segment m08s3-02  12 sample times  narrated numbers {1, 3}  dimensions {3 × 3}  allow-list 0
+TEXT-CHECK: PASS
+look-check  look.json /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/look/look.json  sha256 dc4e61fc0b93  accent #B3500A
+  ok   L5 ink on ground: 14.25 (needs >= 7)
+  ok   L5 ink-soft on ground: 7.35 (needs >= 4.5)
+  ok   L5 accent on ground: 4.66 (needs >= 4.5)
+  ok   L5 accent-ink on accent-tint: 6.83 (needs >= 4.5)
+  scene /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/work/scenes/m08s3-02/index.html: look.css current, 0 fault(s)
+LOOK-CHECK: PASS
+=== layout-check dense (80 samples, 0.5 s steps)
+layout-check ../work/scenes/m08s3-02/index.html  segment m08s3-02  70 sample times (0.3, 0.8, 1.3, 1.8, 2.3, 2.8, ...)  min text 28 px
+LAYOUT-CHECK: PASS
+=== lint
+GATE G5: PASS   (a lead, not a verdict: text inside images/canvas is not seen)
+=== selftest
+{"seek":{"ok":true,"samples":24,"elements":166,"canvases":0,"mismatches":[]},"asserts":null,"title":"SCENE m08s3-02","text":""}
+SELFTEST PASS
