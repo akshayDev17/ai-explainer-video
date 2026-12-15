@@ -2,7 +2,7 @@
 
 Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D45), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D48), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
@@ -265,6 +265,18 @@ Offered 24 fps (20% fewer frames, about 20 s less render per film, slightly less
 ### D45 · One branch for the skill work — settled
 The user, when offered a split of the docs branch into a docs PR and a separate skill branch: "everything stays together ... no splitting this time. i dont want ur ... hallucinations ruining something beautiful we are about to create" (the omissions are swearing).
 **Decision:** the skill's draft, its decisions, the coverage matrix and the docs stay together on `docs/decisions-render-contract`, which gets `main` merged into it (never rebased); no splitting or renaming is proposed. Shared-tool code changes (D35, D41) go on their own feature branches with a PR, as before.
+
+### D46 · Skill layout and where its tools live — settled
+**Decision (taken by me, 2026-12-15, under the delegation in D47):** `skills/motionmaxed-explainer-video-from-coursework/` holds `SKILL.md` (the pipeline, stage by stage), `references/` (stage guides), `runtime/` (the absorbed motionmaxxing runtime with `LICENSE` and `NOTICE`), `components/` (the kit and the scene template), `tools/scene/`, `tools/script/` and `tools/ops/`, and `tests/`. The shared pipeline tools (audio, alignment, render, assemble, publish, stamp) stay in `skills/explainer-video-from-coursework/tools/` and are called by relative path (D35). Every tool takes `--work <dir>`, finds the skill from its own file location, and mentions no spike folder, no `~/.claude/skills` and no absolute path. A run's work folder is self-contained: `init-work` copies the runtime, components and look into `<work>/_kit/`, so the folder can be moved. Standard layout: `<work>/audio/` (script.json of the segments to voice, narration, timeline, beats-input.json, beats.js), `<work>/script/`, `<work>/look/`, `<work>/scenes/<key>/`, `<work>/render/`, `<work>/final/` and per-agent ledgers.
+**Why:** it removes the hard-wired spike paths every author and the render agent tripped on, keeps D35's shared tools in one place, and makes the skill a unit that can be invoked from any folder.
+
+### D47 · Unattended build and dry run, with merge authority — settled
+**User, 2026-12-15 (going to sleep):** "once done, use the degradataion problem section of m9. i am sleeping so take all decisions, make urself accountable, by the time i wake up i want the mp4 and the table stats printed here, not the misleading number but th eproper number"; "merge all changes , i am giving u the right"; "merge PR whatever"; and that the video is wanted within about 7 hours.
+**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D48), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
+**Merge rule I set:** merge at the end, after the dry run, with the PR description stating the real results; `disable-model-invocation: true` stays in `SKILL.md` until the dry run passes.
+
+### D48 · The concurrent TTS branch is merged into the skill branch — settled
+`feat/tts-concurrent` (D42) is a dependency of the skill's audio stage, so it was merged into `docs/decisions-render-contract` (commit 73fc896), consistent with D45 (one branch).
 
 ## Old numbers to new
 
