@@ -207,7 +207,10 @@ try {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     const slice = RANGE ? String(RANGE).split(',').map(Number) : [0, meta.total];
-    const tStart = slice[0], tEnd = slice[1] == null ? meta.total : slice[1];
+    const tStart = slice[0];
+    /* SPIKE CHANGE (9c): --frames N pins the frame count of this window. The windows are 2-decimal seconds that do not sit on the 30 fps grid; rounding
+       each one separately can add up to a frame per segment to the film, so the caller gives cumulative-rounded counts (assembly then sums to the track). */
+    const tEnd = flag('frames', null) ? tStart + parseInt(flag('frames'), 10) / FPS : (slice[1] == null ? meta.total : slice[1]);
     const total = Math.max(1, Math.round((tEnd - tStart) * FPS));
     console.log(`[render] ${total} frames @ ${FPS}fps  (t ${tStart}s -> ${tEnd}s)`);
     /* Capture only the frames that actually change; repeat frames are hardlinked from

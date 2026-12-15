@@ -10,6 +10,7 @@ const cfg = {
   film: 'm08s3-slice', pinned_at: new Date().toISOString(),
   mode: 'gpu', chrome: pin.chrome, chrome_version: ver, webgl, flags: pin.flags,
   host: 'skills/explainer-video-from-coursework/src/scene-html.html', width: 1920, height: 1080, fps: 30,
+  segments: (() => { const w = [['m08s3-01', 0, 40.09], ['m08s3-02', 40.09, 75.51], ['m08s3-03', 75.51, 112.13]]; let prev = 0; return Object.fromEntries(w.map(([k, t0, t1]) => { const end = Math.round(t1 * 30); const n = end - prev; prev = end; return [k, { t0, t1, frames: n }]; })); })(),
   options: { format: 'png', jpeg_quality: null, dedup: false, parallel: true },
   consent: {
     gpu: 'yes - user 2026-12-15: "u can use the gpu for rendering, like when did i ever stop u?" (D35, D22)',

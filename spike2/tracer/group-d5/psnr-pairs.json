@@ -1,0 +1,42 @@
+{
+ "jpeg q92 vs PNG final (seg2)": [
+  "48.685283",
+  "46.926159",
+  "51.136981"
+ ],
+ "frame skipping vs final (seg1)": [
+  "inf",
+  "inf",
+  "inf"
+ ],
+ "frame skipping vs final (seg2)": [
+  "inf",
+  "inf",
+  "inf"
+ ],
+ "frame skipping vs final (seg3)": [
+  "74.651614",
+  "61.759555",
+  "inf"
+ ],
+ "software vs gpu final (seg2)": [
+  "56.746603",
+  "50.101114",
+  "inf"
+ ],
+ "GPU rerun (serial) vs GPU final (seg1)": [
+  "inf",
+  "inf",
+  "inf"
+ ],
+ "GPU rerun (serial) vs GPU final (seg2)": [
+  "inf",
+  "inf",
+  "inf"
+ ],
+ "GPU rerun (serial) vs GPU final (seg3)": [
+  "inf",
+  "inf",
+  "inf"
+ ]
+}

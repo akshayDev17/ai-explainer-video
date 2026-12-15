@@ -1,7 +1,7 @@
 {
  "note": "PROTOTYPE - throwaway. The film render config (D35 pin + speed options). Every segment render reads it (render.mjs --film-config); tools/mode-pin-check.mjs fails the film when any segment differs.",
  "film": "m08s3-slice",
- "pinned_at": "2026-12-15T10:10:19.151Z",
+ "pinned_at": "2026-12-15T10:12:18.779Z",
  "mode": "gpu",
  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
  "chrome_version": "Google Chrome 159.0.8154.59",
@@ -29,6 +29,23 @@
  "width": 1920,
  "height": 1080,
  "fps": 30,
+ "segments": {
+  "m08s3-01": {
+   "t0": 0,
+   "t1": 40.09,
+   "frames": 1203
+  },
+  "m08s3-02": {
+   "t0": 40.09,
+   "t1": 75.51,
+   "frames": 1062
+  },
+  "m08s3-03": {
+   "t0": 75.51,
+   "t1": 112.13,
+   "frames": 1099
+  }
+ },
  "options": {
   "format": "png",
   "jpeg_quality": null,

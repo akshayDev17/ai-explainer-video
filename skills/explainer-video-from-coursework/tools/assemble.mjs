@@ -33,6 +33,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createConnection } from 'node:net';
+import { createHash } from 'node:crypto';
 import { requireCmd } from './env.mjs';
 import { videoDir } from './naming.mjs';
 import { claimWorkDir } from './workdir.mjs';
@@ -55,6 +56,12 @@ const ONLY = flag('only', null);
 const KEEP = !!flag('keep-parts', false);
 const TOLERANCE = parseFloat(flag('audio-tolerance', '1.5'));   // dB
 const DEST = flag('dest', null);   // where to copy the finished mp4 (never committed)
+/* SPIKE CHANGE (stage 9e, spike/tracer-1) - PROTOTYPE, throwaway: --parts-dir <dir> assembles parts rendered EARLIER and IN PARALLEL (<dir>/<key>/part-<key>.mp4
+   with the part-<key>.render.json sidecar render.mjs writes) instead of rendering them here one after another. Before anything is concatenated:
+   WRONG-VIDEO GUARD: each part's recorded scene (the one the page reported while rendering) must equal the segment it is filed under, its recorded sha256
+   must match the file, and its frame count must match; then tools/mode-pin-check.mjs (--film-config) must pass: one Chrome mode per film (D35). */
+const PARTS_DIR = flag('parts-dir', null);
+const FILM_CONFIG = flag('film-config', null);
 const PORT = String(flag('port', '9333'));  // CDP port, forwarded to every segment render.
                                             // One per concurrent assembly (SERIES.md rule 2).
 
@@ -125,14 +132,34 @@ mkdirSync(partDir, { recursive: true });
 console.log(`[assemble] ${order.length} segment(s) · timeline ${tl.total}s · narration ${existsSync(narration) ? 'present' : 'MISSING'} · port ${PORT}\n`);
 
 /* ---------------- render each window, SILENT ---------------- */
-if (!(await isPortFree(PORT))) {
+if (!PARTS_DIR && !(await isPortFree(PORT))) {
   console.error(`\n[assemble] port ${PORT} is already in use — another render/assemble owns it.`);
   console.error(`[assemble] Give this run its own --port (e.g. --port ${Number(PORT) + 1}).`);
   console.error('[assemble] Sharing a CDP port does NOT fail cleanly: the second run attaches to the');
   console.error('           first browser and encodes the other video\'s frames under its own name.');
   process.exit(1);
 }
-for (const key of order) {
+const sha256 = f => createHash('sha256').update(readFileSync(f)).digest('hex');
+if (PARTS_DIR) {
+  const bad = [];
+  for (const key of order) {
+    const mp4 = join(PARTS_DIR, key, `part-${key}.mp4`), side = join(PARTS_DIR, key, `part-${key}.render.json`);
+    if (!existsSync(mp4) || !existsSync(side)) { bad.push(`${key}: missing ${existsSync(mp4) ? 'sidecar' : 'part mp4'} under ${join(PARTS_DIR, key)}`); continue; }
+    const r = JSON.parse(readFileSync(side, 'utf8'));
+    if (r.segment !== key) bad.push(`${key}: sidecar says it was rendered for segment "${r.segment}"`);
+    if (r.scene_reported_by_page !== key) bad.push(`${key}: the page that produced it reported scene "${r.scene_reported_by_page}" (wrong video)`);
+    if (r.sha256 !== sha256(mp4)) bad.push(`${key}: file sha256 differs from the one recorded when it was rendered (file replaced?)`);
+    if ((r.role || 'final') !== 'final') bad.push(`${key}: sidecar role is "${r.role}", not a final render`);
+    console.log(`[guard] ${key}: scene "${r.scene_reported_by_page}" port ${r.port} mode ${r.mode} frames ${r.frames} sha ${r.sha256.slice(0, 12)}`);
+  }
+  if (bad.length) { console.error('\n[assemble] WRONG-VIDEO GUARD tripped:'); bad.forEach(b => console.error('  ✗ ' + b)); process.exit(5); }
+  if (FILM_CONFIG) {
+    try { process.stdout.write(execFileSync('node', [join(ROOT, 'tools', 'mode-pin-check.mjs'), '--config', FILM_CONFIG, '--parts', PARTS_DIR, '--keys', order.join(',')], { encoding: 'utf8' })); }
+    catch (e) { process.stdout.write(String(e.stdout || '')); console.error('\n[assemble] MODE-PIN check failed: not every segment was rendered in the film\'s pinned mode'); process.exit(6); }
+  }
+  for (const key of order) copyFileSync(join(PARTS_DIR, key, `part-${key}.mp4`), join(partDir, `part-${key}.mp4`));
+}
+for (const key of (PARTS_DIR ? [] : order)) {
   const w = windows[key];
   const m = manifest.segments[key];
   const host = manifest.hosts[m.host];

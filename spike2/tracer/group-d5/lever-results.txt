@@ -1,0 +1,14 @@
+PROTOTYPE - throwaway. Speed-lever side tests (stage 9c). Machine: Apple M4 Pro 12 cores, Chrome 159, GPU = ANGLE Metal. Every row is in ledger/renders.jsonl.
+FINAL (used in final/): GPU on, 3 segments in parallel on ports 9451-9453, PNG, no frame skipping.
+  parallel wall 100.9 s for 3364 frames (112.13 s of video) -> 66.7 s of video per wall-minute (render stage only)
+  serial control (same options, one segment after another): 286.1 s sum (102.7 + 90.9 + 91.9 render walls) -> 23.5 s/min. Parallel speedup 2.84x.
+  per-render fps alone vs in parallel: 11.7-12.0 fps alone, 11.7-12.3 fps each when 3 run at once (the render is latency-bound, not CPU-bound).
+  pixels: the serial reruns decode IDENTICAL to the parallel finals (video PSNR inf, all 3 segments): parallel changes no pixel.
+SIDE TESTS (not consented, outside final/; outputs in render/levers/):
+  JPEG q92 transport (seg 2, serial): wall 84.1 s vs PNG serial 90.9 s = -7.5 %; screenshot time 53.7 s vs 61.2 s; video PSNR vs PNG final: mean 48.7 dB, worst frame 46.9 dB (847), best 51.1 dB. Lossy: every frame changes.
+  GPU vs software (seg 2, serial): wall 91.1 s vs 90.9 s = no speed difference on these DOM scenes; pixels: mean 56.7 dB, min 50.1 dB (text edges only, ab sheets).
+  Frame skipping on DOM state (3 segments parallel): wall 71.3 s vs 100.9 s = -29 % (render fps 16-17 vs 12); identical-frame ratio 56.1 % / 50.8 % / 52.8 % (seg 1/2/3); audit 0 mismatches of 111.
+     pixels: seg 1 and seg 2 decode identical to final (PSNR inf); seg 3 NOT identical: 574 of 1099 frames differ, mean 74.7 dB, worst 61.8 dB (frame 243), edge-level differences on the stacked slabs (render/levers/diag/diff-243.png);
+     the 30-frame audit did not see it. Cause not isolated (a state the body-children hash cannot see). So skipping was NOT pixel-safe on one of three segments.
+  Cost inside one frame (final, per frame): seek + 2 rAF about 28 ms (the awaited seek of D34), screenshot about 52 ms, so about 12 fps; the awaited settle is about a third of a frame's time.
+Side-by-side: render/levers/side-by-side.png (rows: JPEG seg 2 frame 847, frame skipping seg 3 frame 243; columns: PNG final | variant | difference x16).

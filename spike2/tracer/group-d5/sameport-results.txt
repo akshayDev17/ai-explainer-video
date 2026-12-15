@@ -1,0 +1,17 @@
+=== A: m08s3-01 on port 9440 (background), B: m08s3-02 on the SAME port, default guards
+[render] port 9440 is already in use - another render owns it. Give this render its own --port.
+B exit 3
+[guard] page reports scene "m08s3-01" = expected, port 9440
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/sameport-test/m08s3-01-A/part-m08s3-01.mp4 (silent — no narration.wav found)
+=== layer 2: port pre-check bypassed (RENDER_SKIP_PORT_CHECK=1): the page-identity guard alone
+[error] wrong-video guard: the page on port 9441 reports scene "m08s3-01", this render was asked for "m08s3-02" (two renders on one port?)
+B2 exit 4
+[guard] page reports scene "m08s3-01" = expected, port 9441
+[done] /Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/sameport-test/m08s3-01-A2/part-m08s3-01.mp4 (silent — no narration.wav found)
+/Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/sameport-test/m08s3-01-A/:
+part-m08s3-01.mp4
+part-m08s3-01.render.json
+
+/Users/aprabhak/Documents/my_github/ai-explainer-video/videos/spike2-tracer/render/sameport-test/m08s3-01-A2/:
+part-m08s3-01.mp4
+part-m08s3-01.render.json
