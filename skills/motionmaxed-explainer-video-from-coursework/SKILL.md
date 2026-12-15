@@ -8,21 +8,21 @@ disable-model-invocation: true
 
 **Status: draft skeleton.** The pipeline is being proven by a spike (see the repository's `docs/decisions.md` and `docs/spike-coverage.md`). This file already carries the requirements the skill must keep when it runs anywhere, without the repository's CLAUDE.md. Sections marked *(open)* are not decided.
 
-## Who the videos are for (D31)
+## Who the videos are for (D30)
 
 The videos are the library of a YouTube channel for a coursework (the first one: a CNN and computer-vision course). The same videos are used in the author's online class, and selected sections are played alone at the author's company. So:
 - A video must be exciting to watch, not the course notes read aloud. Every scene shows the mechanism being narrated.
 - Never speak a bibliography, citation key, reference number or "see the paper" pointer. Name an author or a result when it helps the idea; that is attribution, not citation.
-- Open every video with a hook inside its first 20 seconds (D32).
-- Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" (D32).
-- The chapters the publish stage makes, each with a title, are the clip boundaries (D32).
-- Narration style and scene pacing are set for a YouTube viewer, not a reader (D32).
+- Open every video with a hook inside its first 20 seconds (D31).
+- Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" (D31).
+- The chapters the publish stage makes, each with a title, are the clip boundaries (D31).
+- Narration style and scene pacing are set for a YouTube viewer, not a reader (D31).
 - No audience pass in the script step (withdrawn by the user): how the hook and standalone framing get into scripts is not decided yet.
 
 ## Principles that already hold
 - The list of optimizations, with measured effect and consent status, is in `OPTIMIZATIONS.md` beside this file.
-- Never trade quality for speed by lowering thinking effort or using a weaker model on any stage (D35). Time is saved by parallel scene authoring (segment 1 sets the component kit, the other segments are authored in parallel from it) and by letting scripts, not the agent, do bookkeeping such as the number-to-source-line trace table.
-- Optimizations are configurable and never imposed (D34): GPU rendering, JPEG frame transport, frame skipping and parallel segments are options with a named default and a measured effect. Ask the user before enabling one, show what it buys, and record the choice in the film's render config. A lever that can change pixels (JPEG, frame skipping) is never on without consent.
+- Never trade quality for speed by lowering thinking effort or using a weaker model on any stage (D34). Time is saved by parallel scene authoring (segment 1 sets the component kit, the other segments are authored in parallel from it) and by letting scripts, not the agent, do bookkeeping such as the number-to-source-line trace table.
+- Optimizations are configurable and never imposed (D33): GPU rendering, JPEG frame transport, frame skipping and parallel segments are options with a named default and a measured effect. Ask the user before enabling one, show what it buys, and record the choice in the film's render config. A lever that can change pixels (JPEG, frame skipping) is never on without consent.
 - Explainability over length: never trim narration or a video to fit a time box. A long section is split into more segments at sentence boundaries (D14).
 - The source material is text only; the skill derives one look per series from it and reuses it (D13).
 - Scenes are free HTML, a pure function of time, with beats declared against narration line indices, never bare seconds (D4, D17).

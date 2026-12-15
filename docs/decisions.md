@@ -1,17 +1,17 @@
 # Decision log: the motionmaxed coursework skill
 
-Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled, conditional** (waits on evidence), **settled for the spike**, **revised** (changed later, see its note), **withdrawn**. Each entry says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
+Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D46), duplicates are merged and stale statuses brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D45), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
 | New | Old | Topic | Decision | Status |
 |---|---|---|---|---|
 | D1 | D1 | Shape and reuse | Where the skill lives | settled |
-| D2 | D2 | Shape and reuse | Reuse of the shared stages | settled, conditional on a spike; partly revised by D14 and D42 |
+| D2 | D2 | Shape and reuse | Reuse of the shared stages | settled |
 | D3 | D3 | Shape and reuse | Independence | settled |
-| D4 | D8 | Scenes and craft | Host menu | withdrawn |
+| D4 | D8 | Scenes and craft | Scenes are free HTML only | settled |
 | D5 | D9 | Process and observability | Student test | settled: no student-test stage in the skill |
 | D6 | D10 | Process and observability | Narration voice | settled |
 | D7 | D11 | Process and observability | Token source | settled |
@@ -29,31 +29,30 @@ Every decision made while designing `motionmaxed-explainer-video-from-coursework
 | D19 | D24 | Shape and reuse | Names | settled |
 | D20 | D25 | Scenes and craft | Visual review | settled |
 | D21 | D26 | Process and observability | Git workflow | settled |
-| D22 | D27 | Spike | Spike 1 scope | settled, revised |
-| D23 | D28 | Spike | Spike 2 design and result | settled, executed |
-| D24 | D29 | Process and observability | Review rule | settled |
-| D25 | D30 | Process and observability | Ask versus act | settled |
-| D26 | D31 | Process and observability | Where videos live | settled |
-| D27 | D32 | Spike | Student test for the held-out text | settled (my reading, flagged for the user to overturn) |
-| D28 | D33 | Spike | Script faithfulness | settled for the spike |
-| D29 | D34 | Render | Page contract between a free-HTML scene and the shared renderer | settled |
-| D30 | D35 | Render | One Chrome mode and flag set per film | settled: GPU on, pinned |
-| D31 | D36 | Audience | Who the videos are for | settled as a requirement |
-| D32 | D37 | Audience | What the audience requirement changes | settled for the skill, not yet implemented |
-| D33 | D38 | Process and observability | The skill carries its own requirements | settled |
-| D34 | D39 | Speed and cost | Optimizations are configurable and consented | settled |
-| D35 | D40 | Speed and cost | Time levers for script and scene authoring | settled |
-| D36 | D42 | Shape and reuse | Where the adapter and render tools land | settled for this step |
-| D37 | D43 | Scenes and craft | Sync tolerance for a picture landing after its word | settled |
-| D38 | D45 | Spike | User review of the spike-2 slice, first part | settled |
-| D39 | D46 | Render | Frame skipping: visual verdict and consent | settled |
-| D40 | D48 | Speed and cost | Storyboards start before the audio exists | settled |
-| D41 | D49 | Speed and cost | The other moves of the 20-minute plan | settled |
-| D42 | D50 | Speed and cost | Concurrent direct TTS calls | settled |
-| D43 | D51 | Render | Frame rate | settled: 30 fps |
-| D44 | D53 | Script checks | Small numbers in the trace check | settled |
-| D45 | D54 | Script checks | Operands stay on the traced path | settled (a weak signal) |
-| D46 | D55 | Process and observability | One branch for the skill work | settled |
+| D22 | D28 | Spike | The spikes: scope, design and result | settled, executed |
+| D23 | D29 | Process and observability | Review rule | settled |
+| D24 | D30 | Process and observability | Ask versus act | settled |
+| D25 | D31 | Process and observability | Where videos live | settled |
+| D26 | D32 | Spike | Student test for the held-out text | settled (my reading, flagged for the user to overturn) |
+| D27 | D33 | Spike | Script faithfulness | settled for the spike |
+| D28 | D34 | Render | Page contract between a free-HTML scene and the shared renderer | settled |
+| D29 | D35 | Render | One Chrome mode and flag set per film | settled: GPU on, pinned |
+| D30 | D36 | Audience | Who the videos are for | settled as a requirement |
+| D31 | D37 | Audience | What the audience requirement changes | settled for the skill, not yet implemented |
+| D32 | D38 | Process and observability | The skill carries its own requirements | settled |
+| D33 | D39 | Speed and cost | Optimizations are configurable and consented | settled |
+| D34 | D40 | Speed and cost | Time levers for script and scene authoring | settled |
+| D35 | D42 | Shape and reuse | Where the adapter and render tools land | settled for this step |
+| D36 | D43 | Scenes and craft | Sync tolerance for a picture landing after its word | settled |
+| D37 | D45 | Spike | User review of the spike-2 slice, first part | settled |
+| D38 | D46 | Render | Frame skipping: visual verdict and consent | settled |
+| D39 | D48 | Speed and cost | Storyboards start before the audio exists | settled |
+| D40 | D49 | Speed and cost | The other moves of the 20-minute plan | settled |
+| D41 | D50 | Speed and cost | Concurrent direct TTS calls | settled |
+| D42 | D51 | Render | Frame rate | settled: 30 fps |
+| D43 | D53 | Script checks | Small numbers in the trace check | settled |
+| D44 | D54 | Script checks | Operands stay on the traced path | settled (a weak signal) |
+| D45 | D55 | Process and observability | One branch for the skill work | settled |
 
 
 ## Crosswalk: the user's Q numbers to decisions
@@ -79,20 +78,20 @@ The grilling session reused Q numbers across rounds, so the round is given.
 **Decision:** B. User: "(B) is the choice". Recorded in ADR 0001.
 **Why:** with A, every fix to a shared tool would have to be carried across both trunks forever and would drift.
 
-### D2 · Reuse of the shared stages — settled, conditional on a spike; partly revised by D10 and D36
+### D2 · Reuse of the shared stages — settled
 **Recommended:** reuse the shared stages by reference. **User:** "yes, provided whatever learnings and 'genes' we are bringing from motionmaxing fit with the reuse. and i guess only a spike can clear up that confusion."
-**Outcome:** spikes 1 and 2 showed the shared tools can be reused when new behaviour is added as opt-in flags with defaults unchanged (D29, D36). The independent audit of spike 2 rated this row partial: the spike edited shared tools in place (not purely additive), which PR #15 redid with defaults unchanged.
+**Answer, from spikes 1 and 2:** the shared stages are reused, with new behaviour added to the shared tools as opt-in flags and defaults unchanged (the page contract is D28, where it lands is D35). The audit rated the evidence partial: the spike first edited the shared tools in place, and PR #15 redid that with defaults unchanged.
 
 ### D3 · Independence — settled
 **User:** the skill should have "the essence of both" parents and not depend on either ("i dont want the child to be a nepo baby"). **Consequence:** D10. **Evidence so far:** a static grep proof and a render with the installed skill unreachable passed; a whole-slice run with the installed skill unreadable was not done.
 
-### D4 · Host menu — withdrawn
-I had asked whether each segment picks diagram, code, svg or html. **User:** "here is where we need the freedom and to move away from this diagram/code/svg/html, right? why are we again discussing this?"
-**Result:** one scene kind, free HTML.
+### D4 · Scenes are free HTML only — settled
+I had asked whether each segment picks a host: diagram, code, svg or html. **User:** "here is where we need the freedom and to move away from this diagram/code/svg/html, right? why are we again discussing this?"
+**Decision:** one scene kind, free HTML, and no host-selection code. The menu question was withdrawn.
 
 ### D5 · Student test — settled: no student-test stage in the skill
 I proposed a script-stage gate with an independent answer-key writer. **User:** "no, then no test stage" (Q12 and Q19 both no).
-**Note:** the test still runs in the spike (D27). The global CLAUDE.md says the user's own CNN videos get the student test first; that is the user's workflow, not the skill's.
+**Note:** the test still runs in the spike (D26). The global CLAUDE.md says the user's own CNN videos get the student test first; that is the user's workflow, not the skill's.
 
 ### D6 · Narration voice — settled
 Gemini TTS is the only voice path (round 3 Q6: "keep the gemini tts as voice path only"). Sound is Gemini narration plus optional local effects, no paid music (Q22: "yes"). ElevenLabs is out.
@@ -103,7 +102,7 @@ Per-stage tokens come from harness adapters; where no adapter exists they are re
 
 ### D8 · Revision attempts — settled
 Count both whole-stage retries and in-stage fix loops, each with a reason (round 3 Q4: "yes"), plus per-stage time (already in `stamp.mjs`).
-**Evidence so far:** spike 2 failed this row: 17 of 22 revisions were logged after the fact and at least 3 fix loops were not counted as revisions. Scripted bookkeeping (D41) is the planned fix.
+**Evidence so far:** spike 2 failed this row: 17 of 22 revisions were logged after the fact and at least 3 fix loops were not counted as revisions. Scripted bookkeeping (D40) is the planned fix.
 
 ### D9 · Model and harness switching — settled
 **User:** a run must survive switching model or harness mid-way ("deepseek flash + image exp", "codex to claude code").
@@ -112,7 +111,7 @@ Count both whole-stage retries and in-stage fix loops, each with a reason (round
 
 ### D10 · Shared neutral library — settled ("yes")
 Shared tools (audio, alignment, rendering, assembly) move into a library inside the plugin that all three skills use as equals.
-**Status:** not built. D36 is the first step (the adapter and render tools land in the existing shared tools folder as opt-in additions); the rename to a neutral library is a later, mechanical step.
+**Status:** not built. D35 is the first step (the adapter and render tools land in the existing shared tools folder as opt-in additions); the rename to a neutral library is a later, mechanical step.
 
 ### D11 · Absorb motionmaxxing — settled ("yes")
 Absorb its runtime, taste rules and render gates into the new skill, retuned for explainers (edge-label and chrome rules must not flag equations and pixel grids; the motion gate prefers holds to creep). Keep `LICENSE` and `NOTICE` and mark changed files. **User:** Tejas Makwana is adding them as an author, "no troubles there whatsoever".
@@ -121,7 +120,7 @@ Absorb its runtime, taste rules and render gates into the new skill, retuned for
 ### D12 · Motionmaxxing extras and 3D — settled
 **Out:** brand capture and logo fetch, generated image plates, the native phone UI kit (and ElevenLabs, D6).
 **3D hero objects:** first kept, "the spike shall decide whether we need it or not". Spike 2 built no 3D: the user declined the 3D-versus-flat A/B ("no no, i ddnt want"). Later, offered to keep or remove it: "keep it, let it stay unused for the timebeing."
-**Decision:** `hero3d` stays in the absorbed runtime copy, built into no scene, until a scene wants it. **Known interaction:** a WebGL canvas is a blind spot for the page-state hash, so frame skipping (D39) switches itself off for any scene that uses it. The spike 1 clips `videos/spike1-html-host/C-hero3d-4s.mp4` and `D-flat-4s.mp4` remain unreviewed.
+**Decision:** `hero3d` stays in the absorbed runtime copy, built into no scene, until a scene wants it. **Known interaction:** a WebGL canvas is a blind spot for the page-state hash, so frame skipping (D38) switches itself off for any scene that uses it. The spike 1 clips `videos/spike1-html-host/C-hero3d-4s.mp4` and `D-flat-4s.mp4` remain unreviewed.
 
 ### D13 · The look — settled
 I had proposed that the course supplies a look file. **User:** "the course wont do shit here ... course will only provide text material".
@@ -142,11 +141,11 @@ Recommended: extract only what repeats. **User:** "wont a spike be better able t
 
 ### D17 · Pre-render checks — settled (all "yes")
 An automated layout-overlap check on element boxes at beat times (Q26); every HTML scene declares beats against narration line indices, validated before render (Q27); on-screen numbers and formulas checked against the script (Q31).
-**Evidence so far:** built and tested in spike 2 with seeded faults (69 of 69 expectations met), plus an occlusion test found missing in review. A check that an effect lands near its word was proposed and withdrawn (D37).
+**Evidence so far:** built and tested in spike 2 with seeded faults (69 of 69 expectations met), plus an occlusion test found missing in review. A check that an effect lands near its word was proposed and withdrawn (D36).
 
 ### D18 · Render policy — settled
 Render each segment once at final quality, spot checks by time range, frame skipping on page state, holds over creep, segments in parallel on separate ports (Q28: "yup").
-**Measured in spike 2:** parallel segments 2.84x faster (100.9 s against 286.1 s serial, pixel-identical); GPU gave no speed change on these scenes; JPEG transport 7.5% faster but changes every frame; frame skipping 29.6% faster in parallel. Which levers are on is governed by D34.
+**Measured in spike 2:** parallel segments 2.84x faster (100.9 s against 286.1 s serial, pixel-identical); GPU gave no speed change on these scenes; JPEG transport 7.5% faster but changes every frame; frame skipping 29.6% faster in parallel. Which levers are on is governed by D33.
 
 ### D19 · Names — settled
 `motionmaxed-explainer-video-from-coursework` (the motionmaxed skill), `explainer-script-student-test`, `explainer-video-from-coursework` (the coursework skill), `motionmaxxing`. The user confirmed the first. "lite" is only a name, with no meaning to read into it.
@@ -155,120 +154,117 @@ Render each segment once at final quality, spot checks by time range, frame skip
 One contact sheet per scene at beat onsets, plus one of the seams after assembly (Q29: "yes"). A vision model is required for scene review (round 3 Q5: "does motionmaxing require? then yes"); if the model cannot see, D9's Q36 applies.
 
 ### D21 · Git workflow — settled
-Short-lived branches from a freshly fetched `main`, pushed early, `main` merged in before each PR, merged by PR (Q13: "yes"). The spike is a development tool only, "not needed when running the skill" (Q14); `spike/*` branches are never merged. **User, later:** the skill, the decision log and the docs stay together on one branch (D46).
+Short-lived branches from a freshly fetched `main`, pushed early, `main` merged in before each PR, merged by PR (Q13: "yes"). The spike is a development tool only, "not needed when running the skill" (Q14); `spike/*` branches are never merged. **User, later:** the skill, the decision log and the docs stay together on one branch (D45).
 
-### D22 · Spike 1 scope — settled, revised
-Six questions: host adapter frame identity, frame skipping, speed baseline, 3D cost, repeating components, fit. **User:** "yes" to the list (Q38).
-**Revised:** found too narrow: it tested one stage, on a section the session had already tuned (label leakage), silent, and left tokens per stage unmeasured. Results are in the `spike/html-host` branch's report. Its four test videos await the user's review.
-
-### D23 · Spike 2 design and result — settled, executed
-**Design:** one thin end-to-end slice through every stage; held-out material drawn by a seeded rule from sections never read in the session; measure before fixing; fixes go into the pipeline, never the held-out text; each stage records time, tokens, attempts, harness and model; at least two segments and one long section; look derivation, faithfulness check, speed levers, a switching test, a gate false-alarm log, component reuse; videos with narration go to the user. The spike rules are in CLAUDE.md.
+### D22 · The spikes: scope, design and result — settled, executed
+**Spike 1 (scope):** six questions: host adapter frame identity, frame skipping, speed baseline, 3D cost, repeating components, fit. **User:** "yes" to the list (Q38). **Found too narrow:** it tested one stage, on a section the session had already tuned (label leakage), silent, and left tokens per stage unmeasured. Results are in the `spike/html-host` branch's report; its four test videos await the user's review.
+**Spike 2 (design):** one thin end-to-end slice through every stage; held-out material drawn by a seeded rule from sections never read in the session; measure before fixing; fixes go into the pipeline, never the held-out text; each stage records time, tokens, attempts, harness and model; at least two segments and one long section; look derivation, faithfulness check, speed levers, a switching test, a gate false-alarm log, component reuse; videos with narration go to the user. The spike rules are in CLAUDE.md.
 **Draw:** module `random.Random(20261215).choice(unread)` over the 15 modules the orchestrator never read gave `08-classic-architectures` (recorded in `videos/spike2-tracer/draw.json`); the same seed over its seven numbered sections gave section 3, ZFNet and VGG (recorded in the spike's local notes, not in `draw.json`). Caveat: other agents had edited that README in the CNN simplification and tutoring passes.
-**Executed on** the first 3 of the section's 43 segments (hand-chosen, not drawn), with no source from another course. The independent audit tallied 15 pass, 9 partial, 1 fail (D8), 2 not run and 1 not testable of 28 rows.
+**Spike 2 (result):** executed on the first 3 of the section's 43 segments (hand-chosen, not drawn), with no source from another course. The independent audit tallied 15 pass, 9 partial, 1 fail (D8), 2 not run and 1 not testable of 28 rows.
 
-### D24 · Review rule — settled
+### D23 · Review rule — settled
 The user reviews every video, tests included; gate numbers are never the verdict (global CLAUDE.md).
 
-### D25 · Ask versus act — settled
+### D24 · Ask versus act — settled
 Decisions that are the user's (scope, look, anything changing what they see or a run's cost) are settled in conversation; steps inside agreed scope are taken without asking. Writing a separate design document and stopping for approval is a duplicate gate.
 
-### D26 · Where videos live — settled
+### D25 · Where videos live — settled
 I proposed `out/`. **User:** "for the spike and until we perfect the motionmaxd-explainer-video skill, i want the videos to end up in a videos folder in the ai-explainer-video repo, gitignored naturally and obviously".
 **Decision:** `ai-explainer-video/videos/`, one subfolder per spike or run, the whole folder in `.gitignore`.
 
-### D27 · Student test for the held-out text — settled (my reading, flagged for the user to overturn)
+### D26 · Student test for the held-out text — settled (my reading, flagged for the user to overturn)
 The skill has no student test (D5). The user asked me to embed the script-generation process I had used into the project CLAUDE.md "for the sake of spike" ('we shall think of later how to incorporate this purely into the skill'), and that process included the student test.
 **Decision:** the student test runs in the spike only (CLAUDE.md, "Script generation", step 7), with the answer key written by a separate agent; it stays out of the skill.
-**Result on the held-out script:** 78 of 108 questions fully answered (72%), 15 partial, 15 not explained, 0 wrong; the script has not been revised from it so far.
+**Result on the held-out script:** 78 of 108 questions fully answered (72%), 15 partial, 15 not explained, 0 wrong; the script was not revised afterwards.
 
-### D28 · Script faithfulness — settled for the spike
-Added to the spike's script generation: a whole-source read, a coverage ledger with explicit omissions, claims not in the source tagged ADDED, a trace table of numbers and definitions to source lines, and a Python number log. How it folds into the skill is a later decision; D35(2), D44 and D45 extend it.
+### D27 · Script faithfulness — settled for the spike
+Added to the spike's script generation: a whole-source read, a coverage ledger with explicit omissions, claims not in the source tagged ADDED, a trace table of numbers and definitions to source lines, and a Python number log. How it folds into the skill is a later decision; D34(2), D43 and D44 extend it.
 
-### D29 · Page contract between a free-HTML scene and the shared renderer — settled
+### D28 · Page contract between a free-HTML scene and the shared renderer — settled
 **Options:** (a) scenes expose `renderAt` and `VIDEO_META` themselves; (b) the shared library ships an HTML host adapter and scenes keep motionmaxxing's `__seek(t)`; (c) change the shared renderer to call `__seek`. **Decision: (b).**
 **Why:** D11 keeps motionmaxxing's runtime as it is, so scenes stay `__seek`; D10 puts the renderer in the shared library, which the two older skills also use, so it must not learn a second contract.
 **Evidence:** spike 1 found the adapter is about 25 lines, waits for fonts, images and `__ready`, and is lossless on identical Chrome flags; the first runtime-build agent of spike 2 missed this and wrongly reported the shim as untested. Spike 2 built it with an awaited seek; a seeded unawaited seek showed stale frames (15 of 23). Merged to `main` as PR #15.
 
-### D30 · One Chrome mode and flag set per film — settled: GPU on, pinned
+### D29 · One Chrome mode and flag set per film — settled: GPU on, pinned
 **Options:** software rasterising (the coursework renderer's `--disable-gpu`) or GPU on (motionmaxxing's flags). Spike 1 measured that this alone decides the pixels: about 48 dB PSNR apart on every frame, and GPU mode was not run-to-run identical on one scene (31 of 42 frames). Mixing modes inside one film is forbidden: segments would differ at their seams.
 **User, 2026-12-15:** "u can use the gpu for rendering, like when did i ever stop u?"
 **Spike 2:** GPU gave no speed change (90.9 s against 91.1 s); the pixels differ slightly (PSNR minimum 50.1 dB, mean 68.0, text edges only). The two A/B sheets the render agent made were poorly built (unlabelled columns, a black area, stray fragments) and could not answer a look question; the user did not judge them.
 
-### D31 · Who the videos are for — settled as a requirement
+### D30 · Who the videos are for — settled as a requirement
 Stated by the user on 2026-12-15, after the first spike-2 scenes were built: the videos are the library of a YouTube channel for the CNN and computer-vision coursework, are also used in the user's online class, and for the user's company presentation, where only selected sections are played. **User:** "tacky and exciting and exhilarating YT library".
-Also settled in the same message: bibliography and citation keys are never spoken, only author names (the held-out script already omits the bracketed keys). The consequences are D32.
+Also settled in the same message: bibliography and citation keys are never spoken, only author names (the held-out script already omits the bracketed keys). The consequences are D31.
 
-### D32 · What the audience requirement changes — settled for the skill, not yet implemented
+### D31 · What the audience requirement changes — settled for the skill, not yet implemented
 **Accepted (user: "ok, a-d i accept"):** (a) every video opens with a hook inside its first 20 seconds; (b) every section and every chapter can be played alone: it states its question at the start and its takeaway at the end, with no "as we saw" or "later module" pointers (two such pointers were found in the held-out script); (c) the publish stage's chapters, each with a title, are the clip boundaries; (d) narration style and scene pacing are set for a YouTube viewer, not a reader.
 **Withdrawn by the user:** point (e), an audience pass in the script step that adds hook, recap and standalone lines and never cuts. So (a) and (b) have no implementation route decided yet.
 **For the spike:** the user said "let spike 2 be designed in whatever way it is being at the moment", so spike 2's script, audio and scenes stand as built.
-**Status:** no stage implements (a) to (d); the matrix rows need their checks built before a spike can test them. Recorded in CLAUDE.md and the skill's `SKILL.md` (D33).
+**Status:** no stage implements (a) to (d); the matrix rows need their checks built before a spike can test them. Recorded in CLAUDE.md and the skill's `SKILL.md` (D32).
 
-### D33 · The skill carries its own requirements — settled
+### D32 · The skill carries its own requirements — settled
 **User:** "note this audience point down both in claude.md and even in the skill's own markdown because CALUDE.md wont be everywhere. the skill itself needs to stand on its own two feet. claude.md is only a crutch till the skill is able to stand on its own feet".
 **Decision:** any rule the skill needs to behave correctly goes into its own `SKILL.md`, not only this repo's CLAUDE.md; CLAUDE.md keeps development-only rules (spike rules, repo workflow).
-**Status:** the draft `skills/motionmaxed-explainer-video-from-coursework/SKILL.md` carries the audience, optimization and principles sections; the audit found it still lacks the requirements of D10, D11, D12, D17, D18, D29 and D30.
+**Status:** the draft `skills/motionmaxed-explainer-video-from-coursework/SKILL.md` carries the audience, optimization and principles sections; the audit found it still lacks the requirements of D10, D11, D12, D17, D18, D28 and D29.
 
-### D34 · Optimizations are configurable and consented — settled
+### D33 · Optimizations are configurable and consented — settled
 **User:** "whatever optimization is welcomed, but configurable. never imposed upon. always ask and take consent."
 **Decision:** every speed lever (GPU rendering, JPEG frame transport, frame skipping on page state, parallel segments, any later one) is an explicit option with a named default and a measured effect; the skill asks before turning one on, records the choice in the film's render config, and never switches one on silently. A lever that can change pixels always needs consent before it touches a video the user will see.
-**Consent so far:** GPU on (D30), parallel segments on separate ports (D18), frame skipping (D39), concurrent direct TTS calls (D42). **Not consented:** JPEG transport. The list with measured effects is in the skill's `OPTIMIZATIONS.md`.
+**Consent so far:** GPU on (D29), parallel segments on separate ports (D18), frame skipping (D38), concurrent direct TTS calls (D41). **Not consented:** JPEG transport. The list with measured effects is in the skill's `OPTIMIZATIONS.md`.
 
-### D35 · Time levers for script and scene authoring — settled
+### D34 · Time levers for script and scene authoring — settled
 Measured in spike 2: authoring is 77% of stage wall time and almost all model generation. Three levers were put to the user, who answered "optimization 1 and 2 i agree, 3 we should rather not, 3 is playing with fire".
 **(1) Agreed:** after the first segment's scene sets the component kit, the remaining segments' scenes are authored in parallel by separate agents (a work queue, not fixed batches); **not yet tested**, since spike 2 built segments 2 and 3 one after another.
-**(2) Agreed:** the number-to-source-line trace table is built by a script and the agent resolves only what the script cannot map. Built and tested in spike 2 (87.6% agreement with the hand table on one script, in-sample); the reuse test on a different script is still to run; extended by D44 and D45.
+**(2) Agreed:** the number-to-source-line trace table is built by a script and the agent resolves only what the script cannot map. Built and tested in spike 2 (87.6% exact agreement with the hand table on one script, in-sample); the reuse test on a different script is still to run; extended by D43 and D44.
 **(3) Rejected:** no lower thinking effort and no smaller model on any stage; quality-sensitive work keeps the strongest model and its normal effort.
 
-### D36 · Where the adapter and render tools land — settled for this step
+### D35 · Where the adapter and render tools land — settled for this step
 **User:** "proceed with this first" (move the render adapter out of the spike worktree into the skill), then "I will comment on the experiments".
 **Options:** (a) copy the tools into the new skill's folder (duplicates, drift: against D10); (b) land the changes in the shared tools folder where all three skills already reach them (`skills/explainer-video-from-coursework/tools/`) as backward-compatible opt-in additions, and have the new skill call them the same way; (c) build the neutral library now (restructures the two older skills: large). **Decision: (b)**, on a short-lived branch from fresh `main`.
 **Result:** merged as PR #15 (765 lines added, 26 altered or removed with defaults unchanged; 337 tests with 318 passing). The rename to a neutral library stays open under D10.
 
-### D37 · Sync tolerance for a picture landing after its word — settled
+### D36 · Sync tolerance for a picture landing after its word — settled
 Segment 3 line 1: the negative bars snap to zero at 17.42 s while the word "zero" is spoken at 16.49 to 16.99 s (0.93 s after it starts); the storyboard said the snap lands at the word. **User:** "the sync is rather fine ... this much no human notices."
 **Decision:** a lag of this size is acceptable and the scene stays. A zero-height bar is the intended picture of the value zero. The lag check I proposed is withdrawn and was not built; a much larger lag would still be the user's call.
 
-### D38 · User review of the spike-2 slice, first part — settled
+### D37 · User review of the spike-2 slice, first part — settled
 On `videos/spike2-tracer/final/m08s3-slice.mp4` the user said the overall feel is "excellent" and the seam and endings "proper".
 **Decision:** the slice's feel is accepted as it is; the hard cut with one blank frame at the first seam and the 2.3 to 4.1 s still holds under each segment's last line are acceptable, so the three end-hold flags (3.87, 4.40 and 5.73 s) are closed as accepted, not fixed. The segment-2 ledger column and the made-up kernel numbers in segment 1 were not answered separately; the overall verdict covers them unless the user says otherwise.
 
-### D39 · Frame skipping: visual verdict and consent — settled
+### D38 · Frame skipping: visual verdict and consent — settled
 **Test:** parallel rendering with frame skipping on the same three segments: 71.1 s and 71.0 s against 100.9 s (29.6% less, reproduced), 51 to 56% of frames repeated; segments 1 and 2 decode identical to a normal render, segment 3 differs on 574 of 1,099 frames (PSNR 61.8 dB or better, 1 to 2 px anti-aliasing). **Cause:** not the page-state probe but Chrome: its pixels for a DOM state depend on which earlier frames were screenshotted, so no DOM probe can see it; the audit cannot catch it either.
-**User, after playing the segment 3 videos:** "with skipping is good. as good as the normal one". Asked for consent under D34 (the user wrote "d39" for the decision now numbered D34): "d39 is a yes, lets see what happens afterwards."
+**User, after playing the segment 3 videos:** "with skipping is good. as good as the normal one". Asked for consent under D33: "d39 is a yes, lets see what happens afterwards."
 **Decision:** frame skipping on page state may be turned on, as a configurable option recorded in the film render config, not a silent default. The skill keeps the caveat that pixels are not guaranteed identical for HTML scenes and that the saving depends on scenes authored with holds; the next films' renders get the same full-capture comparison as evidence. JPEG transport is not consented.
 
-### D40 · Storyboards start before the audio exists — settled
+### D39 · Storyboards start before the audio exists — settled
 **User:** "so cool, on with the move 2 i guess."
 **Decision:** each segment's storyboard starts as soon as its narration text exists, in parallel with audio and alignment, using line durations estimated from the word count at the measured pace (151 to 171 words per minute); beats stay anchored to measured lines and words at build (the parent skill's rule: measured, never guessed); a line whose real duration breaks the storyboard is fixed at build the parent's way (widen the range, redesign the beat, pad only as a last resort). The narration text must be frozen before storyboards start.
 **Cost:** up to one revision per segment (about 48 to 80 s and about 7,000 output tokens each in the spike's records, an estimate) and a small duration-estimator script, not yet built. **Expected saving:** about 324 s of elapsed time less at most about 80 s, roughly 250 s.
 
-### D41 · The other moves of the 20-minute plan — settled
+### D40 · The other moves of the 20-minute plan — settled
 **User:** "yes on the 4 remaining moves."
 **Decision:** (1) look, publish, plan and orientation run alongside the scenes, off the critical path (about 187 s); (3) stream the script: audio for the first segments starts when their text exists, with the text frozen after a quick coverage pass (about 446 s, assuming the first three segments are ready after about 150 s, not measured); (4) script the handoff note and the commit (about 134 s); (5) script the gate and assembly bookkeeping, the agent still reading every flag and every sheet (about 96 s). The numbers are estimates; none of it is built or measured yet.
-**Plan:** with D40 and D42 the plan reaches about 1,180 s (about 19.6 min) by estimate, down from about 2,489 s with parallel scenes. Moves 6 and 7 are D42 and D39.
+**Plan:** with D39 and D41 the plan reaches about 1,180 s (about 19.6 min) by estimate, down from about 2,489 s with parallel scenes. Moves 6 and 7 are D41 and D38.
 
-### D42 · Concurrent direct TTS calls — settled
+### D41 · Concurrent direct TTS calls — settled
 After listening to the direct-call and batch audio of the same three segments the user said: "they are perfectly aligned, so go ahead with the direct call adoption."
-**Decision:** the skill synthesises segments with concurrent direct calls, capped at a configurable number in flight, and falls back to one batch job for segments that hit a quota error (a per-day 429 or repeated per-minute 429s); the batch route stays the tool's default for the older skills (D36).
+**Decision:** the skill synthesises segments with concurrent direct calls, capped at a configurable number in flight, and falls back to one batch job for segments that hit a quota error (a per-day 429 or repeated per-minute 429s); the batch route stays the tool's default for the older skills (D35).
 **Measured:** 3 direct calls 9.8 s against 134.4 s for one batch job. **Built:** `build-audio.mjs --concurrent N` on branch `feat/tts-concurrent` (commit 5f3a847, 346 tests with 327 passing), not merged. **Not known:** the user's Gemini tier and limits, so the cap and the fallback protect a 43-segment film.
 
-### D43 · Frame rate — settled: 30 fps
+### D42 · Frame rate — settled: 30 fps
 Offered 24 fps (20% fewer frames, about 20 s less render per film, slightly less smooth motion), the user said "stay at 30fps, even i agree." 30 fps is the skill's frame rate and stays a setting in the film render config.
 
-### D44 · Small numbers in the trace check — settled
+### D43 · Small numbers in the trace check — settled
 **User:** on the 123 small numbers (0 to 5, ordinals, powers) the script-built trace table found that the hand table never covered: "i agree with ur recommendation, go ahead."
 **Decision:** small numbers attached to a thing (a stride, a layer count, a version, a formula or step number, a size) must trace to the source or the number log; incidental ones ("one of", "two things", filler ordinals) are ignored so the agent's review list stays short.
 **Result (held-out script, in-sample):** WEAK items fell from 30 to 14, 19 incidental mentions ignored, agreement with the hand table unchanged at 87.6%; "stride four" changed to "stride five" and "version three" to "version four" are flagged WEAK; "seven filters" is WEAK, not untraced, because 7 occurs elsewhere in the section.
 
-### D45 · Operands stay on the traced path — settled (a weak signal)
-**User:** "ok," to my recommendation that the 86 operand mentions (constants inside spoken formulas, such as "m plus one"), which D44 does not cover, stay traced as before and not be ignored.
-**Measured, rechecked by two methods:** 85 of 86 trace and 1 is WEAK; changing one operand by 1 in each of 36 sentences was newly flagged 8 times (22%), six of them the single change nine to eight (8 appears nowhere in the section), so for ordinary values 1 to 5 the check catches about 2 of 28. D44 changed none of this. The recompute step (53 checks) compares typed constants and never reads the narration, so it does not guard operands either.
+### D44 · Operands stay on the traced path — settled (a weak signal)
+**User:** "ok," to my recommendation that the 86 operand mentions (constants inside spoken formulas, such as "m plus one"), which D43 does not cover, stay traced as before and not be ignored.
+**Measured, rechecked by two methods:** 85 of 86 trace and 1 is WEAK; changing one operand by 1 in each of 36 sentences was newly flagged 8 times (22%), six of them the single change nine to eight (8 appears nowhere in the section), so for ordinary values 1 to 5 the check catches about 2 of 28. D43 changed none of this. The recompute step (53 checks) compares typed constants and never reads the narration, so it does not guard operands either.
 **Not decided and not built:** a symbolic check of each spoken formula against the source formula. The classifier's rules were written on one script, so these rates are in-sample.
 
-### D46 · One branch for the skill work — settled
+### D45 · One branch for the skill work — settled
 The user, when offered a split of the docs branch into a docs PR and a separate skill branch: "everything stays together motherfucker, no splitting this time. i dont want ur fucked up hallucinations ruining something beautiful we are about to create".
-**Decision:** the skill's draft, its decisions, the coverage matrix and the docs stay together on `docs/decisions-render-contract`, which gets `main` merged into it (never rebased); no splitting or renaming is proposed. So far the shared-tool code changes (D36, D42) have gone on their own feature branches, with a PR.
+**Decision:** the skill's draft, its decisions, the coverage matrix and the docs stay together on `docs/decisions-render-contract`, which gets `main` merged into it (never rebased); no splitting or renaming is proposed. Shared-tool code changes (D35, D41) go on their own feature branches with a PR, as before.
 
 ## Old numbers to new
 
@@ -295,33 +291,34 @@ The user, when offered a split of the docs branch into a docs PR and a separate 
 | D24 | D19 |
 | D25 | D20 |
 | D26 | D21 |
-| D27 | D22 |
-| D28 | D23 |
-| D29 | D24 |
-| D30 | D25 |
-| D31 | D26 |
-| D32 | D27 |
-| D33 | D28 |
-| D34 | D29 |
-| D35 | D30 |
-| D36 | D31 |
-| D37 | D32 |
-| D38 | D33 |
-| D39 | D34 |
-| D40 | D35 |
-| D42 | D36 |
-| D43 | D37 |
-| D45 | D38 |
-| D46 | D39 |
-| D48 | D40 |
-| D49 | D41 |
-| D50 | D42 |
-| D51 | D43 |
-| D53 | D44 |
-| D54 | D45 |
-| D55 | D46 |
-| D23 | inside D13 (the look) |
-| D6 | inside D6 (narration voice) |
-| D41, D52 | inside D12 (3D) |
-| D44 | inside D32 (audience) |
-| D47 | inside D39 (frame skipping) |
+| D28 | D22 |
+| D29 | D23 |
+| D30 | D24 |
+| D31 | D25 |
+| D32 | D26 |
+| D33 | D27 |
+| D34 | D28 |
+| D35 | D29 |
+| D36 | D30 |
+| D37 | D31 |
+| D38 | D32 |
+| D39 | D33 |
+| D40 | D34 |
+| D42 | D35 |
+| D43 | D36 |
+| D45 | D37 |
+| D46 | D38 |
+| D48 | D39 |
+| D49 | D40 |
+| D50 | D41 |
+| D51 | D42 |
+| D53 | D43 |
+| D54 | D44 |
+| D55 | D45 |
+| D23 | inside D13 |
+| D6 | inside D6 |
+| D41 | inside D12 |
+| D52 | inside D12 |
+| D44 | inside D31 |
+| D47 | inside D38 |
+| D27 | inside D22 |
