@@ -38,7 +38,10 @@ if (!cmd || !['begin', 'end'].includes(cmd))
   die('usage: stamp.mjs <begin|end> --out <seriesDir> --video <NN> --stage <n> [--note s]');
 if (!outDir) die('missing --out <seriesDir>');
 if (!video) die('missing --video <NN> (the bare plan index)');
-if (!stage || !STAGES.has(stage)) die(`--stage must be one of ${[...STAGES].join(', ')}`);
+/* html host adapter (D34/D35/D39): --any-stage-id accepts any id of the form 7 or 7b (digits, then up to two lowercase letters) so a new stage id needs no edit to the list above.
+   Without the flag only the ids in STAGES validate, exactly as before; every id in STAGES validates the same either way. */
+const ANY_ID = argv.includes('--any-stage-id');
+if (!stage || !(STAGES.has(stage) || (ANY_ID && /^[0-9]+[a-z]{0,2}$/.test(stage)))) die(`--stage must be one of ${[...STAGES].join(', ')}${ANY_ID ? ' or look like 7 or 7b' : ''}`);
 
 mkdirSync(outDir, { recursive: true });
 const stampsDir = join(outDir, '.stamps');

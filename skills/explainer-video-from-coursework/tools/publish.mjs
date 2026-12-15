@@ -34,6 +34,10 @@ const flag = (n, d) => {
 const WORK = flag('work');
 const SCRIPT = flag('script', null);
 const DEST = flag('dest', null);
+/* html host adapter (D34/D35/D39): --captions-words <beats-input.json> builds the captions from the ALIGNED WORDS instead of one cue per segment (a 35 s cue is not a caption).
+   Cue boundaries: at punctuation once a cue has 4 words, or at 9 words, or past 3.5 s. A word the aligner missed (null time) is placed by linear interpolation between its
+   neighbours. Global time = the segment's window start (t0) + the word's scene-time start. Without the flag the captions are one cue per segment, as before. */
+const CAPTIONS_WORDS = flag('captions-words', null);
 
 if (!WORK) {
   console.error('usage: node tools/publish.mjs --work <work-dir> [--script <script.json>] [--dest <dir>]');
@@ -165,7 +169,36 @@ if (ytTitle) {
 
 /* ---- captions: one cue per segment, verbatim from the audio ---- */
 const cues = [];
+if (CAPTIONS_WORDS) {   // html host adapter (D34/D35/D39)
+  const bi = JSON.parse(readFileSync(resolve(CAPTIONS_WORDS), 'utf8'));
+  for (const sg of bi.segments) {
+    for (const ln of sg.lines) {
+      const ws = ln.words.map(w => ({ ...w }));
+      ws.forEach((w, i) => { if (w.start == null) {   // interpolate between the nearest timed neighbours, else the line bounds
+        let a = i - 1; while (a >= 0 && ws[a].end == null) a--;
+        let b = i + 1; while (b < ws.length && ws[b].start == null) b++;
+        const t0 = a >= 0 ? ws[a].end : ln.start, t1 = b < ws.length ? ws[b].start : ln.end;
+        const span = b - a, k = i - a; w.start = +(t0 + (t1 - t0) * (k - 1) / (span - 1 || 1)).toFixed(3); w.end = +(t0 + (t1 - t0) * k / (span || 1)).toFixed(3); w.interpolated = true; } });
+      let cur = [];
+      const flush = () => { if (!cur.length) return; cues.push({ key: sg.key, line: ln.line, start: +(sg.t0 + cur[0].start).toFixed(3), end: +(sg.t0 + Math.min(cur[cur.length - 1].end, ln.end)).toFixed(3), text: cur.map(w => w.w).join(' '), words: cur.map(w => w.n) }); cur = []; };
+      ws.forEach((w, i) => { cur.push(w);
+        const dur = w.end - cur[0].start, punct = /[,;:.?!]$/.test(w.w);
+        if ((punct && cur.length >= 4) || cur.length >= 9 || dur > 3.5) flush(); });
+      flush();
+      /* an orphan of fewer than 3 words at the end of a line joins the cue before it when the pair stays under 5.5 s */
+      const mine = cues.filter(c => c.key === sg.key && c.line === ln.line);
+      if (mine.length >= 2 && mine[mine.length - 1].words.length < 3) {
+        const last = mine[mine.length - 1], prev = mine[mine.length - 2];
+        if (last.end - prev.start <= 5.5) { prev.end = last.end; prev.text += ' ' + last.text; prev.words.push(...last.words); cues.splice(cues.indexOf(last), 1); }
+      }
+    }
+  }
+  /* no overlap: a cue never runs into the next one */
+  for (let i = 0; i + 1 < cues.length; i++) if (cues[i].end > cues[i + 1].start) cues[i].end = cues[i + 1].start;
+  writeFileSync(join(workDir, 'captions.cues.json'), JSON.stringify(cues, null, 1) + '\n');
+}
 segments.forEach(sg => {
+  if (CAPTIONS_WORDS) return;   // html host adapter (D34/D35/D39): the aligned words above replace the one-cue-per-segment captions
   const srcPath = join(workDir, 'narration', `${sg.key}.src`);
   if (!existsSync(srcPath)) { errors.push(`segment "${sg.key}": missing narration/${sg.key}.src — cannot build its caption`); return; }
   const text = readFileSync(srcPath, 'utf8').replace(/\s+$/, '');

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HTML scene host</title>
+<!-- html host adapter (D34/D35/D39): the host a free-HTML scene is drawn on.
+     The shared renderer's page contract is window.VIDEO_META and window.renderAt(t); a free-HTML scene keeps motionmaxxing's own contract
+     (window.__seek(seconds), window.__duration, window.__ready). This page bridges the two (D34, option b), so the renderer learns no second contract.
+     It waits for fonts, images and __ready, AWAITS the scene's seek (a scene may return a promise), then waits two presented frames.
+     VIDEO_META names the scene, which is what the renderer's wrong-video guard reads.
+     Query: work=<file URL of the work dir> scene=<key> t0=<window start, timeline seconds> [film=<file URL of a scene page>] [fps=30] [await=0]
+     The scene page is <work>/scenes/<key>/index.html unless film= is given.
+     renderAt(t): t is ABSOLUTE timeline seconds; the scene's own clock starts at the window start, so the scene is seeked to t - t0.
+     await=0 exists ONLY to inject the stale-frame fault (the seek is not awaited), so the settle check can prove it catches it. -->
+<style>html,body{margin:0;background:#fff;overflow:hidden}iframe{border:0;width:1920px;height:1080px;display:block}</style>
+</head>
+<body><iframe id="film"></iframe>
+<script>
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get('scene') || '', T0 = parseFloat(Q.get('t0') || '0'), FPS = parseInt(Q.get('fps') || '30', 10), AWAIT = Q.get('await') !== '0';
+const fr = document.getElementById('film');
+fr.addEventListener('load', async () => {
+  const w = fr.contentWindow;
+  try { await w.document.fonts.ready; } catch (e) {}
+  await Promise.all([...w.document.images].map(i => (i.decode ? i.decode().catch(() => {}) : null)));
+  try { if (w.__ready && typeof w.__ready.then === 'function') await w.__ready; else if (typeof w.__ready === 'function') await w.__ready(); }
+  catch (e) { window.HOST_ERROR = 'film __ready rejected: ' + e; return; }
+  if (typeof w.__seek !== 'function') { window.HOST_ERROR = 'film has no __seek'; return; }
+  const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  if (AWAIT) window.renderAt = async t => { await w.__seek(Math.max(0, t - T0)); await raf2(); return true; };   // awaited: the seek's own promise, then two presented frames
+  else window.renderAt = t => { w.__seek(Math.max(0, t - T0)); return true; };                                      // FAULT INJECTION ONLY (?await=0): not awaited
+  // DOM probe for frame skipping: every non-script child of the film's <body> (#main AND the runtime's body-level <svg><defs> holding the blur filters)
+  window.__probe = () => {
+    const s = [...w.document.body.children].filter(e => e.tagName !== 'SCRIPT').map(e => e.outerHTML).join('');
+    let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16) + ':' + s.length;
+  };
+  // what a markup hash cannot see: any of these makes the renderer capture every frame
+  window.__blindSpots = () => ({ canvas: w.document.querySelectorAll('canvas').length, video: w.document.querySelectorAll('video').length,
+                                 anims: w.document.getAnimations ? w.document.getAnimations().length : 0 });
+  window.VIDEO_META = { width: 1920, height: 1080, fps: FPS, total: w.__duration, scene: KEY, film: fr.src, t0: T0 };
+});
+fr.src = Q.get('film') || (Q.get('work') + '/scenes/' + KEY + '/index.html');
+</script>
+</body>
+</html>
