@@ -17,7 +17,7 @@ The videos are the library of a YouTube channel for a coursework (the first one:
 - Plan for sections being played alone: a section says what question it answers when it starts and what the viewer should keep when it ends, and does not lean on "as we saw" or "in a later module" (D44).
 - The chapters the publish stage makes, each with a title, are the clip boundaries (D44).
 - Narration style and scene pacing are set for a YouTube viewer, not a reader (D44).
-- *(open, D45)* An audience pass in the script step that only adds the hook, recap and standalone lines, never cuts. Not decided; these requirements have no implementation route until it is.
+- No audience pass in the script step (D45, withdrawn): how the hook and standalone framing get into scripts is not decided yet.
 
 ## Principles that already hold
 - The list of optimizations, with measured effect and consent status, is in `OPTIMIZATIONS.md` beside this file.
