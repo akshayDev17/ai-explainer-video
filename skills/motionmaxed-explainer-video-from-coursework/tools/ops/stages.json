@@ -9,7 +9,7 @@
     { "id": "24a", "group": "render",               "next": "render: film render config, segments in parallel on separate ports, mode-pin check" },
     { "id": "24b", "group": "gates",                "next": "gates on the rendered segments (look/gates), every flag logged real or false" },
     { "id": "24c", "group": "assemble and review",  "next": "assemble with the narration, check the duration, contact sheets of every scene and the seams, look at them" },
-    { "id": "25*", "group": "publish",              "next": "publish: chapters, captions, thumbnail" }
+    { "id": "25*", "group": "publish",              "next": "publish (COMPULSORY, thumbnail included): title, description with chapters, captions and a YouTube-relevant, attractive thumbnail - the video is not finished until W/final/ holds chapters.json, captions.srt, title.txt, description.md and thumbnail.png and final/publish/<videoIndex>-<slug>/ holds the same, with caption-check.mjs exiting 0" }
   ],
   "sceneStages": { "storyboard": "23a", "build": "23b", "review": "23c" }
 }

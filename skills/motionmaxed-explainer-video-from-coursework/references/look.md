@@ -3,7 +3,7 @@
 A series (a coursework) has one look. Every scene of every video in it uses that look, so a viewer who sees two videos sees one channel. The course supplies only text; the look is derived from that text once, recorded, and reused. It lives in `<work>/look/` (`look.json` is the source, `look.css` is generated, `look.md` is the why) and is copied to `<work>/_kit/look/` for the scenes to link.
 
 ## When to derive and when to reuse
-- The first video of a series: derive the look (below) before any scene is written, and have the user see it (a sample frame) before the scene stage.
+- The first video of a series: derive the look (below) before any scene is written, from the theme the user picked in the opening question round. The first sample frame (segment 1's contact sheet) is shown to the user in the final answer; do not stop the run to ask about it (SKILL.md section 1: every question is asked before the run).
 - Every later video of the series: reuse the series look unchanged. Do not derive a new one; do not tweak a token for one video. If a later module genuinely needs something the look lacks, add a prop (below), and log it. A change to a token goes through `look.json` and `look-gen`, and every scene is re-checked (`look-check` fails a scene whose `look.css` is stale, which is how an edit mid-run is caught).
 - A different series (another course) gets its own look.
 

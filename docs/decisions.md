@@ -2,7 +2,7 @@
 
 Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D51), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D54), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
@@ -59,6 +59,9 @@ Every decision made while designing `motionmaxed-explainer-video-from-coursework
 | D49 | - | Process and observability | Decisions taken while packing the skill | settled |
 | D50 | - | Process and observability | The skill passed its dry run, is merged and invocable, and the user reviewed it | settled |
 | D51 | - | Process and observability | At most 6 scene authors at once, enforced in code | settled |
+| D52 | - | Process and observability | One video at a time, sequentially | settled |
+| D53 | - | Process and observability | Every question before the run, none mid-run | settled |
+| D54 | - | Process and observability | Publish is compulsory, thumbnail included | settled |
 
 
 ## Crosswalk: the user's Q numbers to decisions
@@ -312,6 +315,20 @@ Taken by the builder agents and me under D47, 2026-12-15; none changes a user de
 **Decision:** 6 is fixed, not a setting. `SKILL.md`, `pipeline.md` and `harness-notes.md` say so. `tools/ops/pool.mjs` holds the constant `POOL_MAX = 6`, and `stage-ledger.mjs begin` of stage 23a, 23b or 23c in a scene-author ledger (`W/ledger-segNN`) exits 4 with "POOL FULL" when six other authors are active, under one lock so two starts at the same instant cannot both take the sixth slot. An author is active from its first scene-stage begin until it ends 23c; between its own stages it keeps its slot. There is no flag that skips the check. `pool.mjs status` shows who is active; `pool.mjs release --agent segNN --reason "..."` frees the slot of an author that died. The scene-author brief tells a refused author to stop and report "pool full, not started".
 **Limits, stated:** the code stops an author from starting its work. It does not stop a harness from creating the agent process, and an agent that edits the ledger files by hand can get round it. It catches an over-eager conductor. Rendering is not covered: `render-film.sh` still starts every segment's Chrome at once; the user has not decided a render cap.
 **Tests:** `tests/ops/pool.test.mjs` (7 authors, the seventh refused with exit 4; stage moves keep the slot; a redo is refused when full; release; no bypass flag; seven starts at the same instant give exactly six).
+
+### D52 · One video at a time, sequentially — settled
+**Why it came up (2026-12-16):** two videos (module 9's compressed study cut, and a video from a written answer) were produced in one session, interleaved: the second video's scene authors took the 6-slot pool first, then the first's, and both runs' stage windows ran over the same clock. Each showed 6.4 h wall clock, and the conductor proposed sharing the scene pool across the two videos to shorten the total.
+**The user's words:** "no, i dont agree with this, the video gen should be sequential in manner. at a time only 1 video was supposed to be generated."
+**Decision:** a run makes ONE video. A section split into several videos (10a) is several separate, complete runs, one after another: video 1 is finished through publish (25b) before video 2's work folder is created. Never interleave two videos — two work folders in flight, two films in one scene pool, one film's scenes authored while the other renders. The 6-author scene pool (D51) belongs to one film at a time. `SKILL.md` (rule 15 and the 10a note) and `pipeline.md` (10a) say so.
+
+### D53 · Every question is asked before the run; nothing is asked mid-run — settled
+**Why it came up (2026-12-16):** following the skill text ("If the user is reachable, show it and ask"), the conductor asked "keep the look?" after segment 1's contact sheet. The user was away and the run stood still: the ledgers show no stage open between 09:30:36Z and 12:09:55Z — 159.3 min of a 367.4 min span, while every other handover was under 3 min. That gap is most of the 6.4 h wall clock (383 min) and none of it was the pipeline working.
+**Decision:** all four questions go in the one opening question round (SKILL.md section 1): the source section, the work folder, the series look, and — for the first video of a series — the theme (light or dark). Nothing is asked later. A look sample (segment 1's contact sheet) and the finished scenes go to the user in the final answer for them to judge, and the run keeps going; it is not a gate. `SKILL.md` (section 1 and the "First video of a series only" bullet), `references/pipeline.md` (setup step 3, 10a, "First video of a series") and `references/look.md` say so.
+
+### D54 · Publish is compulsory, thumbnail included — settled
+**Why it came up (2026-12-16):** after two videos were delivered, the user read the skill and found stage 25 marked optional. The deliverables existed for both videos, but the skill text told a future run it could stop at 24c.
+**The user's words:** "hey, the subtitle, YT video title and YT description with chapters i guess was mistakenly left optional in the skill, that is compulsory!!" then "and a YT relevant thumbnail, attractive enough as well per video obviously".
+**Decision:** stage 25 is compulsory in full: 25a (upload title, YouTube description with chapters, subtitles) and 25b (thumbnail, which must be relevant to that video — a moment of its own scenes — and attractive at phone size, judged at 320x180 as well as 1280x720). A run without `chapters.json`, `captions.srt`, `title.txt`, `description.md` and `thumbnail.png` in `W/final/` (and the copies in `final/publish/<videoIndex>-<slug>/`) is unfinished. `SKILL.md` (description, stage table, stage paragraph, Output, "Answer with"), `references/publish-guide.md`, `references/pipeline.md` and `tools/ops/stages.json` (the 25* row) say so; the report carries the title, the chapter table, the caption-check result and the thumbnail hook and still.
 
 ## Old numbers to new
 
