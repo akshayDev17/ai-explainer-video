@@ -2,7 +2,7 @@
 
 Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D50), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D51), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
@@ -58,6 +58,7 @@ Every decision made while designing `motionmaxed-explainer-video-from-coursework
 | D48 | - | Shape and reuse | The concurrent TTS branch is merged into the skill branch | settled |
 | D49 | - | Process and observability | Decisions taken while packing the skill | settled |
 | D50 | - | Process and observability | The skill passed its dry run and is merged and invocable | settled |
+| D51 | - | Process and observability | Review answers on the first full run: one look per course, accent kernel only, decoration labels stay | settled |
 
 
 ## Crosswalk: the user's Q numbers to decisions
@@ -277,7 +278,7 @@ The user, when offered a split of the docs branch into a docs PR and a separate 
 
 ### D47 · Unattended build and dry run, with merge authority — settled
 **User, 2026-12-15 (going to sleep):** "once done, use the degradataion problem section of m9. i am sleeping so take all decisions, make urself accountable, by the time i wake up i want the mp4 and the table stats printed here, not the misleading number but th eproper number"; "merge all changes , i am giving u the right"; "merge PR whatever"; and that the video is wanted within about 7 hours.
-**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D50), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
+**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D51), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
 **Merge rule I set:** merge at the end, after the dry run, with the PR description stating the real results; `disable-model-invocation: true` stays in `SKILL.md` until the dry run passes.
 
 ### D48 · The concurrent TTS branch is merged into the skill branch — settled
@@ -297,6 +298,15 @@ Taken by the builder agents and me under D47, 2026-12-15; none changes a user de
 **What the run found:** 14 skill defects and 14 deviations (a failing `review-sheets` on long videos, the zsh ledger shorthand, untimed spoken numbers, check false alarms, guide contradictions, live-revision logging, an ambiguous transcript marker). A separate run of the publish stage (11 chapters, 247 caption cues, title, description, thumbnail) found 10 more, including a zero-length caption cue in the shared `publish.mjs`. All were fixed afterwards with tests (skill: 156 Node and 54 Python tests; shared tools: 353 tests, 334 passing, 19 skipped, 0 failing). **The fixed skill has not been re-run end to end.**
 **Decision (my merge rule from D47):** because the dry run produced a finished, reviewed video, `disable-model-invocation: true` is removed from `SKILL.md`, so the skill can be invoked directly. The branch is merged into `main` by PR.
 **Left for the user to judge:** whether the module-8 look (the accent colour means only "kernel") is right for a ResNet series and whether the accent may extend to non-kernel emphasis; scenes that are sparse and left-weighted with hard resets between segments; the hook's first 3.3 s showing only dashed slots; invented illustration content (ImageNet and CIFAR class labels, a mirrored "overfitting"); beat timing on untimed spoken numbers and the Gemini voice's pronunciation (no tool checks either); about five single-object slides accepted as staged where the render gate said "steady drift".
+
+### D51 · Review answers on the first full run (M9 section 1) — settled
+Asked after the user watched the first minute of `m09s1.mp4` and called it "excellent".
+- **One look per course, accent kernel only.** The user's words: "one look/theme per coursework across all the videos of this coursework, which is basically each video for each module". The accent colour means the kernel and nothing else, in every video; other emphasis uses ink weight, size, line weight and shape. The earlier "decide the accent per module" suggestion was wrong (it contradicts D13) and is withdrawn. The user's comment on being asked: "u've answered ur own question". `SKILL.md` no longer lists the accent as an open question.
+- **Decoration labels stay.** The user's words: "no, let it be, it can rather turn out to be valuable later on." On-screen words that are in neither the narration nor the README (the 24 filler labels in scene 04, the CIFAR-10 class names in scene 08, the mirrored "overfitting" in scene 01) were found in the run. The skill's text rule covers numbers and formulas only (`text-check` N1 to N4), and the brief says words come from the narration. No check for words is added.
+- **The hook's first 3.3 s of dashed slots stays.** The user's words: "Leave it".
+- **Audio: nothing off.** The user's words: "Nothing off". Pronunciation of "R e L U", "S G D", "C I F A R" and the timing of spoken numbers were fine.
+- **Seams: waiting.** The user saw no abruptness in the first minute and asked for the cut times to check the rest (19 cuts, 0:26.6 to 11:20.5). No change to hard cuts until they answer.
+- **Open, not decided:** one video per module versus one per section. The skill's planning step proposes a split above about 25 minutes of narration; a whole of module 9 sections 1 to 6 would be about 118 minutes at the section-1 ratio (an estimate). Asked of the user, unanswered.
 
 ## Old numbers to new
 
