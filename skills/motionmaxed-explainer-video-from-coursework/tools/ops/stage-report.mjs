@@ -112,7 +112,7 @@ export function measureLedgers(ledgers, { runJson = {}, stages = loadStages() } 
       const m = measureRow(row, ctx);
       out.push({ ...m, dir: L.dir, dirName: L.name, agent: L.cfg.label ?? agentLabel(L.dir), harness: L.cfg.harness, flags: row.flags ?? [],
         retroactive: !!(row.flags?.includes('retroactive-begin') || row.revisions?.some((r) => r.retroactive)),
-        revisions: row.revisions?.length ?? 0, note: row.note ?? '', group: groupFor({ row, dir: L.dir, cfg: L.cfg, runJson, stages }),
+        afterEnd: !!row.revisions?.some((r) => r.after_end), revisions: row.revisions?.length ?? 0, note: row.note ?? '', group: groupFor({ row, dir: L.dir, cfg: L.cfg, runJson, stages }),
         beganMs: row.began_at ? Date.parse(row.began_at) : null, endedMs: Date.parse(row.ended_at) });
     }
   }
@@ -124,6 +124,7 @@ function notesOf(r) {
     r.unbegun ? 'UNBEGUN: no time recorded' : null,
     r.flags.includes('restarted') ? 'restarted (an earlier attempt was abandoned)' : null,
     r.retroactive ? 'retroactive entry (recorded after the fact)' : null,
+    r.afterEnd ? 'a revision was opened after the stage had ended' : null,
     r.nTranscripts > 1 ? `${r.nTranscripts} transcripts overlap this window (time from ${r.transcript} only; tokens summed)` : null,
     r.agentWait > 0.5 ? `${f1(r.agentWait)} s of tool time is a subagent wait` : null,
     r.available && !r.balanced ? 'model+tool+other != wall' : null,

@@ -276,6 +276,50 @@ class TraceBuildTools(WorkCase):
         self.assertNotIn("Small numbers (D43", out)
 
 
+class TraceBuildSymbolsAndLines(unittest.TestCase):
+    """Greek-letter powers ("sigma squared" against \\sigma^2) and the lines the needs-agent list names, on a tiny source."""
+    SOURCE = "\n".join(["# Normalisation", "The variance $\\sigma^2$ measures the spread of the values.", "", "Remember this point:",
+                        "the standard deviation is computed over the batch of images and channels.", "", "The learning rate $\\mu^2$ is small."])
+
+    def run_build(self, text, added="", small_max=10):
+        import argparse, tempfile, trace_build as tb
+        d = tempfile.mkdtemp(prefix="tb-test-")
+        self.addCleanup(shutil.rmtree, d, True)
+        h.write(os.path.join(d, "source.md"), self.SOURCE)
+        h.write(os.path.join(d, "numbers.log"), "")
+        h.write(os.path.join(d, "added.md"), added)
+        h.write(os.path.join(d, "script.json"), json.dumps({"segments": [{"key": "t-01", "text": text}]}))
+        ns = argparse.Namespace(lines="1-7", source=os.path.join(d, "source.md"), numbers_log=os.path.join(d, "numbers.log"), added=os.path.join(d, "added.md"),
+                                script=os.path.join(d, "script.json"), small_max=small_max, ctx_threshold=4.0, prior=1)
+        tb.SRC_LINES.clear()
+        return tb.build(ns)
+
+    def test_a_spoken_greek_power_traces_to_its_symbol_in_the_source(self):
+        R = self.run_build("The variance sigma squared measures the spread. The learning rate mu squared is small.")
+        powers = [m for m in R["mentions"] if m["form"] == "power"]
+        self.assertEqual([(m["surface"], m["status"]) for m in powers], [("sigma squared", "TRACED"), ("mu squared", "TRACED")])
+
+    def test_power_bases_are_compared_by_name_and_exponent(self):
+        import trace_build as tb
+        self.assertEqual([t["base"] for t in tb.source_tokens(1, r"$\sigma^2$, $\sigma_B^{2}$, $\varepsilon^2$, σ², x^2, (a+b)^2") if t["form"] == "power"], ["sigma", "sigma", "epsilon", "sigma", "x", ")"])
+        self.assertEqual(tb.power_base("Sigma"), "sigma"); self.assertEqual(tb.power_base("C"), "C"); self.assertEqual(tb.power_base("\\mu"), "mu")
+        R = self.run_build("The variance tau squared measures the spread.")                     # a symbol the source does not hold
+        self.assertEqual([m["status"] for m in R["mentions"] if m["form"] == "power"], ["UNTRACED"])
+
+    def test_an_added_row_naming_the_symbol_form_carries_a_power_the_source_lacks(self):
+        added = "| A1 | gloss | The spread of the activations is the variance, written tau squared. | basis | 1 |\n"
+        R = self.run_build("The variance tau squared measures the spread.", added=added)
+        m = [m for m in R["mentions"] if m["form"] == "power"][0]
+        self.assertEqual((m["status"], m["kind"]), ("ADDED", "ADDED:gloss"))
+
+    def test_needs_agent_names_the_line_that_holds_the_claim_not_a_blank_line_or_its_neighbour(self):
+        R = self.run_build("The standard deviation is computed over the batch of images and channels.")
+        near = R["needs_agent"][0]["nearest"]
+        self.assertTrue(near and all(x["quote"].strip() for x in near), near)                  # never a blank line
+        self.assertEqual(near[0]["line"], 5)                                                    # the window (4, 5) used to be named by its first line, which holds none of the claim
+        self.assertIn("standard deviation", near[0]["quote"])
+
+
 class NumberWords(unittest.TestCase):
     def test_spell(self):
         from numwords import spell, year

@@ -47,6 +47,10 @@ if (existsSync(TRACE)) for (const ln of readFileSync(TRACE, 'utf8').split('\n'))
   if (/^T\d+$/.test(m[1])) { addNums(m[1], (c[4] || '').split(',').map((x) => x.trim()).filter((x) => /^\d/.test(x))); addNums(m[1], [...(c[5] || '').replace(/,(\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?/g)].map((x) => x[0])); }
 }
 
+// How a formula on screen is compared with an allow-list entry: the same normalisation on BOTH sides: the true minus sign (U+2212) and the hyphen-minus are one character,
+// a x or a cross between digits is one dimension sign, non-breaking spaces and all spaces are dropped, case is ignored.
+const textKey = (t) => screenNumbers(t).normalized.replace(/\s+/g, '').toLowerCase();
+const HOW = ' (the comparison ignores spaces and case and reads the true minus U+2212 and the hyphen-minus as the same sign, on the screen text and in allow[].text alike)';
 const S = await openScene(scene, { beats: bi });
 const fails = [], warns = [];
 const F = (rule, msg, sev = 'FAIL') => (sev === 'FAIL' ? fails : warns).push({ rule, msg });
@@ -77,7 +81,7 @@ try {
     for (const n of sc.nums) if (!sn.has(String(Number(n.v)))) F('N4', `${tag}: ${n.v} is not among source ${a.source}'s numbers {${[...sn].join(', ')}}`);
     for (const n of sc.nums) allowNums.set(String(Number(n.v)), a);
     for (const d of sc.dims) allowDims.add(d);
-    allowText.set(a.text.replace(/\s+/g, '').toLowerCase(), a);
+    allowText.set(textKey(a.text), a);
   });
 
   const times = o.times ? o.times.split(',').map(Number) : (o.sparse ? sampleTimes(seg) : denseTimes(seg));
@@ -91,7 +95,7 @@ try {
     const { texts, eqs } = await S.collect();
     for (const q of eqs) {   // a [data-eq] element is one formula, however many inline spans it is built from
       const nq = screenNumbers(q.text).normalized;
-      if (isFormula(nq)) { const key = nq.replace(/\s+/g, '').toLowerCase(); if (![...allowText.keys()].some((k) => key === k || key.includes(k) || k.includes(key))) add('N3', 'f' + q.sel + key, t, `${q.sel} "${q.text.slice(0, 50)}": a formula that is not allow-listed. The narration says formulas in words, so list it in SCENE_BEATS.allow with a source (trace-table T.. row or numbers.json key) and a why`); }
+      if (isFormula(nq)) { const key = textKey(q.text); if (![...allowText.keys()].some((k) => key === k || key.includes(k) || k.includes(key))) add('N3', 'f' + q.sel + key, t, `${q.sel} "${q.text.slice(0, 50)}": a formula that is not allow-listed. The narration says formulas in words, so list it in SCENE_BEATS.allow with a source (trace-table T.. row or numbers.json key) and a why${HOW}`); }
     }
     for (const x of texts) {
       if (x.inGrid) continue;
@@ -99,7 +103,7 @@ try {
       const where = `${x.sel} "${x.text.slice(0, 50)}"`;
       shown.push({ t, sel: x.sel, text: x.text });
       // formulas: a text node outside [data-eq] is judged on its own; a [data-eq] element is judged as a whole (see the eqs loop)
-      if (!x.inEq && isFormula(normalized)) { const key = normalized.replace(/\s+/g, '').toLowerCase(); if (![...allowText.keys()].some((k) => key === k || key.includes(k) || k.includes(key))) add('N3', 'f' + x.sel + key, t, `${where}: a formula that is not allow-listed. The narration says formulas in words, so list it in SCENE_BEATS.allow with a source (trace-table T.. row or numbers.json key) and a why`); }
+      if (!x.inEq && isFormula(normalized)) { const key = textKey(x.text); if (![...allowText.keys()].some((k) => key === k || key.includes(k) || k.includes(key))) add('N3', 'f' + x.sel + key, t, `${where}: a formula that is not allow-listed. The narration says formulas in words, so list it in SCENE_BEATS.allow with a source (trace-table T.. row or numbers.json key) and a why${HOW}`); }
       const inDim = new Set();
       for (const d of dims) {
         for (const p of d.split(' × ')) inDim.add(String(Number(p)));

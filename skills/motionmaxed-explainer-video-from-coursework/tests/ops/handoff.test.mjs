@@ -61,3 +61,11 @@ test('an unbegun end and a missing transcript show up as open items', () => {
   assert.match(md, /stage 24a in ledger-render ended with no begin \(UNBEGUN\)/);
   assert.match(md, /registered transcript of ledger-render is missing/);
 });
+
+test('a record file that is still the new-scene stub counts as missing', () => {
+  const { work } = run();
+  writeFileSync(join(work, 'scenes', 'h-01', 'metrics.md'), '<!-- new-scene stub: replace this file -->\n# Metrics\n');
+  const md = ops('handoff.mjs', ['--work', work, '--stdout']).out;
+  assert.match(md, /\| h-01 \| 10 \| 9 \| ledger-seg01 \| 23a,23b,23c \| IN PROGRESS \| metrics\.md \(still the new-scene stub\)/);
+  assert.match(md, /segment h-01 is in progress: missing metrics\.md \(still the new-scene stub\)/);
+});

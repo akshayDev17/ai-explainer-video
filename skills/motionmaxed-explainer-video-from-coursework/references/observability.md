@@ -13,7 +13,7 @@ For every stage attempt of every agent, one row in a ledger (`ledger.jsonl`):
 | `harness`, `model` | the harness that ran it and the model(s) that produced tokens in the window |
 | `tokens` | input, output, cache write and cache read tokens of the window, read from the agent's own harness transcript; `{available:false, reason}` when unreadable. Never estimated (D7) |
 | `revisions[]` | every in-stage fix loop: reason, window, tokens, `retroactive` / `unclosed` flags (D8) |
-| `flags[]` | `unbegun`, `restarted`, `retroactive-begin`, `unclosed-revision` |
+| `flags[]` | `unbegun`, `restarted`, `retroactive-begin`, `unclosed-revision`, `after-end-revision` (a fix loop opened after its stage had ended, recorded against the last attempt) |
 | `note`, `group` | free note; optional report row name |
 
 Beside it, `events.jsonl` (every begin, rev-begin, rev-end, end with its timestamp), `timing.jsonl` and `.stamps/` (the shared stamp tool), and `config.json` (`video`, `harness`, `model`, `label`, `transcripts[]`).
@@ -23,14 +23,14 @@ Files in the work folder (D46): `RUN.json` (name, source, created, invoked_at, s
 ## How it is recorded
 
 - **One private ledger dir per agent.** Parallel agents (the scene authors) must never share a dir: each would overwrite the others' `config.json` and transcript list. `scene-brief.mjs` and `agent-brief.mjs` create the dir and put its commands, with a unique marker, in the agent's brief.
-- **`stage-ledger.mjs register --marker <fresh string>`** is the agent's first call. The marker is in the text of that call, so it is in the agent's own transcript; the tool finds the transcript by the marker and adds it to `config.json`. Tokens then come from that transcript, not from a path someone typed. The orchestrating session registers its own transcript in `ledger/` the same way when its tokens should count.
+- **`stage-ledger.mjs register --marker <mk-<run>-<ledger dir name>-<hex nonce>>`** is the agent's first call. The marker is printed by the brief generator, one per agent; it holds the ledger dir's name and a random nonce (anything else is refused). It is in the text of that call, so it is in the agent's own transcript; the tool finds the transcript where a command holding the marker was RUN (a brief or a generator's output shown to another agent does not count), refuses to guess when two transcripts still match (the count and files are printed; `--newest` takes the latest), and adds it to `config.json`. Two agents reported the same transcript in the first full run before this rule. Tokens then come from that transcript, not from a path someone typed. The orchestrating session registers its own transcript in `ledger/` the same way when its tokens should count.
 - **`begin` / `end` around every stage**, `rev-begin` / `rev-end` around every fix loop. The tool wraps the shared stamp tool, so the stage seconds are measured the same way as in the older skills.
 - **Harness adapters.** Only the claude-code transcript format has an adapter. For any other harness every stage still has its time, but tokens and the model/tool split are `unavailable` and say why. Nothing is estimated.
 - **A bookkeeping slip is a recorded fault, not a silent hole.** `end` without `begin` exits 3 with a clear error and records an `unbegun` row; `begin` on an open stage records `restarted`; `rev-begin` with another revision open is refused; `end` with a revision open closes it and flags `unclosed-revision`. The run report lists every flag.
 
 ## The live-revision rule
 
-A revision is one fix loop: a check, a gate or the review finds something, the author changes the work, the check runs again. It is recorded **live**: `rev-begin --reason "<why>"` when the loop starts, `rev-end` when it ends. Revisions written after the fact are possible (`--at <iso>`), but they are flagged `retroactive` and shown as such in the report. The first spike logged 17 of 22 revisions after the fact and missed at least three fix loops; the rule and the flags exist because of that (D8).
+A revision is one fix loop: a check, a gate or the review finds something, the author changes the work, the check runs again. It is recorded **live**: `rev-run --reason "<why>" -- <command>` around the command of the loop (it always closes), or `rev-begin --reason "<why>"` when the loop starts and `rev-end` when it ends. Revisions written after the fact are possible (`--at <iso>`), but they are flagged `retroactive` and shown as such in the report. The first spike logged 17 of 22 revisions after the fact and missed at least three fix loops; the rule and the flags exist because of that (D8).
 
 ## The final stats table and the totals
 

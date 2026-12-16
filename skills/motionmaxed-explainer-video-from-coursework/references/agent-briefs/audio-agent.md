@@ -22,9 +22,10 @@ The script {{SCRIPT_JSON}} ({{COUNT}} segments, written by another agent; read i
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage {{STAGE_AUDIO}} --note "<result>"
 {{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage {{STAGE_ALIGN}} --note "alignment and beats"
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage {{STAGE_ALIGN}} --note "<result>"
+{{LEDGER_CMD}} rev-run --ledger {{LEDGER_DIR}} --stage <id> --reason "<why this fix loop>" -- <command ...>      (a fix loop around a command: opens, runs, always closes)
 {{LEDGER_CMD}} rev-begin --ledger {{LEDGER_DIR}} --stage <id> --reason "<why this fix loop>"      (LIVE; close it with rev-end --ledger {{LEDGER_DIR}} --stage <id>)
 ```
-Run `register` FIRST with the marker above (tokens are read from your own transcript, never estimated). A forgotten `begin` or `end` is recorded as a fault in the run report.
+Run `register` FIRST with EXACTLY the marker above (it holds your ledger dir name and a random nonce; any other string is refused; tokens are read from your own transcript, never estimated). A forgotten `begin` or `end` is recorded as a fault in the run report.
 
 ## Final report (short)
 Per-segment durations and word counts; the total track duration; synthesis wall time and mode used (concurrent or fallback) with any quota events; alignment coverage per segment; clamped offsets; stage time, tokens and revisions from your ledger; anything wrong or unresolved. Do not quote the narration.

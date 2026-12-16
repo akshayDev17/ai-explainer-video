@@ -161,6 +161,116 @@ class BeatsInput(AudioCase):
         self.assertIn("lines.json not found", out)
 
 
+class SpokenNumbers(unittest.TestCase):
+    """The transcriber writes spoken decimals and percentages as digits; make_beats_input.py must count them as covered and give every untimed word an estimate."""
+    TEXT = ("Its error went from twenty-seven point eight eight to twenty-five point zero three percent, a drop of twenty-seven point eight eight minus twenty-five point zero three. "
+            "At thirty-four layers the twin wins.")
+    # transcript as the aligner reports it: matched words carry si, the digits are one unmatched token each
+    WORDS = [("Its", 0, 0.0, 0.3), ("error", 1, 0.3, 0.8), ("went", 2, 0.8, 1.1), ("from", 3, 1.1, 1.3), ("27.88", -1, 1.3, 3.2), ("to", 8, 3.5, 3.9), ("25.03%,", -1, 3.9, 5.8),
+             ("a", 14, 6.6, 6.7), ("drop", 15, 6.7, 7.1), ("of", 16, 7.1, 7.3), ("27.88", -1, 7.3, 9.2), ("-", -1, 9.6, 10.2), ("25.03.", -1, 10.3, 11.7),
+             ("At", 26, 12.5, 12.8), ("34", -1, 12.8, 13.5), ("layers", 28, 13.5, 14.0), ("the", 29, 14.1, 14.2), ("twin", 30, 14.2, 14.6), ("wins.", 31, 14.6, 15.0)]
+
+    def make(self):
+        import make_beats_input as mb
+        seg = {"key": "n-01", "text": self.TEXT}
+        words = [{"w": w, "si": si, "s": s, "e": e} for w, si, s, e in self.WORDS]
+        n = len(self.TEXT.split())
+        sents = [x for x in __import__("re").split(r"(?<=[.!?])\s+", self.TEXT.strip()) if x]
+        a = len(sents[0].split())
+        lines = [{"line": 0, "text": sents[0], "start": 0.0, "end": 11.7, "wordFrom": 0, "wordTo": a - 1},
+                 {"line": 1, "text": sents[1], "start": 12.5, "end": 15.0, "wordFrom": a, "wordTo": n - 1}]
+        meta = {"duration": 15.5}
+        return mb, mb.repair_segment(seg, meta, {"start": 0, "end": 16.5, "dur": 16.5}, {"lines": lines}, words, 0.6), n
+
+    def test_digit_runs_cover_their_spoken_number_words(self):
+        mb, (rep, _cmp, _empty, n_digits), n = self.make()
+        self.assertEqual(n_digits, 19)                       # 4 + 5 (with 'percent') + 9 (the difference) + 1 ('thirty-four')
+        l0 = rep[0]["words"]
+        self.assertTrue(all(w["start"] is None and w["est"] == "digits" for w in l0[4:8]))      # twenty-seven point eight eight
+        self.assertEqual(l0[8]["start"], 4.1)                                                   # 'to' stays aligned (3.5 + lead 0.6)
+        # the estimate of each word lies inside the span of its digit token (1.3 to 3.2 + 0.6) and the words keep their order
+        est = [w["startEst"] for w in l0[4:8]]
+        self.assertEqual(est, sorted(est)); self.assertGreaterEqual(est[0], 1.9 - 1e-6); self.assertLessEqual(est[-1], 3.8 + 1e-6)
+
+    def test_a_number_the_digits_cover_is_not_left_out_of_its_line_and_coverage_counts_it(self):
+        mb, (rep, _c, _e, n_digits), n = self.make()
+        # the second sentence starts with a matched word: its line must start there; the digits of '34' (inside line 1) are covered
+        self.assertAlmostEqual(rep[1]["wavStart"], 12.5)
+        aligned = sum(1 for r in rep for w in r["words"] if w["start"] is not None)
+        self.assertEqual(aligned, n - n_digits - sum(1 for r in rep for w in r["words"] if w["start"] is None and w.get("est") != "digits"))
+        cov = (aligned + n_digits) / n
+        self.assertGreater(cov, 0.95)
+        self.assertLess(aligned / n, 0.6)                    # the old measure would have failed this segment (a numbers-heavy one)
+
+    def test_gap_with_a_plain_word_is_not_covered_and_still_gets_an_estimate(self):
+        mb = __import__("make_beats_input")
+        sw = "the answer is twenty five and then done".split()
+        words = [{"w": "the", "si": 0, "s": 0.0, "e": 0.2}, {"w": "answer", "si": 1, "s": 0.2, "e": 0.6}, {"w": "is", "si": 2, "s": 0.6, "e": 0.8},
+                 {"w": "25", "si": -1, "s": 0.8, "e": 1.4}, {"w": "done", "si": 7, "s": 2.0, "e": 2.4}]
+        fills, runs = mb.digit_fills(sw, words)
+        self.assertEqual(fills, {})                          # 'then' sits in the gap and is not a number word: nothing is claimed
+        ws = [{"n": i, "w": w, "start": None, "end": None} for i, w in enumerate(sw)]
+        ws[0].update(start=0.0, end=0.2); ws[7].update(start=2.0, end=2.4)
+        mb.estimate_untimed(ws, 0.0, 2.4)
+        for w in ws[1:7]:
+            self.assertIn("startEst", w); self.assertEqual(w["est"], "gap"); self.assertGreaterEqual(w["startEst"], 0.2); self.assertLessEqual(w["endEst"], 2.0 + 1e-9)
+        self.assertEqual([w["startEst"] for w in ws[1:7]], sorted(w["startEst"] for w in ws[1:7]))
+
+    def test_number_words(self):
+        mb = __import__("make_beats_input")
+        self.assertTrue(all(mb.is_number_word(w) for w in ("twenty-seven", "point", "percent,", "Zero", "hundred")))
+        self.assertFalse(any(mb.is_number_word(w) for w in ("layers", "twin", "percentage", "and")))
+        self.assertTrue(mb.is_number_gap("one hundred and ten".split(), [0, 1, 2, 3]))
+        self.assertFalse(mb.is_number_gap("and ten".split(), [0, 1]))
+
+
+class BeatsEstimates(AudioCase):
+    def setUp(self):
+        super().setUp()
+        self.script_slice("1-3")
+        h.make_fake_audio(self.work)
+
+    def test_every_untimed_word_has_an_ordered_estimate_inside_its_line_and_the_table_shows_it(self):
+        rc, out = h.tool("make_beats_input.py", work=self.work)
+        self.assertEqual(rc, 0, out)
+        doc = json.load(open(os.path.join(self.ad, "beats-input.json")))
+        n_untimed = 0
+        for seg in doc["segments"]:
+            self.assertIn("numberWords", seg)
+            for ln in seg["lines"]:
+                prev = ln["start"] - 1e-6
+                for w in ln["words"]:
+                    t = w["start"] if w["start"] is not None else w["startEst"]
+                    if w["start"] is None:
+                        n_untimed += 1
+                        self.assertIn(w["est"], ("gap", "digits")); self.assertLessEqual(w["startEst"], w["endEst"])
+                        self.assertLessEqual(ln["start"] - 1e-6, t); self.assertLessEqual(t, ln["end"] + 1e-6)
+                    self.assertGreaterEqual(t, prev - 1e-9); prev = t
+        self.assertEqual(n_untimed, 2)
+        table = h.read(os.path.join(self.ad, "line-word-table.md"))
+        self.assertRegex(table, r"\d+ \S+@~\d+\.\d\d")
+        self.assertIn("B.fEst", table)
+        # an estimate that leaves its line or goes backwards fails validation
+        w0 = next(w for ln in doc["segments"][0]["lines"] for w in ln["words"] if w["start"] is None)
+        w0["startEst"] = 999.0
+        json.dump(doc, open(os.path.join(self.ad, "beats-input.json"), "w"))
+        rc, out = h.tool("make_beats_input.py", "--validate-only", work=self.work)
+        self.assertEqual(rc, 1); self.assertIn("is outside its line", out)
+
+    def test_low_coverage_message_names_the_remedy_and_lists_unmatched_words(self):
+        words = os.path.join(self.ad, "narration", "t1-02.words.json")
+        doc = json.load(open(words))
+        for w in doc["words"][:-3]:
+            w["si"] = -1
+        json.dump(doc, open(words, "w"))
+        lines = json.load(open(os.path.join(self.ad, "lines.json")))
+        lines["segments"]["t1-02"]["matched"] = 3
+        json.dump(lines, open(os.path.join(self.ad, "lines.json"), "w"))
+        rc, out = h.tool("make_beats_input.py", "--min-coverage", "0.5", work=self.work)
+        self.assertEqual(rc, 1)
+        self.assertIn("--min-coverage", out); self.assertIn("HANDOFF-notes.md", out); self.assertIn("unmatched words of t1-02", out)
+
+
 class AssemblePrep(AudioCase):
     def setUp(self):
         super().setUp()

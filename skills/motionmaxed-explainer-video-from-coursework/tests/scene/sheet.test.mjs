@@ -32,3 +32,10 @@ test('more stills than --per-sheet make several sheets', { skip: ffmpegSkip }, (
   const r = sheet([join(D, 's5.png'), '--per-sheet', '2', join(D, 'review')]); assert.equal(r.code, 0, r.out);
   assert.ok(existsSync(join(D, 's5-1.png')) && existsSync(join(D, 's5-2.png')) && existsSync(join(D, 's5-3.png')));
 });
+test('--keep-name: the first sheet keeps the given name, only the overflow is numbered from 2', { skip: ffmpegSkip }, () => {
+  const r = sheet([join(D, 's6.png'), '--per-sheet', '2', '--keep-name', join(D, 'review')]); assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(D, 's6.png')) && existsSync(join(D, 's6-2.png')) && existsSync(join(D, 's6-3.png')));
+  assert.equal(existsSync(join(D, 's6-1.png')), false);
+  const one = sheet([join(D, 's7.png'), '--keep-name', join(D, 'review')]); assert.equal(one.code, 0, one.out);          // 5 stills under the default 12: one sheet, no suffix
+  assert.ok(existsSync(join(D, 's7.png'))); assert.equal(existsSync(join(D, 's7-1.png')), false);
+});

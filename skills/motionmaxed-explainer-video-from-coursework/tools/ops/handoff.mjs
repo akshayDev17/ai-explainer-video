@@ -57,7 +57,8 @@ export function buildHandoff(work) {
     const L = ledgers.find((x) => x.cfg.label === s.key);
     const rows = L ? L.rows.filter((r) => !r.flags?.includes('unbegun')) : [];
     const reviewed = rows.some((r) => r.stage === reviewId);
-    const missing = present.length ? REQUIRED_SCENE_FILES.filter((f) => !present.includes(f)) : REQUIRED_SCENE_FILES;
+    const stubs = present.filter((f) => REQUIRED_SCENE_FILES.includes(f) && f.endsWith('.md') && readFileSync(join(dir, f), 'utf8').includes('new-scene stub'));     // a record new-scene.mjs wrote and nobody replaced
+    const missing = present.length ? [...REQUIRED_SCENE_FILES.filter((f) => !present.includes(f)), ...stubs.map((f) => `${f} (still the new-scene stub)`)] : REQUIRED_SCENE_FILES;
     return { key: s.key, window: s.windowDur, present: present.length, missing, ledger: L?.name ?? null, stages: rows.map((r) => r.stage).join(','), reviewed, state: !present.length ? 'NOT STARTED' : missing.length || !reviewed ? 'IN PROGRESS' : 'FINISHED' };
   });
   if (segs.length) {

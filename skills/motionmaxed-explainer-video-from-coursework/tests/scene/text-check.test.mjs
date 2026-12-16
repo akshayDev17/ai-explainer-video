@@ -18,6 +18,17 @@ test('spoken numbers become digits (unit test, no browser)', () => {
   const b = spokenNumbers('A stride of four. Eleven by eleven pixels.'); assert.deepEqual([...b.nums].sort(), ['11', '4']); assert.ok(b.dims.has('11 × 11'));   // not 15
   assert.deepEqual(screenNumbers('36,864 weights, 11 × 11').nums.map((n) => n.v), ['36864', '11', '11']);
 });
+test('spoken hundreds, thousands and articles become digits: one hundred ten, a hundred and ten, a thousand (unit test)', () => {
+  const nums = (t) => [...spokenNumbers(t).nums].sort((a, b) => a - b);
+  assert.deepEqual(nums('plain networks of twenty to one hundred ten layers, shown only as curves'), ['20', '110']);
+  assert.deepEqual(nums('a hundred and ten layers'), ['110']);                         // used to read as 10
+  assert.deepEqual(nums('one hundred and ten, one hundred ten, a hundred ten'), ['110']);
+  assert.deepEqual(nums('a thousand layers and two hundred forty-one weights'), ['241', '1000']);
+  assert.deepEqual(nums('three thousand two hundred five, and eleven hundred'), ['1100', '3205']);
+  assert.deepEqual(nums('a hundred thousand images'), ['100000']);
+  assert.deepEqual(nums('a nice day, a lot'), []);                                     // the article alone is not a number
+  assert.deepEqual(nums('one hundred. Ten layers'), ['10', '100']);                    // a full stop ends the number: not 110
+});
 test('clean scene passes: 11 × 11 and 4 are narrated', { skip: chromeSkip }, () => { const r = check('clean', scene()); assert.equal(r.code, 0, r.out); assert.match(r.out, /TEXT-CHECK: PASS/); });
 test('a wrong number fails (N2: 11 × 12 is not said)', { skip: chromeSkip }, () => { fails('wrong', scene({ kernel_text: '11 × 12 kernel' }), 'N2'); });
 test('a wrong stride fails (N1)', { skip: chromeSkip }, () => { fails('stride', scene({ stride_text: 'stride 5' }), 'N1'); });
@@ -42,4 +53,13 @@ test('a formula that is not allow-listed fails (N3); allow-listed it passes', { 
 });
 test('numbers inside a data-grid are the picture, not claims', { skip: chromeSkip }, () => {
   const r = check('grid', scene({ html_extra: '<div data-grid id="coords" class="abs t-label" style="left:1500px;top:300px">17 23 42</div>', js_extra: "M.enter('#coords', { at: B.f('kernel11'), frames: 12, from: { opacity: 0 } });" })); assert.equal(r.code, 0, r.out);
+});
+
+test('a formula written with the true minus (U+2212) on screen passes against an allow-list entry written with U+2212 or with a hyphen-minus, in either direction; the failure message says how texts are compared', { skip: chromeSkip }, () => {
+  const f = (txt) => ({ html_extra: `<span id="eqn" data-eq class="abs eq" style="left:860px;top:960px">${txt}</span>`, js_extra: "M.enter('#eqn', { at: B.f('weights', 20), frames: 12, from: { opacity: 0 } });" });
+  const entry = (txt) => `[{ text: ${JSON.stringify(txt)}, line: 2, source: "A20", why: "the unit of the kernel sum" }]`;
+  for (const [name, screen, allowed] of [['m-both', 'y = w x \u2212 b', 'y = w x \u2212 b'], ['m-allow-ascii', 'y = w x \u2212 b', 'y = w x - b'], ['m-screen-ascii', 'y = w x - b', 'y = w x \u2212 b']]) {
+    const r = check(name, scene({ ...f(screen), allow: entry(allowed) })); assert.equal(r.code, 0, `${name}: ${r.out}`);
+  }
+  const bad = fails('m-missing', scene(f('y = w x \u2212 b')), 'N3'); assert.match(bad.out, /U\+2212 and the hyphen-minus as the same sign, on the screen text and in allow\[\]\.text alike/);
 });

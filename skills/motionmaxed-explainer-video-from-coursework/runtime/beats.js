@@ -21,9 +21,10 @@
     if (!input || !Array.isArray(input.segments)) throw new Error('Beats.use: window.BEATS_INPUT is missing (load beats.js from the audio stage)');
     const seg = input.segments.find((s) => s.key === declared.segment);
     if (!seg) throw new Error('Beats.use: segment "' + declared.segment + '" is not in BEATS_INPUT');
-    const byId = new Map(), words = new Map();
+    const byId = new Map(), words = new Map(), estimated = new Set();
     for (const b of declared.beats) {
       if (!b || !b.id) throw new Error('Beats.use: a beat has no id');
+      if (b.est && !('word' in b)) throw new Error('Beats.use: beat "' + b.id + '" is est: true but has no word: only a sub-beat on an untimed word can be estimated');
       if ('at' in b && !('line' in b) && !('lines' in b)) throw new Error('Beats.use: beat "' + b.id + '" is a bare second (at:); declare a narration line instead');
       const r = Array.isArray(b.lines) ? b.lines : (Number.isInteger(b.line) ? [b.line, b.line] : null);
       if (!r || !r.every(Number.isInteger) || r[0] < 0 || r[1] >= seg.lines.length || r[1] < r[0])
@@ -34,19 +35,29 @@
         if (!Array.isArray(ws)) throw new Error('Beats.use: beats-input.json has no word times for line ' + b.line + ' (rebuild it with tools/script/make_beats_input.py)');
         if (!Number.isInteger(b.word) || b.word < 0 || b.word >= ws.length)
           throw new Error('Beats.use: beat "' + b.id + '" names word ' + b.word + ' of line ' + b.line + ' but that line has words 0..' + (ws.length - 1));
-        if (ws[b.word].start == null) throw new Error('Beats.use: word ' + b.word + ' ("' + ws[b.word].w + '") of line ' + b.line + ' has no time (the aligner did not match it); use a neighbouring word');
-        words.set(b.id, ws[b.word]);
+        const w = ws[b.word];
+        if (w.start == null) {
+          if (!b.est) throw new Error('Beats.use: word ' + b.word + ' ("' + w.w + '") of line ' + b.line + ' has no aligned time (the aligner did not match it)' + (w.startEst != null ? '; its ESTIMATED start is ' + w.startEst + ' s: declare the sub-beat with est: true and read it with B.fEst / B.tEst, or use a neighbouring timed word' : '; use a neighbouring word'));
+          if (w.startEst == null) throw new Error('Beats.use: beat "' + b.id + '" is est: true but word ' + b.word + ' of line ' + b.line + ' has no startEst (rebuild beats-input.json with tools/script/make_beats_input.py)');
+          estimated.add(b.id);
+        } else if (b.est) throw new Error('Beats.use: beat "' + b.id + '" is est: true but word ' + b.word + ' ("' + w.w + '") of line ' + b.line + ' HAS an aligned time: remove est: true and use B.f / B.t');
+        words.set(b.id, w);
       }
       byId.set(b.id, r);
     }
     window.__beatsUsed = window.__beatsUsed || [];
     const get = (id) => { const r = byId.get(id); if (!r) throw new Error('Beats: beat "' + id + '" is not declared in SCENE_BEATS'); if (!window.__beatsUsed.includes(id)) window.__beatsUsed.push(id); return r; };
+    window.__beatsEstimated = window.__beatsEstimated || [];
+    const plain = (id) => { if (estimated.has(id)) throw new Error('Beats: beat "' + id + '" is an ESTIMATED sub-beat (its word has no aligned time): read it with B.fEst / B.tEst, not B.f / B.t / B.end / B.fEnd'); return get(id); };
+    const est = (id) => { if (!estimated.has(id)) { get(id); throw new Error('Beats: beat "' + id + '" is not an estimated sub-beat: use B.f / B.t (or declare it est: true if its word is untimed)'); } const r = get(id); if (!window.__beatsEstimated.includes(id)) window.__beatsEstimated.push(id); return words.get(id); };
     return {
       key: seg.key, duration: seg.windowDur, fps, lines: seg.lines,
-      t: (id) => { const r = get(id), w = words.get(id); return w ? w.start : seg.lines[r[0]].start; },
-      end: (id) => { const r = get(id), w = words.get(id); return w ? w.end : seg.lines[r[1]].end; },
-      f: (id, offsetFrames) => { const r = get(id), w = words.get(id); return Math.round((w ? w.start : seg.lines[r[0]].start) * fps) + (offsetFrames || 0); },
-      fEnd: (id, offsetFrames) => { const r = get(id), w = words.get(id); return Math.round((w ? w.end : seg.lines[r[1]].end) * fps) + (offsetFrames || 0); },
+      t: (id) => { const r = plain(id), w = words.get(id); return w ? w.start : seg.lines[r[0]].start; },
+      end: (id) => { const r = plain(id), w = words.get(id); return w ? w.end : seg.lines[r[1]].end; },
+      f: (id, offsetFrames) => { const r = plain(id), w = words.get(id); return Math.round((w ? w.start : seg.lines[r[0]].start) * fps) + (offsetFrames || 0); },
+      fEnd: (id, offsetFrames) => { const r = plain(id), w = words.get(id); return Math.round((w ? w.end : seg.lines[r[1]].end) * fps) + (offsetFrames || 0); },
+      tEst: (id) => est(id).startEst,                                   // seconds: the ESTIMATED start of an est: true sub-beat
+      fEst: (id, offsetFrames) => Math.round(est(id).startEst * fps) + (offsetFrames || 0),
     };
   }
   window.Beats = { use };

@@ -95,6 +95,7 @@ export function buildReport({ work, started, ended, videoSeconds, runJson, dirs,
   const flags = [];
   for (const r of unbegun) flags.push(`UNBEGUN: ${r.dirName} stage ${r.stage} ended without a begin; no time or tokens counted.`);
   for (const r of win.filter((r) => r.retroactive)) flags.push(`RETROACTIVE: ${r.dirName} stage ${r.stage} (attempt ${r.attempt}) has a begin or revision recorded after the fact.`);
+  for (const r of win.filter((r) => r.afterEnd)) flags.push(`AFTER-END REVISION: ${r.dirName} stage ${r.stage} (attempt ${r.attempt}) has a fix loop recorded after the stage was closed.`);
   for (const r of win.filter((r) => r.flags.includes('restarted'))) flags.push(`RESTARTED: ${r.dirName} stage ${r.stage} was begun twice; the earlier attempt was abandoned and is not in the table.`);
   for (const L of ledgers) for (const s of openStages(L.dir)) flags.push(`OPEN: ${L.name} stage ${s.stage} begun at ${s.since} and never ended; not counted.`);
   for (const r of win.filter((r) => !r.available)) flags.push(`NO TRANSCRIPT DATA: ${r.dirName} stage ${r.stage}: ${r.reason}`);

@@ -46,6 +46,16 @@ test('an empty opening is a warning (EMPTY)', { skip: chromeSkip }, () => {
   const late = ['title', 'k11', 'stride', 'weights', 'jump', 'question', 'choice', 'grid', 'kernel'].map((id) => appear(id, 'kernel11')).join('\n');
   const r = check('empty', scene({ js: late })); assert.equal(r.code, 0, r.out); assert.match(r.out, /WARN EMPTY/);
 });
+test('the frame 0 rule: a first element that enters at the line start leaves frames 0 to 3 empty (WARN EMPTY); static markup, or a fade-up within 3 frames, passes', { skip: chromeSkip }, () => {
+  const late = ['title', 'k11', 'stride', 'weights', 'jump', 'question', 'choice', 'grid', 'kernel'].map((id) => appear(id, 'kernel11')).join('\n');
+  const first = '<div id="first" class="abs t-statement" style="left:100px;top:100px">the hook</div>';
+  const blank = check('f3-blank', scene({ js: late + '\n' + appear('first', 'title'), html_extra: first }));       // enters at 0.6 s: blank until then
+  assert.equal(blank.code, 0, blank.out); assert.match(blank.out, /WARN EMPTY.*frame 3 \(0\.1 s\)/);
+  const stat = check('f3-static', scene({ js: late, html_extra: first }));                                           // static markup: on screen at frame 0
+  assert.equal(stat.code, 0, stat.out); assert.doesNotMatch(stat.out, /EMPTY/);
+  const fade = check('f3-fade', scene({ js: late + "\nM.enter('#first', { at: 0, frames: 3, from: { opacity: 0 } });", html_extra: first }));   // fades up within 3 frames
+  assert.equal(fade.code, 0, fade.out); assert.doesNotMatch(fade.out, /EMPTY/);
+});
 test('a fault that lives only between line starts is found by the dense default, not by --sparse', { skip: chromeSkip }, () => {
   // a clashing label visible from the onset of word 5 of line 1 (7.27 s) for about 0.8 s: the sparse samples (5.6 s, 9.95 s, ...) miss it
   const html = scene({ html_extra: '<div id="clash" class="abs t-body" style="left:900px;top:430px">stride 4 pixels per step</div>',
@@ -62,4 +72,33 @@ test('a fault that appears only in the final hold is found by the default', { sk
 });
 test('--times replaces the sample list', { skip: chromeSkip }, () => {
   const r = check('times', scene(), ['--times', '3,6']); assert.equal(r.code, 0, r.out); assert.match(r.out, /2 sample times/);
+});
+
+// ---- what is measured: ink, not bounding boxes; paint, not hit areas; held, not mid-entrance
+const WORD = '<div id="w2" class="abs t-body" style="left:860px;top:950px">weights are learned</div>';
+const BAR = (attr) => `<div id="bar" ${attr} style="position:absolute;left:860px;top:966px;width:420px;height:10px;background:var(--ink)"></div>`;
+const showBoth = appear('w2', 'weights') + appear('bar', 'weights');
+test('an intended strike-through (data-strike) over a word is not OCCLUDED; the same bar without it is', { skip: chromeSkip }, () => {
+  fails('strike-no', scene({ html_extra: WORD + BAR(''), js_extra: showBoth }), 'OCCLUDED');
+  const ok = check('strike-yes', scene({ html_extra: WORD + BAR('data-strike'), js_extra: showBoth })); assert.equal(ok.code, 0, ok.out);
+  const decor = check('strike-decor', scene({ html_extra: WORD + BAR('data-decor'), js_extra: showBoth })); assert.equal(decor.code, 0, decor.out);
+});
+test('an empty or transparent svg wrapper over text, a stroke-only svg line and an element at opacity 0 do not occlude; a filled svg shape does', { skip: chromeSkip }, () => {
+  const svg = (inner) => `<svg id="wrap" style="position:absolute;left:840px;top:930px;width:520px;height:100px">${inner}</svg>`;
+  const ok1 = check('svg-empty', scene({ html_extra: WORD + svg(''), js_extra: appear('w2', 'weights') })); assert.equal(ok1.code, 0, ok1.out);
+  const ok2 = check('svg-stroke', scene({ html_extra: WORD + svg('<line x1="0" y1="40" x2="500" y2="40" style="stroke:var(--ink);stroke-width:4"/>'), js_extra: appear('w2', 'weights') })); assert.equal(ok2.code, 0, ok2.out);
+  const ok3 = check('ghost', scene({ html_extra: WORD + '<div id="ghost" style="opacity:0;position:absolute;left:840px;top:930px;width:520px;height:100px;background:var(--ground-2)"></div>', js_extra: appear('w2', 'weights') })); assert.equal(ok3.code, 0, ok3.out);
+  fails('svg-fill', scene({ html_extra: WORD + svg('<rect x="0" y="0" width="520" height="120" style="fill:var(--px-3)"/>'), js_extra: appear('w2', 'weights') }), 'OCCLUDED');
+});
+test('a rotated data-box is measured by its rotated rectangle: no OVERLAP with text in the empty corner of its bounding box, an OVERLAP with text it crosses', { skip: chromeSkip }, () => {
+  const diag = '<div id="diag" data-box="rule" style="position:absolute;left:1300px;top:300px;width:700px;height:20px;transform:rotate(45deg);transform-origin:0 0;background:var(--ink)"></div>';
+  const corner = '<div id="far" class="abs t-body" style="left:1560px;top:330px">stride 4 pixels</div>';           // inside the diagonal's bounding box, 250 px from the line
+  const cross = '<div id="on" class="abs t-body" style="left:1380px;top:420px">stride 4 pixels per step</div>';      // the line passes through it
+  const ok = check('rot-clear', scene({ html_extra: diag + corner, js_extra: appear('diag', 'weights') + appear('far', 'weights') })); assert.equal(ok.code, 0, ok.out);
+  const bad = fails('rot-cross', scene({ html_extra: diag + cross, js_extra: appear('diag', 'weights') + appear('on', 'weights') }), 'OVERLAP'); assert.match(bad.out, /ROTATED/);
+});
+test('a label sliding in is not flagged while it moves, only where it settles', { skip: chromeSkip }, () => {
+  const slide = (left) => scene({ html_extra: `<div id="slide" class="abs t-body" style="left:${left}px;top:420px">stride 4 pixels per step</div>`, js_extra: "M.enter('#slide', { at: B.f('kernel11'), frames: 90, ease: 'linear', from: { x: -700, opacity: 1 } });" });
+  const ok = check('slide-clear', slide(1400)); assert.equal(ok.code, 0, ok.out); assert.match(ok.out, /finding\(s\) skipped: an element was still moving/);      // crosses the 11 x 11 label on its way in
+  fails('slide-settles-on', slide(900), 'OVERLAP');                                                                                                            // ends on top of it: held, so it fails
 });

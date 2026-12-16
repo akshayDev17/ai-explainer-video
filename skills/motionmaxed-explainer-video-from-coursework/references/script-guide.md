@@ -104,6 +104,7 @@ placeholder too, and has an ADDED arithmetic row (section 5) with its working in
 - `A<n>`: an ADDED row: anything not in the source (section 5).
 - `C`: a connective that carries no claim and no number ("Check the cases.", "Here is why."). A `C` sentence that carries a number fails.
 Every sentence has at least one tag. Every number in a sentence must be in the source lines of one of its T rows, or listed with an A row.
+**Arithmetic carries its operands.** A sentence that works a sum ("twenty-seven point eight eight minus twenty-five point zero three is two point eight five") is tagged with the A row of the result AND with the T rows that hold its operands (`{T12,T13,A5}`): the A row lists only the numbers not in the source (the result), so an operand left to the A row alone fails the number check. Tag every operand's T row on every sentence that says it.
 
 ## 5. Source rows, ADDED rows, trace table (`trace_rows.py`)
 
@@ -162,13 +163,14 @@ lines with a quote, and classifies it:
   as WEAK when the new value happens to be elsewhere in the section: "stride five" for "stride four").
 - **Sentences with no number** ("needs agent trace") are listed with their nearest source lines: confirm each is a faithful statement of the
   source or an ADDED row, and write `<sentence id> L246-247`, `<sentence id> ADDED A03` or `<sentence id> C`. The script cannot judge a
-  definition or a claim; you can.
+  definition or a claim; you can. The line number it quotes is the line of a two-line window that HOLDS the overlap (never a blank line); source lines are hard-wrapped, so a claim may continue on the next line: read the line before and the line after.
+- **Resolution file format (`resolutions.txt`).** One decision per line, `<id> <decision>  # comment`. A sentence id is `<segment number>.<sentence number>` (`03.2`); a WEAK number mention id is `<sentence id>.n<k>` (`03.1.n1`: the k-th number mention of that sentence, counted from 1 in the order spoken; a power such as "C squared" is a mention; the id is printed next to every WEAK item in `trace-table-built.md`). A decision is `L<line>` or `L<from>-<to>` (the source says it there), `ADDED A<nn>` (an ADDED row carries it) or `C` (a connective, for a sentence). **A sentence takes ONE decision value**: a sentence that states a source claim and also carries an ADDED gloss gets the source lines (`03.2 L10-11`) and the gloss is covered by its A tag; do not write two lines for it. Each WEAK mention of the same sentence has its own `.n<k>` line.
 - `check-all.py --require-resolved` is the last gate: it fails while any item is open.
 
 ## 9. Streaming and the freeze rule (D40)
 
-When the first segments pass `check-all.py --require-resolved`, lock them: `freeze-text.py lock --segments 1-3`, then `make_script_json.py
---segments 1-3`. Audio, alignment and the storyboards of those segments start now, while you finish the rest. `estimate-durations.py
+When the first segments pass `check-all.py --require-resolved`, tell the conductor which ones; the CONDUCTOR (never you) locks them: `freeze-text.py lock --segments 1-3`, then `make_script_json.py
+--segments 1-3`. Audio, alignment and the storyboards of those segments start then, while you finish the rest. `estimate-durations.py
 --segments 1-3` gives per-line duration estimates (word count at 155 words per minute, +-10 percent) in the shape of `beats-input.json`, so a
 storyboard can start before the audio exists; the measured beats always win at build. After the lock, text is frozen: `freeze-text.py check`
 (also run by `check-all.py`) names any locked segment whose text changed. Changing one is a decision, not a polish: re-lock it, and its audio,
@@ -179,6 +181,7 @@ alignment, beats and scene are redone.
 - **Years.** `[[y:2009]]` speaks "twenty oh nine" and `trace_build` reads "twenty oh nine", "twenty twelve" and "nineteen ninety-five" as years.
   "Twenty twenty" is read as the year 2020 even where you meant two numbers (twenty, then twenty): rephrase. The transcriber writes years and
   spoken numbers as digits, so the aligner leaves them unmatched (null word times): that is expected, not an error in the script.
+- **Spoken powers of symbols ("sigma squared", "C squared").** `trace_build.py` reads `<base> squared` as a power and matches it with `\sigma^2`, `\sigma_B^2`, `σ²`, `x^2`, `(a+b)^2` in the source, comparing a Greek base by NAME (`sigma`) and a Latin base by its letter; the exponent must agree. When the source does not write that symbol, do one of two things: narrate the QUANTITY ("the variance", "the squared spread") so no power is spoken, or register the symbol form as an ADDED row (type `gloss`) whose claim contains the spoken form ("the variance is written sigma squared"): the power then reads ADDED. A `resolutions.txt` line cannot clear an untraced power (it is a number mention, not a sentence).
 - **A missing tag merges two sentences.** `build` now reports it. Add the tag; do not split the check.
 - **Small numbers are a weak signal (D43, D44).** A small number replaced by another that is written elsewhere in the section passes a value
   check. A constant inside a spoken formula ("m plus one") is traced as before and the recompute step never reads the narration. Re-read every
@@ -190,10 +193,11 @@ alignment, beats and scene are redone.
 - **Abbreviations with full stops** split a sentence and its line. Spell them out.
 - **The checks are by value and by words.** They cannot tell a faithful reworded reason from an invented one, or a correct definition from a
   wrong one: that is your reading of the "needs agent" list and your ADDED tags.
+- **Shell on macOS.** BSD `sed -i` needs an empty suffix argument (`sed -i '' 's/a/b/' file`); GNU `sed -i 's/a/b/' file` fails there. Never chain a heredoc after `sed -i ... &&`: a failed sed silently skips the heredoc and the file keeps its old content. Prefer the Edit tool for changing files.
 - **Do not edit the source, the checks or the rows to make a check pass.** A check that cannot pass is a finding: report it.
 
 ## 11. Final report (short: facts and paths, no narration quotes)
 
 Words and segments (with their word counts), minutes at 155 words per minute, the coverage summary (omissions with reasons), the ADDED rows
-by type, `check-all.py` result (counts of TRACED, ADDED, WEAK, IGNORED, UNTRACED and the resolved and open items), the lock state, and
-anything unresolved.
+by type, `check-all.py` result (counts of TRACED, ADDED, WEAK, IGNORED, UNTRACED and the resolved and open items), whether you wrote the segments the conductor may lock (you never run `freeze-text.py lock` yourself: the
+conductor verifies and locks), and anything unresolved.

@@ -2,12 +2,12 @@
 // including the two frames either side of the join (the place where `-ss` seeks returned wrong frames).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { TOOLS, ffmpegSkip } from './helpers.mjs';
-import { frameWindows, sceneTiles, declaredBeats } from '../../tools/scene/review-sheets.mjs';
+import { frameWindows, sceneTiles, declaredBeats, extractFrames, FRAMES_PER_PASS } from '../../tools/scene/review-sheets.mjs';
 
 const line = (i, start, words = []) => ({ line: i, text: 'x', start, end: start + 0.2, words: words.map(([n, s]) => ({ n, w: 'w', start: s, end: s + 0.05 })) });
 const SEGS = [
@@ -65,4 +65,22 @@ test('a video shorter than the windows is an error that says so; a bad --fps is 
   assert.equal(r.code, 1); assert.match(r.out, /shorter than the windows/);
   const f = sheets(['--fps', '25', '--out', join(D, 'out3')]);
   assert.equal(f.code, 1); assert.match(f.out, /fps/);
+});
+
+test('extractFrames selects far more than one pass of frames (135 of 200) in chunks: every still is the frame asked for, across the chunk boundaries', { skip: ffmpegSkip }, () => {
+  const long = join(D, 'long.mp4');
+  // luma = 16 + 7 * (N mod 30): a tile's brightness gives the frame number modulo 30, so an off-by-one at a chunk boundary shows
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "color=c=black:s=160x90:r=30:d=7,format=yuv420p,geq=lum='16+7*mod(N,30)':cb=128:cr=128", '-c:v', 'libx264', '-crf', '8', '-pix_fmt', 'yuv420p', '-r', '30', long]);
+  assert.equal(r.status, 0);
+  const frames = []; for (let n = 38; n < 38 + 135; n++) frames.push(n);                    // 135 frames: 4 passes of 40, and the boundaries 78, 118, 158 inside the span
+  assert.ok(frames.length > 3 * FRAMES_PER_PASS);
+  const out = extractFrames(long, frames, join(D, 'many-stills'));
+  assert.equal(Object.keys(out).length, 135);
+  for (const n of frames) assert.equal(frameOf(out[n]) % 30, n % 30, `still f${n}`);
+  assert.deepEqual(readdirSync(join(D, 'many-stills')).filter((f) => f.startsWith('.')), []);   // no leftover pass folder
+  // a video shorter than the wanted frames still reports it, naming the totals
+  assert.throws(() => extractFrames(long, [10, 20, 400], join(D, 'short-stills')), /yielded 2 of the 3 wanted frames.*shorter than the windows/);
+  // the same frames with a tiny pass size give identical files (the outputs do not depend on the chunking)
+  const out2 = extractFrames(long, frames.slice(0, 12), join(D, 'small-pass'), { perPass: 5 });
+  for (const n of frames.slice(0, 12)) assert.equal(frameOf(out2[n]) % 30, n % 30);
 });

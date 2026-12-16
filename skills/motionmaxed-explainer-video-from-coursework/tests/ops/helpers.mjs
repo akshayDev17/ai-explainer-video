@@ -17,13 +17,13 @@ export function node(script, args, opts = {}) {
 }
 export const ops = (tool, args, opts) => node(join(OPS, tool), args, opts);
 
-// transcript lines: [{ at (ms), kind: 'assistant'|'tool_result'|'prompt', id?, out?, think?, toolUse?:[id], resultFor?:[id], model?, text? }]
+// transcript lines: [{ at (ms), kind: 'assistant'|'tool_result'|'prompt', id?, out?, think?, toolUse?:[id], toolCmd? (the command text of those tool calls), resultFor?:[id], model?, text? }]
 export function writeTranscript(file, lines) {
   mkdirSync(dirname(file), { recursive: true });
   const rows = lines.map((l, i) => {
     const timestamp = iso(l.at);
     if (l.kind === 'assistant') {
-      const content = [{ type: 'text', text: l.text ?? 'x' }, ...(l.toolUse ?? []).map((id) => ({ type: 'tool_use', id, name: l.toolName ?? 'Bash', input: {} }))];
+      const content = [{ type: 'text', text: l.text ?? 'x' }, ...(l.toolUse ?? []).map((id) => ({ type: 'tool_use', id, name: l.toolName ?? 'Bash', input: l.toolCmd ? { command: l.toolCmd } : {} }))];
       const usage = { input_tokens: l.in ?? 1, output_tokens: l.out ?? 0, cache_creation_input_tokens: l.cw ?? 0, cache_read_input_tokens: l.cr ?? 0, ...(l.think !== undefined ? { output_tokens_details: { thinking_tokens: l.think } } : {}) };
       return { type: 'assistant', uuid: `u${i}`, timestamp, message: { id: l.id, model: l.model ?? 'test-model', content, usage } };
     }

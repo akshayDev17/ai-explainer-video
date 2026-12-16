@@ -49,6 +49,9 @@ export function ledgerDirFromArgs(args) {
   return join(work, typeof args.agent === 'string' ? `ledger-${args.agent}` : 'ledger');
 }
 
+// A directory that already is a ledger dir (the ledger tool or a brief generator made it).
+export const isLedgerDir = (d) => ['config.json', 'ledger.jsonl', 'events.jsonl'].some((f) => existsSync(join(d, f)));
+
 // <work>/ledger-seg01 -> 'seg01'; <work>/ledger -> 'main'
 export const agentLabel = (dir) => basename(dir).replace(/^ledger-?/, '') || 'main';
 
@@ -78,12 +81,23 @@ export function openStages(dir) {
   const ev = readJsonl(join(dir, 'events.jsonl'));
   const state = new Map();     // stage -> { since, note, revOpen }
   for (const e of ev) {
+    if (e.after_end) continue;                       // a revision recorded against an ended stage (openAfterEndRevisions)
     if (e.ev === 'begin') state.set(e.stage, { stage: e.stage, since: e.at, note: e.note ?? null, retroactive: !!e.retroactive, revOpen: null });
     else if (e.ev === 'rev-begin' && state.has(e.stage)) state.get(e.stage).revOpen = { since: e.at, reason: e.reason };
     else if (e.ev === 'rev-end' && state.has(e.stage)) state.get(e.stage).revOpen = null;
     else if (e.ev === 'end' || e.ev === 'end-unbegun') state.delete(e.stage);
   }
   return [...state.values()];
+}
+
+// Revisions opened on a stage that had already ended (rev-begin after `end`) and not yet closed: [{ stage, since, reason }].
+export function openAfterEndRevisions(dir) {
+  const open = new Map();
+  for (const e of readJsonl(join(dir, 'events.jsonl'))) {
+    if (e.ev === 'rev-begin' && e.after_end) open.set(e.stage, { stage: e.stage, since: e.at, reason: e.reason });
+    else if (e.ev === 'rev-end' && e.after_end) open.delete(e.stage);
+  }
+  return [...open.values()];
 }
 
 // Unique intervals [from,to] in ms -> merged union length in ms

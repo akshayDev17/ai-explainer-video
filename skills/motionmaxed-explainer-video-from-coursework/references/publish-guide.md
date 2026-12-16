@@ -7,10 +7,10 @@ Why chapters matter here: the videos are played in part (D31), so the chapters, 
 ## 25a Chapters, captions, title, description
 
 ```
-$L begin --work $W --stage 25a --note "chapters, captions, title"
+L begin --work $W --stage 25a --note "chapters, captions, title"
 # write $W/audio/publish.json (below), then
 node $T/publish.mjs --work $W/audio --script $W/audio/script.json --captions-words $W/audio/beats-input.json --dest $W/final/publish
-$L end --work $W --stage 25a --note "<chapters, cues>"
+L end --work $W --stage 25a --note "<chapters, cues>"
 ```
 `--work` is the AUDIO folder: the tool reads `timeline.json`, `publish.json` and `narration/<key>.src` there. `--script` makes the output folder name (`<videoIndex>-<slug of the title>`) and cross-checks the keys.
 
@@ -32,12 +32,12 @@ The tool checks, and exits 2 listing every error: at least 3 chapters (YouTube i
 
 Needs `title.txt` in the destination folder first (run 25a), and a PNG still taken from this video's own scenes:
 ```
-$L begin --work $W --stage 25b --note thumbnail
+L begin --work $W --stage 25b --note thumbnail
 node $S/tools/scene/shot.mjs <key> <t> $W/audio/thumb-still.png --work $W      # a still of the scene at time t seconds
 echo '{"videos":[{"index": <videoIndex>}]}' > $W/plan.enriched.json            # videoIndex as in audio/script.json
 # write $W/audio/thumbnail.json (below), then
 node $T/thumbnail.mjs --work $W/audio --script $W/audio/script.json --plan $W/plan.enriched.json --dest $W/final/publish --standalone
-$L end --work $W --stage 25b --note "<hook>"
+L end --work $W --stage 25b --note "<hook>"
 ```
 **`W/audio/thumbnail.json`:**
 ```json

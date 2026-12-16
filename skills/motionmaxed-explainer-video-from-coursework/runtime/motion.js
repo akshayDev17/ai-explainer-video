@@ -494,7 +494,9 @@ function film(cfg) {
     return vals;
   }
   function cascade(list, o) {
-    const T = els(list), gaps = o.gaps == null ? 2 : o.gaps, out = []; let f = q(o.at || 0);
+    for (const sel of [].concat(list)) if (typeof sel === 'string' && !document.querySelector(sel))       // a bare id such as 'row1' is a TAG selector and matches nothing: throw, never build an empty cascade
+      throw new Error('Motion: M.cascade: no element for selector "' + sel + '"' + (/^[A-Za-z][\w-]*$/.test(sel) ? ' (a selector needs its # or . : did you mean "#' + sel + '" or ".' + sel + '"?)' : ''));
+    const T = need(els(list), 'cascade'), gaps = o.gaps == null ? 2 : o.gaps, out = []; let f = q(o.at || 0);
     T.forEach((e, i) => { out.push(f); o.fn(e, f, i); mark(f, 'cascade', nm(e)); f += Array.isArray(gaps) ? gaps[Math.min(i, gaps.length - 1)] : gaps; });
     return out;
   }

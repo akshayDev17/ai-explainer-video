@@ -35,7 +35,7 @@ Say in the same message, as options the user may change: scene pool size 6, TTS 
 | **Audio agent** (optional) | 22a and 22b from `W/briefs/audio.md` (ledger `W/ledger-audio`), if you want to hand them off. The default is that you run them. The brief can be filled before alignment (`COUNT` is read from `audio/script.json`). |
 | **Render agent** (optional) | 24a to 24c from `W/briefs/render.md` (ledger `W/ledger-render`), for a very long film. The default is that you do it. |
 
-Spawn recipe (Claude Code; other harnesses: `references/harness-notes.md`): the Agent tool, `subagent_type: general-purpose`, no `model` override (the agent runs on your own model; never a smaller one), `run_in_background: true`. Prompt: "You are the <role> for the video <name>. Your whole task is the brief at `<brief path>`: read it now and follow it exactly. Work folder `<W>`, skill folder `<S>`." For the script agent add: "Also read `<S>/references/script-guide.md` first; it is the stage guide." Each agent records its own stages in its private ledger dir (the brief gives the commands). When it reports back, check its files with the tools below.
+Spawn recipe (Claude Code; other harnesses: `references/harness-notes.md`): the Agent tool, `subagent_type: general-purpose`, no `model` override (the agent runs on your own model; never a smaller one), `run_in_background: true`. Prompt: "You are the <role> for the video <name>. Your whole task is the brief at `<brief path>`: read it now and follow it exactly. Work folder `<W>`, skill folder `<S>`." For the script agent add: "Also read `<S>/references/script-guide.md` first; it is the stage guide." Each agent records its own stages in its private ledger dir (the brief gives the commands, and its exact `register` marker, which `agent-brief.mjs` and `scene-brief.mjs` print per agent). **Never begin or end a sub-agent's stage (20a, 23a to 23c, and the audio and render agents' stages) in your own (conductor) ledger**: a stage ended there without a begin is recorded as an UNBEGUN fault and the agent's real row stays in its own dir. When it reports back, check its files with the tools below.
 
 ## 3. Rules (they hold on every harness)
 
@@ -50,7 +50,7 @@ Spawn recipe (Claude Code; other harnesses: `references/harness-notes.md`): the 
 9. **Voice is Gemini TTS only (D6).** The key comes from the secret store, never printed or stored; scrub error messages.
 10. **30 fps and GPU on (D29, D42).** One Chrome mode and flag set for the whole film, written by `film-config.mjs` and checked by `mode-pin-check.mjs`. 24 fps was offered and declined.
 11. **Review is never skipped (D9, D20).** A vision model looks at one contact sheet per scene (from the rendered video) and one seam sheet. If your model cannot see images, stop and tell the user to switch to one that can, then resume from the handoff. A gate PASS is not the verdict.
-12. **Log revisions live.** Every fix loop is `rev-begin --reason "<why>"` when it starts and `rev-end` when it ends, never written afterwards; every stage has `begin` and `end`. Every gate flag is logged real or false with a reason (`gate-flags.md`).
+12. **Log revisions live.** Every fix loop is wrapped with `rev-run --reason "<why>" -- <command>` (it opens the revision, runs the command, always closes it), or, when the fix is not one command, `rev-begin --reason "<why>"` when it starts and `rev-end` when it ends, never written afterwards; every stage has `begin` and `end`. A stage that has already ended still accepts a revision (flagged `after-end-revision`). Every gate flag is logged real or false with a reason (`gate-flags.md`).
 13. **State lives on disk.** Nothing important stays only in your conversation: run `handoff.mjs` after every stage so another model or harness can resume, and write every decision and assumption you take (an unattended run especially) into `W/HANDOFF-notes.md`.
 14. **Do not edit shared tools, the look, the kit files or another agent's scene to make a check pass.** A check that cannot pass is a finding: report it. Never touch the user's home skill folders, never commit unless asked, never put videos in git.
 
@@ -69,12 +69,19 @@ Spawn recipe (Claude Code; other harnesses: `references/harness-notes.md`): the 
 | 24c | assemble, duration check, sheets, look at them | you | the mp4 exists, duration matches, sheets seen |
 | 25a, 25b | chapters and captions; thumbnail (optional) | you | the files in `final/publish/` |
 
-Ledger shorthand for the conductor's own stages: `L="node $S/tools/ops/stage-ledger.mjs"`; `$L begin --work $W --stage 22a --note audio` ... `$L end --work $W --stage 22a --note "<result>"`; `$L rev-begin --work $W --stage 22a --reason "<why>"` / `$L rev-end --work $W --stage 22a`. Wrap every stage you run yourself in `begin` and `end` (a forgotten one is a recorded fault), and after every stage run `node $S/tools/ops/handoff.mjs --work $W`. Exact flags, outputs and checks of every command: `references/pipeline.md`.
+Ledger shorthand for the conductor's own stages, a shell FUNCTION (it works in bash and zsh; `L="node ..."; $L ...` does not: zsh does not split the variable into words):
+```
+L(){ node "$S/tools/ops/stage-ledger.mjs" "$@"; }
+L begin --work $W --stage 22a --note audio        # ... the stage ...
+L end --work $W --stage 22a --note "<result>"
+L rev-run --work $W --stage 22a --reason "<why>" -- <the command of the fix loop>      # or rev-begin ... / rev-end ...
+```
+Wrap every stage you run yourself in `begin` and `end` (a forgotten one is a recorded fault), and after every stage run `node $S/tools/ops/handoff.mjs --work $W`. Only YOUR stages go in `W/ledger` (setup, 10a, 22a, 22b, 24a to 25b); the script agent's 20a and each scene author's 23a to 23c are begun and ended by the agent in its own ledger dir: never begin or end them yourself. The tool refuses a `--ledger` path that is not an existing ledger dir and not inside `--work` (a stray folder from a malformed path), and a flag with no value. Exact flags, outputs and checks of every command: `references/pipeline.md`.
 
 **Setup (do this first, in this order).**
 ```
 node $S/tools/ops/init-work.mjs --work $W --source <source file> --name <slug> --harness <claude-code|other> --model <your model id>
-$L register --work $W --marker "<a fresh string of 12+ characters>"      # claude-code only: finds your transcript so your tokens are counted
+L register --work $W --marker "mk-<slug>-ledger-<8 hex digits you make up>"      # claude-code only: finds your transcript so your tokens are counted (type it out; it must hold the dir name 'ledger' and a hex nonce)
 ```
 `init-work` writes `RUN.json` with `invoked_at`: that is the clock start of the run (section 5). It creates the folders, copies the runtime, components and look into `W/_kit`.
 Look: if a series look exists, copy its `look.json` and `look.md` into `W/look/`, copy new component files from the earlier run (`cp -n <prev>/_kit/components/* $W/_kit/components/`), then `node $S/tools/scene/look-gen.mjs --work $W`. If not, derive it from the course text by `references/look.md` into `W/look/look.json` and `look.md`, then run `look-gen.mjs`. Then vision check (harness-notes).
@@ -98,7 +105,7 @@ The audio cache is keyed by segment text only: after changing voice or model, de
 node $T/align.mjs --script $W/audio/script.json --work $W/audio --whole-track > $W/audio/align.log 2>&1 && tail -n 8 $W/audio/align.log
 python3 $S/tools/script/make_beats_input.py --work $W --align-log $W/audio/align.log
 ```
-`--work` of `align.mjs` is the audio folder. One transcription request for the whole track (a daily quota of 100): never re-run it needlessly. `make_beats_input.py` writes `beats-input.json`, `beats.js`, `line-word-table.md` and must exit 0 (windows tile, lines monotone, coverage above 0.5).
+`--work` of `align.mjs` is the audio folder. One transcription request for the whole track (a daily quota of 100): never re-run it needlessly. `make_beats_input.py` writes `beats-input.json`, `beats.js`, `line-word-table.md` and must exit 0 (windows tile, lines monotone, coverage above 0.5). Spoken numbers the transcriber writes as digits ("27.88", "25.03%,") are counted as covered and get estimated times, so a numbers-heavy segment no longer fails on them. If a segment STILL fails coverage, read the unmatched words the tool lists: if they are spoken numbers or acronyms (not a bad recording), re-run with `--min-coverage <lower>` (for example `0.4`) and record the value, the segment, its coverage and the reason in `W/HANDOFF-notes.md` and the final report. Never lower it silently, never alter the text to pass; a re-transcription would return digits again. Details: `references/pipeline.md` (22b).
 
 **23a/b/c Scenes (scene authors, work queue).**
 ```
@@ -158,7 +165,9 @@ All state is on disk. To continue a run, or to take over on another model or har
 
 In `W/final/`: `<name>.mp4` (the video, narration in it), the per-segment mp4s, `review/` (contact sheets, seam sheet), `RUN-REPORT.md` (the stats table and totals); `W/HANDOFF.md`; `W/script/` (narration, coverage ledger, ADDED claims, trace table, numbers log); `W/audio/` (script.json, narration wav files, beats-input.json); `W/scenes/<key>/` (scene, storyboard, check output, gate flags, review notes); with publish, `W/final/publish/<NN>-<slug>/` (`title.txt`, `description.md`, `captions.srt`, `thumbnail.png`).
 
-Answer with: the path of the mp4 and its duration; the stats table with the proper number (f), elapsed (b), summed agent work labelled as double counting, all-in tokens (e) or "unavailable"; the gate flags judged real versus false; script omissions; the assumptions taken; and 2 to 4 specific questions only the user can judge (the look, the pacing, one scene against another). Give file paths; do not push files at the user. The user reviews every video: it is not done until they have, or skip it.
+Open questions the conductor must ALWAYS list (series decisions that a run never takes, so the answer is the user's): **ask the user whether the accent may extend to non-kernel emphasis.** A series look whose accent has one meaning (in the CNN series, the kernel) defines no emphasis colour or prop for other subjects (layers, loss, a penalty, a landscape): when a video is about those, the authors emphasise with ink weight, and one may spend the accent on something else. Ask it whenever a video's subject is not the accent's one meaning. The run does not edit `look.json`; the question goes to the user with the one scene that was most affected, and a yes becomes a look change for the whole series (`references/look.md`), not a per-video tweak.
+
+Answer with: the path of the mp4 and its duration; the stats table with the proper number (f), elapsed (b), summed agent work labelled as double counting, all-in tokens (e) or "unavailable"; the gate flags judged real versus false (for G6: how many creep runs were accepted as staged, by the rule in `references/render-guide.md`, and the uncertain ones the user should look at, usually a single object sliding that the gate labelled "steady drift"); any `--min-coverage` below 0.5 that was used, with the segment and the reason; script omissions; the assumptions taken; and 2 to 4 specific questions only the user can judge (the look, the pacing, one scene against another). Give file paths; do not push files at the user. The user reviews every video: it is not done until they have, or skip it.
 
 ## 9. References
 

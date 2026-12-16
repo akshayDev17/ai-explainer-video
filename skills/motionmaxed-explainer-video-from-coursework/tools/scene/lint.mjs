@@ -4,6 +4,10 @@
 //       on a container that is a real grid or equation (>= 2% of the frame, or >= 3 text blocks, or for data-eq an operator in the text); a stray label wearing the attribute is NOT exempt and raises X1.
 //   (2) C3 (counter) and C4 (metadata) only fire for text in a chrome zone (corner, edge strip, top/bottom band): 'Step 2' or '3 / 4' inside a diagram, or 12:30 in a worked example, is content.
 //   (3) every exemption actually used is printed ('note: ... exempt'), so a reviewer sees what was waived.
+//   (4) data-header marks the TITLE OF A DIAGRAM ('Step 2: batch normalisation', '56 layers', 'Overfitting versus degradation'): a text of 2 to 12 words and at most 60 characters. It is exempt from the
+//       corner/edge label rule C1, the counter rule C3 ('Step 2', '56-layer', a numbered header), the mono rule C5, the header/footer ROW rule of C6, the kicker rule C7 and the left-anchored headline rule D1
+//       (a statement set left of a chart). It is NOT exempt from C2 (tracked caps) or C4 (production metadata), nor from the V rules. A stray label (one word, or a long sentence) wearing it is refused with X1,
+//       like the other three attributes. The exemption is printed.
 // The rest of the rules are unchanged from the original.
 // lint.mjs - gate G5 "no page chrome": a DOM-level lint for HUD / slide-deck / vibe-coded-UI patterns in a film's index.html.
 //
@@ -132,14 +136,17 @@ const PAGE_LIB = String.raw`(() => {
     const isSurface = (a) => {
       if (surfCache.has(a)) return surfCache.get(a);
       let res = false;
-      if (a.hasAttribute && (a.hasAttribute('data-ui') || a.hasAttribute('data-grid') || a.hasAttribute('data-eq'))) {
+      if (a.hasAttribute && (a.hasAttribute('data-ui') || a.hasAttribute('data-grid') || a.hasAttribute('data-eq') || a.hasAttribute('data-header'))) {
         // CHANGED FOR EXPLAINERS: grids and equations are exempt, but only a container that is big enough or holds several labels counts as one
         const r = a.getBoundingClientRect(), area = (r.width * r.height) / (W * H);
         let nText = 0; const w2 = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
         for (let q = w2.nextNode(); q; q = w2.nextNode()) if (q.textContent.trim()) nText++;
         const mathy = a.hasAttribute('data-eq') && /[=+\u2212\u00d7\u00f7\u2211\u222b\u221a\u2248<>^\/]/.test(a.textContent);   // an equation holds an operator
-        res = area >= 0.02 || nText >= 3 || mathy;
-        if (!res) badExempt.push({ id: id(a), snip: snip(a, a.textContent.trim()), bbox: [r.left / W, r.top / H, r.right / W, r.bottom / H], attr: a.hasAttribute('data-ui') ? 'data-ui' : a.hasAttribute('data-grid') ? 'data-grid' : 'data-eq' });
+        const words = a.textContent.trim().split(/\s+/).filter(Boolean).length, chars = a.textContent.trim().length;
+        const titled = a.hasAttribute('data-header') && words >= 2 && words <= 12 && chars <= 60;
+        const other = a.hasAttribute('data-ui') || a.hasAttribute('data-grid') || a.hasAttribute('data-eq');
+        res = (other && (area >= 0.02 || nText >= 3 || mathy)) || titled;
+        if (!res) badExempt.push({ id: id(a), snip: snip(a, a.textContent.trim()), bbox: [r.left / W, r.top / H, r.right / W, r.bottom / H], attr: a.hasAttribute('data-ui') ? 'data-ui' : a.hasAttribute('data-grid') ? 'data-grid' : a.hasAttribute('data-eq') ? 'data-eq' : 'data-header' });
       }
       else if (a !== document.body && a !== document.documentElement) {
         const s = cs(a), c = rgba(s.backgroundColor);
@@ -184,7 +191,8 @@ const PAGE_LIB = String.raw`(() => {
       const lsRaw = s.letterSpacing === 'normal' ? 0 : parseFloat(s.letterSpacing) || 0;
       const letters = text.replace(/[^A-Za-z]/g, '');
       const sf = surfaceOf(g.c);
-      blocks.push({ id: id(g.c), text: text.slice(0, 120), x0: g.x0 / W, y0: g.y0 / H, x1: g.x1 / W, y1: g.y1 / H, fs: fs / H, ls: lsRaw / fs,
+      const hdr = !!(sf && sf.hasAttribute('data-header') && !sf.hasAttribute('data-ui') && !sf.hasAttribute('data-grid') && !sf.hasAttribute('data-eq'));     // the nearest surface is a diagram title
+      blocks.push({ id: id(g.c), hdr, text: text.slice(0, 120), x0: g.x0 / W, y0: g.y0 / H, x1: g.x1 / W, y1: g.y1 / H, fs: fs / H, ls: lsRaw / fs,
         up: s.textTransform === 'uppercase' || (letters.length >= 3 && letters === letters.toUpperCase()),
         mono: /mono|menlo|courier|consolas/i.test(s.fontFamily), w: +s.fontWeight || 400, color: rgba(s.color).map((v, i) => (i < 3 ? Math.round(v) : +(v * opacity(p)).toFixed(2))),
         ta: cont.textAlign, lines: g.tops.size, ui: sf ? id(sf) : 0, uiCaptured: !!(sf && sf.getAttribute && sf.closest('[data-ui="captured"]')), snip: snip(g.c, text) });
@@ -243,7 +251,7 @@ const RX = {
 };
 
 function evalSample(t, A, B, hits) {
-  for (const x of A.badExempt || []) addHit('X1', t, x.snip, { text: '', snippet: x.snip, bbox: bb({ x0: x.bbox[0], y0: x.bbox[1], x1: x.bbox[2], y1: x.bbox[3] }), note: x.attr + ' on a container under 2% of the frame with fewer than 3 text blocks (and no math operator for data-eq): not a grid or an equation, so the exemption is refused (a stray label cannot exempt itself)' });
+  for (const x of A.badExempt || []) addHit('X1', t, x.snip, { text: '', snippet: x.snip, bbox: bb({ x0: x.bbox[0], y0: x.bbox[1], x1: x.bbox[2], y1: x.bbox[3] }), note: x.attr === 'data-header' ? 'data-header on a text of fewer than 2 words, over 12 words or over 60 characters: not a diagram title, so the exemption is refused (a stray label cannot exempt itself)' : x.attr + ' on a container under 2% of the frame with fewer than 3 text blocks (and no math operator for data-eq): not a grid or an equation, so the exemption is refused (a stray label cannot exempt itself)' });
   hits.exemptMax = Math.max(hits.exemptMax || 0, A.exemptBlocks || 0);
   const blocks = A.blocks, shapes = A.shapes;
   const stable = (b) => B.blocks.some((c) => c.text === b.text && Math.abs(c.x0 - b.x0) < 0.006 && Math.abs(c.y0 - b.y0) < 0.006);
@@ -257,16 +265,16 @@ function evalSample(t, A, B, hits) {
     if (RX.greeting.test(b.text)) { addHit('V1', t, b.text, d); kind(b, 'greeting', b.text); }
     if (RX.labelValue.test(b.text) && !RX.meta.test(b.text)) { addHit('V2', t, b.text, d); kind(b, 'label.value', b.text); }
     if (ZINC.some((k) => near(b.color, k, 10)) && b.color[3] >= 0.5) { addHit('V4', t, '#' + b.color.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), { ...d, text: b.text }); kind(b, 'zinc', b.text); }
-    if (b.ui) continue;
-    // page chrome
+    if (b.ui && !b.hdr) continue;
+    // page chrome (a data-header title is exempt from C1, C3 and C5 only; it has b.ui, so it is also outside `free`: no C6 row, C7 or D1)
     const stab = stable(b);
     const corner = (cx < 0.2 || cx > 0.8) && (cy < 0.14 || cy > 0.86), edge = b.y1 < 0.07 || b.y0 > 0.93 || b.x1 < 0.05 || b.x0 > 0.95;
-    if (small && stab && (corner || edge)) addHit('C1', t, b.text, d);
+    if (small && stab && (corner || edge) && !b.hdr) addHit('C1', t, b.text, d);
     if (b.up && b.ls >= 0.05 && b.fs <= 0.045 && b.text.replace(/[^A-Za-z]/g, '').length >= 2) addHit('C2', t, b.text, { ...d, note: 'letter-spacing ' + b.ls.toFixed(2) + 'em' });
     const zone = corner || edge || cy < 0.12 || cy > 0.88;       // CHANGED FOR EXPLAINERS: C3 and C4 need a chrome zone: the same strings inside a diagram or a worked example are content
-    if (zone && b.fs <= 0.06 && (RX.counterNum.test(b.text) || RX.counterWord.test(b.text) || (b.fs <= 0.05 && RX.counterBare.test(b.text))) && !/^\s*24\s*\/\s*7\b/.test(b.text)) addHit('C3', t, b.text, d);
+    if (!b.hdr && zone && b.fs <= 0.06 && (RX.counterNum.test(b.text) || RX.counterWord.test(b.text) || (b.fs <= 0.05 && RX.counterBare.test(b.text))) && !/^\s*24\s*\/\s*7\b/.test(b.text)) addHit('C3', t, b.text, d);
     if (zone && ((RX.meta.test(b.text) && b.fs <= 0.06) || (RX.ver.test(b.text) && b.fs <= 0.04))) addHit('C4', t, b.text, d);
-    if (b.mono && small) addHit('C5', t, b.text, d);
+    if (b.mono && small && !b.hdr) addHit('C5', t, b.text, d);
   }
   // C6: bars / hairlines / left+right small-text rows in the outer bands
   for (const s of shapes) {
@@ -382,7 +390,7 @@ let br, exitCode = 0;
   await page.close();
 
   // ---------- report
-  if (hits.exemptMax) hits.exempt.add(hits.exemptMax + ' text block(s) sit inside a data-ui / data-grid / data-eq container and are exempt from the chrome rules (largest count over the samples)');
+  if (hits.exemptMax) hits.exempt.add(hits.exemptMax + ' text block(s) sit inside a data-ui / data-grid / data-eq / data-header container and are exempt from the chrome rules (data-header: C1, C3, C5, C6 row, C7, D1 only) (largest count over the samples)');
   const out = { file: path.resolve(src.replace(/^file:\/\//, '')), width: W, height: H, duration: dur, samples: times, rules: [], exemptions: [...hits.exempt] };
   let failed = [];
   for (const r of Object.values(RULE)) {

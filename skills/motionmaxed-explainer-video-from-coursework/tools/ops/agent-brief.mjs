@@ -16,7 +16,7 @@ import { readTemplate, fill, commonValues, ensureAgentLedger, readBeats } from '
 const ROLES = { script: 'script-agent.md', audio: 'audio-agent.md', render: 'render-agent.md' };
 const DEFAULTS = { WORD_CAP: 130, VOICE: 'Aoede', TTS_MODEL: 'gemini-3.8-flash-lite-tts', CONCURRENT: 6, PORT0: 9451, FPS: 30 };
 
-export function agentBriefText({ work, role, sets = {}, source = null }) {
+export function agentBriefText({ work, role, sets = {}, source = null, withMarker = false }) {
   if (!ROLES[role]) throw new Error(`unknown role '${role}' (use ${Object.keys(ROLES).join(', ')})`);
   const run = readRunJson(work), beats = readBeats(work);
   const keys = beats?.segments?.map((s) => s.key) ?? [];
@@ -26,7 +26,9 @@ export function agentBriefText({ work, role, sets = {}, source = null }) {
     SOURCE: source ?? run.source ?? undefined, KEY_PREFIX: run.name,
     COUNT: count || undefined, SEGMENT_KEYS: keys.join(', ') || undefined, TOTAL: beats?.total !== undefined ? Number(beats.total).toFixed(2) : undefined, ...sets };
   ensureAgentLedger({ work, agent: role });
-  return fill(readTemplate(ROLES[role]), Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined && v !== null)));
+  const filled = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined && v !== null));
+  const text = fill(readTemplate(ROLES[role]), filled);
+  return withMarker ? { text, marker: filled.MARKER } : text;
 }
 
 if (isMain(import.meta.url)) {
@@ -34,10 +36,10 @@ if (isMain(import.meta.url)) {
   const work = workDir(a), role = a.role;
   const sets = Object.fromEntries((a.multi.set ?? []).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), kv.slice(i + 1)]; }));
   try {
-    const text = agentBriefText({ work, role, sets, source: typeof a.source === 'string' ? resolve(a.source) : null });
+    const { text, marker } = agentBriefText({ work, role, sets, source: typeof a.source === 'string' ? resolve(a.source) : null, withMarker: true });
     const file = typeof a.out === 'string' ? resolve(a.out) : join(work, 'briefs', `${role}.md`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
-    console.log(`${role}: ${file}`);
+    console.log(`${role}: ${file}\n    marker ${marker}`);
   } catch (e) { console.error('[agent-brief] ' + e.message); console.error('usage: agent-brief.mjs --work <W> --role script|audio|render [--out file] [--set NAME=value] [--source path]'); process.exit(2); }
 }

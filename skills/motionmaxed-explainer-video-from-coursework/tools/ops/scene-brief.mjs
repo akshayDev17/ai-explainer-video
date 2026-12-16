@@ -11,7 +11,8 @@
 //   - (re)writes <W>/audio/line-word-table.md from beats-input.json, which the brief tells the author to read.
 // Default output: <W>/scenes/_briefs/<key>.md (outside the scene folder on purpose: a file in <W>/scenes/<key>/ would make
 // scene-status call a segment started). The first segment is the kit author (it sets the component kit before the others
-// run, D34); --no-kit-author turns that off. Exit 2 on bad input; a placeholder left unfilled is an error.
+// run, D34); --no-kit-author turns that off. The line after each brief prints the exact `marker` that brief tells the author to register with (it holds the ledger
+// dir name and a random nonce; `stage-ledger.mjs register` refuses any other). Exit 2 on bad input; a placeholder left unfilled is an error.
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { parseArgs, workDir, isMain, SKILL_ROOT } from './ops-lib.mjs';
@@ -40,7 +41,7 @@ export function writeSceneBrief({ work, beats, key, out, kitAuthor = true }) {
   const file = out ? resolve(out) : join(work, 'scenes', '_briefs', `${key}.md`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
-  return { key, file, ledger: v.LEDGER_DIR, lines: v.LINES, duration: v.DURATION };
+  return { key, file, ledger: v.LEDGER_DIR, lines: v.LINES, duration: v.DURATION, marker: v.MARKER };
 }
 
 if (isMain(import.meta.url)) {
@@ -55,10 +56,10 @@ if (isMain(import.meta.url)) {
   try {
     if (a.all || a._[0] === 'scene-briefs-all') {
       const dir = typeof a['out-dir'] === 'string' ? resolve(a['out-dir']) : join(work, 'scenes', '_briefs');
-      for (const s of beats.segments) { const r = writeSceneBrief({ work, beats, key: s.key, out: join(dir, `${s.key}.md`), kitAuthor }); console.log(`${r.key}: ${r.file}  (${r.lines} lines, ${r.duration} s, ledger ${r.ledger})`); }
+      for (const s of beats.segments) { const r = writeSceneBrief({ work, beats, key: s.key, out: join(dir, `${s.key}.md`), kitAuthor }); console.log(`${r.key}: ${r.file}  (${r.lines} lines, ${r.duration} s, ledger ${r.ledger})\n    marker ${r.marker}`); }
     } else if (typeof a.segment === 'string') {
       const r = writeSceneBrief({ work, beats, key: a.segment, out: typeof a.out === 'string' ? a.out : null, kitAuthor });
-      console.log(`${r.key}: ${r.file}  (${r.lines} lines, ${r.duration} s, ledger ${r.ledger})`);
+      console.log(`${r.key}: ${r.file}  (${r.lines} lines, ${r.duration} s, ledger ${r.ledger})\n    marker ${r.marker}`);
     } else { console.error('usage: scene-brief.mjs --work <W> (--segment <key> | --all | --table) [--out file] [--out-dir dir] [--no-kit-author]'); process.exit(2); }
   } catch (e) { console.error('[scene-brief] ' + e.message); process.exit(2); }
   if (!existsSync(join(SKILL_ROOT, 'references', 'scene-guide.md'))) console.error(`[scene-brief] note: ${join(SKILL_ROOT, 'references', 'scene-guide.md')} does not exist yet; the brief points to it`);

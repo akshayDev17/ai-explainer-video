@@ -38,11 +38,12 @@ const LINES = [
   { text: 'Now the question.', start: 17.4, end: 19.4, n: 3 },
   { text: 'Large kernels, or stacks of small ones?', start: 19.8, end: 23.0, n: 7 },
 ];
-// beats-input.json for segment "fx-01": 6 lines, every word timed except word 7 of line 1 (the aligner could not time it).
+// beats-input.json for segment "fx-01": 6 lines, every word timed except word 7 of line 1 (the aligner could not time it; it carries an estimate, startEst, like make_beats_input.py writes).
 export function beatsInput() {
   const lines = LINES.map((l, i) => {
     const step = (l.end - l.start) / l.n, ws = l.text.replace(/[.,?]/g, '').split(' ');
-    return { line: i, text: l.text, start: l.start, end: l.end, words: ws.map((w, k) => ({ n: k, w, start: (l.untimed || []).includes(k) ? null : +(l.start + k * step).toFixed(2), end: (l.untimed || []).includes(k) ? null : +(l.start + (k + 1) * step).toFixed(2) })) };
+    return { line: i, text: l.text, start: l.start, end: l.end, words: ws.map((w, k) => { const un = (l.untimed || []).includes(k), s0 = +(l.start + k * step).toFixed(2), e0 = +(l.start + (k + 1) * step).toFixed(2);
+      return { n: k, w, start: un ? null : s0, end: un ? null : e0, ...(un ? { startEst: s0, endEst: e0, est: 'gap' } : {}) }; }) };
   });
   return { note: 'fixture', lead: 0.6, segments: [{ key: 'fx-01', windowDur: 24, lines }] };
 }

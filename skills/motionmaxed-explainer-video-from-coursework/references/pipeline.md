@@ -1,6 +1,6 @@
 # Pipeline: every stage, with the exact commands
 
-For the conductor. `SKILL.md` has the order, the roles and the rules; this file has the commands, their flags, what each leaves on disk and how to check it. Notation: `S` = the skill root (the folder holding `SKILL.md`), `T` = `$S/../explainer-video-from-coursework/tools` (the shared tools), `W` = the run's work folder (absolute). Ledger shorthand: `L="node $S/tools/ops/stage-ledger.mjs"`.
+For the conductor. `SKILL.md` has the order, the roles and the rules; this file has the commands, their flags, what each leaves on disk and how to check it. Notation: `S` = the skill root (the folder holding `SKILL.md`), `T` = `$S/../explainer-video-from-coursework/tools` (the shared tools), `W` = the run's work folder (absolute). Ledger shorthand, a shell FUNCTION (it works in bash and zsh; a variable holding a command line, `L="node ..."; $L ...`, is not split into words by zsh and fails): `L(){ node "$S/tools/ops/stage-ledger.mjs" "$@"; }`. The tool refuses a `--ledger` path that is not an existing ledger dir and not inside `--work`, and a flag with no value, so a malformed command cannot leave a stray `ledger` folder behind.
 
 Every command here was checked against its tool's header or `--help`. Flags in `[]` are optional. A tool that exits non-zero has said why on stderr: read it before retrying.
 
@@ -37,14 +37,14 @@ The scene tools read `CHROME_PATH` for Chrome, the shared render tools `CHROME_B
 ## Setup
 
 1. `node $S/tools/ops/init-work.mjs --work $W --source <source file> --name <slug> --harness <claude-code|name> --model <model id>`. Run it as the first command once the inputs are known: it stamps `invoked_at`, the start of the proper number. `<slug>` becomes the segment key prefix (`<slug>-01`, `<slug>-02` ...); use lowercase letters, digits and hyphens. Idempotent; `--refresh` overwrites kit files the kit author changed (do not use it mid-run).
-2. `$L register --work $W --marker "<fresh string, 12 or more characters>"` (claude-code only; the marker must be in the text of this very call so it is in your own transcript; on another harness it writes an explicit `tokens: unavailable` record (with the reason) into the ledger's `config.json`, prints it and exits 0; carry on).
+2. `L register --work $W --marker "mk-<name>-ledger-<8 hex digits you make up, e.g. 3fa9c21e>"` (claude-code only; type the marker out literally: it must contain the ledger dir's name (`ledger` for yours) and a random hex nonce of 6+ characters, and be in the text of this very call (not produced by a `$(...)` expansion, which the transcript would hold unexpanded) so it is in your own transcript. The brief generators print the exact marker of each agent, one per agent, and each brief tells its agent to register with it. A marker found in more than one transcript is refused with the count and the files (a brief printed or read by another agent is only SEEN there; the transcript where a command holding the marker RAN wins, so one match is the normal case); `--newest` takes the most recently written one; on another harness it writes an explicit `tokens: unavailable` record (with the reason) into the ledger's `config.json`, prints it and exits 0; carry on).
 3. The look (`references/look.md`). With an existing series look: copy `look.json`, `look.md` (and the approved sample frame) into `W/look/`, then `cp -n <earlier work>/_kit/components/* $W/_kit/components/` (adds the components earlier videos grew; never overwrites), then `node $S/tools/scene/look-gen.mjs --work $W` (validates the look, writes `look.css` beside it and into `_kit/look/`). Without one: derive it from the course text as `look.md` describes, write `W/look/look.json` and `look.md`, run `look-gen.mjs`. A look the generator rejects writes nothing and says which token is wrong. Keep the derivation: it is what the next video of the series reuses.
 4. Vision check (`harness-notes.md`).
 5. `node $S/tools/ops/handoff.mjs --work $W`.
 
 ## 10a Plan (optional)
 
-Skip unless the section is long. Count its words (`wc -w` on the line range); at 155 words per minute, more than about 3,900 words is over 25 minutes of narration. Propose splitting at the section's own headings into several videos, each run through this whole pipeline with the same series look, and ask the user which. The alignment tool handles up to 28 minutes per request and chunks longer tracks at segment boundaries, so length is not a hard limit, but a viewer is better served by videos that each answer one question. Record the decision in `W/HANDOFF-notes.md`. Ledger: `$L begin --work $W --stage 10a` and `end`.
+Skip unless the section is long. Count its words (`wc -w` on the line range); at 155 words per minute, more than about 3,900 words is over 25 minutes of narration. Propose splitting at the section's own headings into several videos, each run through this whole pipeline with the same series look, and ask the user which. The alignment tool handles up to 28 minutes per request and chunks longer tracks at segment boundaries, so length is not a hard limit, but a viewer is better served by videos that each answer one question. Record the decision in `W/HANDOFF-notes.md`. Ledger: `L begin --work $W --stage 10a` and `end`.
 
 ## 20a Script (script agent)
 
@@ -66,9 +66,9 @@ Open the narration (`W/script/narration.txt`) and spot-check: a hook in the firs
 ## 22a Audio (conductor)
 
 ```
-$L begin --work $W --stage 22a --note audio
+L begin --work $W --stage 22a --note audio
 node $T/build-audio.mjs --script $W/audio/script.json --out $W/audio --voice Aoede --model gemini-3.8-flash-lite-tts --concurrent 6 [--only <key>] [--force]
-$L end --work $W --stage 22a --note "<N segments, total s, wall s, any quota fallback>"
+L end --work $W --stage 22a --note "<N segments, total s, wall s, any quota fallback>"
 ```
 - Routes: default is one batch job; `--interactive` sequential direct calls; `--concurrent N` at most N direct calls in flight, and a segment that hits a quota error goes with its peers into one batch job. `--concurrent` cannot be combined with `--interactive` or `--batch`. N is the user's setting (default 6); a 43-segment film is why it is capped.
 - Writes `narration/<key>.wav` (22,050 Hz mono) and `narration/<key>.src` (the exact text voiced), `narration.wav` (all segments with 0.6 s lead, 0.75 s gap, 1.6 s tail), `timeline.json`, `timeline.js`.
@@ -81,14 +81,15 @@ $L end --work $W --stage 22a --note "<N segments, total s, wall s, any quota fal
 ## 22b Alignment and beats (conductor)
 
 ```
-$L begin --work $W --stage 22b --note "alignment and beats"
+L begin --work $W --stage 22b --note "alignment and beats"
 node $T/align.mjs --script $W/audio/script.json --work $W/audio --whole-track > $W/audio/align.log 2>&1 && tail -n 8 $W/audio/align.log
 python3 $S/tools/script/make_beats_input.py --work $W --align-log $W/audio/align.log
 node $S/tools/ops/scene-brief.mjs --work $W --table              # rewrites audio/line-word-table.md (the table the authors read)
-$L end --work $W --stage 22b --note "<coverage per segment, clamped offsets>"
+L end --work $W --stage 22b --note "<coverage per segment, clamped offsets>"
 ```
 - `align.mjs --work` is the AUDIO folder (it reads `narration/`, `narration.wav` and `timeline.json` there). One transcription request for the whole track; results are cached per segment in `narration/<key>.words.json`, so a re-run costs nothing for unchanged segments. `--per-segment` and `--force` exist; the model allows 100 requests a day per project, so never loop.
-- `make_beats_input.py` repairs the aligner's line ends (it leaves the last unmatched words, usually spoken numbers and acronyms, out of the line) and writes per-word scene times with the lead included. A word the transcriber wrote differently (digits for a spoken number, a hyphenated compound) has `start: null` and `~` in the table: that is expected, not an audio fault. A scene cannot hang a sub-beat on it. Coverage under 0.8 is a warning (numbers-heavy segments), under 0.5 a failure.
+- `make_beats_input.py` repairs the aligner's line ends (it leaves the last unmatched words, usually spoken numbers and acronyms, out of the line) and writes per-word scene times with the lead included. A word the transcriber wrote differently (digits for a spoken number, a hyphenated compound) has `start: null`, an ESTIMATE `startEst`, and `~` in the table: that is expected, not an audio fault; a scene hangs a sub-beat on it only through `est: true` and `B.fEst` (`scene-guide.md` section 2).
+- **Coverage.** A spoken number the transcriber wrote as digits ("27.88", "25.03%,") is matched to its script words by the digits' time span, so a decimal-heavy segment is NOT penalised (a worked-subtraction segment measured 0.455 before this, 1.000 after): `coverage = (aligned + digit-covered) / script words`. The report prints both counts per segment. Under 0.8 is a warning and lists the unmatched words that the digits do not cover (look at them: spoken numbers and acronyms are expected, ordinary words are not); under 0.5 is a failure. If a segment still fails and the listed words are numbers or acronyms (not a bad recording), re-run with `--min-coverage <a lower value, e.g. 0.4>` and WRITE THE VALUE, THE SEGMENT, ITS COVERAGE AND THE REASON into `W/HANDOFF-notes.md` and the final report: a threshold is never lowered silently, and a re-transcription would return digits again (one request is spent per run). A low-coverage segment still has line windows; its scene authors use the estimates and the lines.
 - Exit 0 means: windows tile and end at the track total, line count equals sentence count, lines monotone and inside the window, every script word has an entry.
 - **The audio agent (optional)** gets the same commands: `node $S/tools/ops/agent-brief.mjs --work $W --role audio` fills `references/agent-briefs/audio-agent.md` into `W/briefs/audio.md` before alignment (the segment count `COUNT` is read from `audio/script.json`, since `beats-input.json` does not exist yet; `--set COUNT=<n>` overrides). Its alignment line uses `--work $W/audio`, as above.
 
@@ -108,7 +109,7 @@ Each brief is filled from `beats-input.json` (key, lines, window, spoken words, 
 **What the conductor checks at the end** (it does not trust a "PASS" it did not see):
 ```
 node $S/tools/scene/scene-status.mjs --work $W          # re-runs the six checks per segment; exit 0 = a clean prefix of FINISHED segments, no REDO and no hole
-$L status --work $W                                       # lists every ledger dir (yours and each agent's); no stage may stay open
+L status --work $W                                       # lists every ledger dir (yours and each agent's); no stage may stay open
 ```
 Read each `gate-flags.md` and `review-notes.md` and the authors' questions; collect the questions for the final report. A segment that fails: `SKILL.md` section 7.
 

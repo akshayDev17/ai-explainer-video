@@ -26,7 +26,7 @@ Run `python3 {{SCRIPT_TOOLS}}/script_tools.py init --work {{WORK}}`. It writes s
 5. Recompute every stated derived number in Python (`recompute_numbers.py`, from the template `init` copied) and keep the output (numbers.log, numbers.json). A mismatch is a mistake in the narration or in your arithmetic: never edit the stated value to match.
 6. Split into segments at sentence ends with a cap of {{WORD_CAP}} words per segment, the concatenated segments equal to the narration word for word, then write {{SCRIPT_JSON}} with `python3 {{SCRIPT_TOOLS}}/make_script_json.py --work {{WORK}}` (`segments[{ key, text, style, visual, covers }]`, keys `{{KEY_PREFIX}}-01`, `{{KEY_PREFIX}}-02`, ...).
 7. Run `python3 {{SCRIPT_TOOLS}}/check-all.py --work {{WORK}} --require-resolved` until it exits 0 (recompute, build, trace, split, splitcheck, audit, ledgers, trace-build). For every WEAK number and every sentence the script lists for you, read the source at the cited lines and write your decision into {{SCRIPT_DIR}}/resolutions.txt (guide section 8). Fix the cause, never the check or the source.
-8. Do NOT run `freeze-text.py lock`: the conductor verifies your work and locks the text. Do not start the audio stage.
+8. Do NOT run `freeze-text.py lock`: the conductor verifies your work and locks the text (guide section 9 and 11 say the same). Do not start the audio stage.
 
 The tools are in {{SCRIPT_TOOLS}}: read the header of each to learn the formats it expects. Put every output (narration.txt, narration.tpl.txt, sentences.json, segments/, coverage-ledger.md, added-claims.md, trace-table.md, numbers.*) in {{SCRIPT_DIR}}; script.json goes in {{AUDIO_DIR}}. There is NO student-test stage in this skill (D5).
 
@@ -34,11 +34,12 @@ The tools are in {{SCRIPT_TOOLS}}: read the header of each to learn the formats 
 ```
 {{LEDGER_CMD}} register --ledger {{LEDGER_DIR}} --marker {{MARKER}}
 {{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --note "script stage"
-{{LEDGER_CMD}} rev-begin --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --reason "<why this fix loop>"      (LIVE around every fix loop)
+{{LEDGER_CMD}} rev-run --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --reason "<why this fix loop>" -- <command ...>      (a fix loop around a command: opens, runs, always closes)
+{{LEDGER_CMD}} rev-begin --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --reason "<why this fix loop>"      (LIVE around a fix loop that is not one command)
 {{LEDGER_CMD}} rev-end --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}}
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --note "<result>"
 ```
-Run `register` FIRST with the marker above (your tokens are read from your own transcript, never estimated). `begin` at the start, a revision is one fix loop (a check fails or a flag is found, you change the script, you check again) recorded LIVE with its reason, `end` at the finish. A forgotten `begin` or `end` is recorded as a fault in the run report.
+Run `register` FIRST with EXACTLY the marker above (it holds your ledger dir's name and a random nonce; your tokens are read from your own transcript, never estimated; `register` refuses any other string and refuses to guess when two transcripts match). `begin` at the start, a revision is one fix loop (a check fails or a flag is found, you change the script, you check again) recorded LIVE with its reason, `end` at the finish. Wrap a check-driven fix loop with `rev-run`: `{{LEDGER_CMD}} rev-run --ledger {{LEDGER_DIR}} --stage {{STAGE_SCRIPT}} --reason "<what you fixed>" -- python3 {{SCRIPT_TOOLS}}/check-all.py --work {{WORK}} --require-resolved` (it opens the revision, runs the command, always closes it; a revision opened on a stage that already ended is accepted and flagged `after-end-revision`). A forgotten `begin` or `end` is recorded as a fault in the run report. Shell note (macOS): BSD `sed -i` needs an empty suffix argument (`sed -i '' 's/a/b/' file`); never chain a heredoc after `sed -i ... &&` (a failed sed silently skips the heredoc); prefer the Edit tool.
 
 ## Final report (short, facts and file paths, no quotes of the narration)
 As the guide's section 11: counts (words, segments with their word counts, minutes at 155 words per minute); the coverage ledger summary (omissions with reasons); the ADDED rows by type; the `check-all.py --require-resolved` result (counts of TRACED, ADDED, WEAK, IGNORED, UNTRACED and the resolved and open items); the stage time, tokens and revisions from your ledger; anything unresolved.

@@ -46,7 +46,7 @@ export function commonValues({ work, agent }) {
     SCENE_GUIDE: join(SKILL_ROOT, 'references', 'scene-guide.md'),
     HARNESS: run.harness ?? 'unknown', MODEL: run.model ?? 'unknown',
     LEDGER_DIR: ledgerDir, LEDGER_CMD: `node ${join(HERE, 'stage-ledger.mjs')}`,
-    MARKER: `mk-${slug(run.name ?? 'run')}-${agent}-${randomBytes(4).toString('hex')}`,
+    MARKER: `mk-${slug(run.name ?? 'run')}-ledger-${agent}-${randomBytes(4).toString('hex')}`,      // holds the ledger dir name and a random nonce: stage-ledger register refuses anything else
     STAGE_SCRIPT: stageIdOf('script'), STAGE_AUDIO: stageIdOf('audio'), STAGE_ALIGN: stageIdOf('alignment'),
     STAGE_RENDER: stageIdOf('render'), STAGE_GATES: stageIdOf('gates'), STAGE_ASSEMBLE: stageIdOf('assemble and review'),
     ...(() => { const s = readJson(join(HERE, 'stages.json'), {}).sceneStages ?? {}; return { STAGE_STORYBOARD: s.storyboard, STAGE_BUILD: s.build, STAGE_REVIEW: s.review }; })(),
@@ -68,20 +68,20 @@ export function ensureAgentLedger({ work, agent, label = null }) {
 export function lineWordTable(beats, title) {
   const out = [`# Line and word table${title ? ` (${title})` : ''}`, '',
     'Generated from `beats-input.json` by `tools/ops/scene-brief.mjs --table`; do not edit by hand.', '',
-    'All times are SCENE time in seconds, relative to the segment window start (the silent lead is already included). Author scenes as "word N of line i" (`{ id, line, word }` sub-beats); never type seconds. `~` marks a word the aligner could not match (a spoken number, a spelled-out acronym, a hyphenated compound): its time is interpolated between its neighbours, for reading only, so hang a sub-beat on a neighbouring timed word instead. Word index n is 0-based inside the line; `n word@start`.', ''];
+    'All times are SCENE time in seconds, relative to the segment window start (the silent lead is already included). Author scenes as "word N of line i" (`{ id, line, word }` sub-beats); never type seconds. `~` marks a word the aligner could not match (a spoken number, a spelled-out acronym, a hyphenated compound): its time is an ESTIMATE (accurate to a few tenths of a second). Hang a sub-beat on it with `est: true` in SCENE_BEATS and read it with `B.fEst(id)` / `B.tEst(id)` (plain `B.f` refuses it); beat-check counts estimated sub-beats. Word index n is 0-based inside the line; `n word@start`.', ''];
   for (const s of beats.segments) {
     const aligned = s.alignedWords ?? s.lines.reduce((n, l) => n + (l.words ?? []).filter((w) => w.start != null).length, 0);
     out.push(`## ${s.key}  window ${s.t0 ?? 0} to ${s.t1 ?? s.windowDur} s (dur ${s.windowDur} s), speech ${s.speechDur ?? '?'} s, ${s.lines.length} lines, ${s.scriptWords ?? '?'} words, aligned ${aligned}`, '');
     for (const l of s.lines) {
       const ws = l.words ?? [], t = ws.map((w) => w.start);
       const known = t.map((v, i) => (v == null ? null : i)).filter((i) => i !== null);
-      const interp = (i) => {
+      const interp = (i) => {                       // only for a beats-input.json made before startEst existed
         const a = [...known].reverse().find((k) => k < i), b = known.find((k) => k > i);
         const ta = a === undefined ? l.start : t[a], tb = b === undefined ? l.end : t[b];
         const ia = a === undefined ? -1 : a, ib = b === undefined ? ws.length : b;
         return ta + ((tb - ta) * (i - ia)) / (ib - ia);
       };
-      const cells = ws.map((w, i) => (w.start == null ? `${w.n ?? i} ${w.w}@~${interp(i).toFixed(2)}` : `${w.n ?? i} ${w.w}@${w.start.toFixed(2)}`));
+      const cells = ws.map((w, i) => (w.start == null ? `${w.n ?? i} ${w.w}@~${(w.startEst ?? interp(i)).toFixed(2)}` : `${w.n ?? i} ${w.w}@${w.start.toFixed(2)}`));
       out.push(`- line ${l.line}  start ${l.start.toFixed(2)}  end ${l.end.toFixed(2)}: ${cells.join('  ')}`);
     }
     out.push('');

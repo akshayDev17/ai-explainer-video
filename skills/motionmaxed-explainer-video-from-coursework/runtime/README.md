@@ -132,7 +132,7 @@ M.drift('#cam', { prop: 'scale', from: 1, to: 1.05, start: 0, end: 270 });      
 ## Count and cascade
 ```js
 const vals = M.count('#num', { at: 130, from: 0, to: 10000, frames: 23, round: true, format: 'comma', skip: .12, seed: 2 });  // one value per frame, steps decay, lands on `to`
-M.cascade(['#a', '#b', '#c'], { at: 50, gaps: [3, 2], fn: (el, frame, i) => M.enter(el, { at: frame, from: { y: 40 } }) });      // returns the onset frames
+M.cascade(['#a', '#b', '#c'], { at: 50, gaps: [3, 2], fn: (el, frame, i) => M.enter(el, { at: frame, from: { y: 40 } }) });      // returns the onset frames; a selector that matches nothing (a bare id 'row1' needs its '#') throws
 ```
 `format`: `'comma'` or `v => '$' + v`. Digits are never eased and use tabular numerals.
 

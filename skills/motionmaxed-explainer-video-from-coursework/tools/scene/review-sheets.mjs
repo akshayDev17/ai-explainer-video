@@ -13,7 +13,7 @@
 // No timecode is drawn on a tile (the ffmpeg of this setup may have no drawtext); the .times.txt names them. Sheets are drawn by make-sheet.mjs.
 //
 // FRAMES ARE CHOSEN BY INDEX, NOT BY TIME. A seek (`ffmpeg -ss`) landed on the wrong frame at concat joins of the assembled film, so every wanted
-// frame number is decoded in ONE sequential pass with `select=eq(n,N)` and `-fps_mode passthrough` (no frame is dropped or repeated).
+// frame number is decoded by sequential passes of at most 40 frames each with `select=eq(n,N)` and `-fps_mode passthrough` (no frame is dropped or repeated).
 // The frame numbers come from <work>/audio/beats-input.json the way the render cut the film: the segments' windows are cumulative-rounded at
 // --fps (segment i ends at frame round(t1 * fps), starts where the previous one ended), so they add up to the narration with no drift.
 // A beat at scene time t is frame start + round((t + 0.15) * fps), kept inside its segment.
@@ -65,12 +65,13 @@ export function sceneTiles(seg, win, fps, { declared = null, allWords = false } 
   };
   for (const l of seg.lines) add(l.start, `line ${l.line} start`);
   if (allWords) {
-    for (const l of seg.lines) for (const w of l.words ?? []) if (w.start != null) add(w.start, `line ${l.line} word ${w.n} start`);
+    for (const l of seg.lines) for (const w of l.words ?? []) if (w.start != null) add(w.start, `line ${l.line} word ${w.n} start`);      // timed words only: --all-words never takes an estimate
   } else {
     for (const b of declared?.beats ?? []) {
       if (!('word' in b)) continue;
       const line = seg.lines[Array.isArray(b.lines) ? b.lines[0] : b.line], w = line?.words?.[b.word];
-      if (w && w.start != null) add(w.start, `line ${line.line} word ${b.word} start (beat ${b.id ?? '?'})`);
+      const t = w ? (w.start ?? (b.est ? w.startEst : null)) : null;
+      if (t != null) add(t, `line ${line.line} word ${b.word} start${w.start == null ? ' (ESTIMATED)' : ''} (beat ${b.id ?? '?'})`);
     }
   }
   at.set(win.end - 1, [...(at.get(win.end - 1) ?? []), 'last frame of the segment']);
@@ -82,23 +83,33 @@ const ffprobe = (video, entries, stream = 'v:0') => {
   return r.status === 0 ? r.stdout.trim() : null;
 };
 
-// Decode exactly these frame numbers (ascending, unique) from the video in one pass; returns { frame -> png path } or throws.
-export function extractFrames(video, frames, dir) {
+// Wanted frames are decoded FRAMES_PER_PASS at a time: ONE select='eq(n,..)+eq(n,..)...' expression for a whole film (hundreds of frames) made ffmpeg 9 fail to
+// initialise its filter graph ("Cannot allocate memory"). Each pass is still one sequential decode with the same eq(n,N) selection and no frame dropped or repeated,
+// stops as soon as its last wanted frame is out (-frames:v), and the files are named by frame index, so the outputs do not depend on the chunk size.
+export const FRAMES_PER_PASS = 40;
+
+// Decode exactly these frame numbers (ascending, unique) from the video; returns { frame -> png path } or throws.
+export function extractFrames(video, frames, dir, { perPass = FRAMES_PER_PASS } = {}) {
   mkdirSync(dir, { recursive: true });
-  const tmpDir = join(dir, '.pass'); rmSync(tmpDir, { recursive: true, force: true }); mkdirSync(tmpDir);
-  const select = `select='${frames.map((n) => `eq(n,${n})`).join('+')}'`;       // inline: a film has a few hundred wanted frames, far below the argument limit
-  const run = (sync) => spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-map', '0:v:0', '-vf', select, ...sync, '-f', 'image2', join(tmpDir, '%06d.png')], { encoding: 'utf8' });
-  let r = run(['-fps_mode', 'passthrough']);
-  if (r.status !== 0 && /fps_mode/.test(r.stderr)) r = run(['-vsync', '0']);      // an older ffmpeg
-  if (r.status !== 0) throw new Error('ffmpeg failed: ' + (r.stderr || r.error?.message || '').trim().split('\n').slice(-3).join(' | '));
-  const got = readdirSync(tmpDir).filter((f) => /^\d+\.png$/.test(f)).sort();
-  if (got.length !== frames.length) {
-    const have = Number(ffprobe(video, 'stream=nb_frames')) || null;
-    throw new Error(`the video yielded ${got.length} of the ${frames.length} wanted frames (highest wanted: frame ${frames[frames.length - 1]}${have ? `; the video has ${have} frames` : ''}): it is shorter than the windows of beats-input.json`);
-  }
+  const tmpDir = join(dir, '.pass');
   const out = {};
-  got.forEach((f, i) => { const p = join(dir, `f${String(frames[i]).padStart(6, '0')}.png`); renameSync(join(tmpDir, f), p); out[frames[i]] = p; });
-  rmSync(tmpDir, { recursive: true, force: true });
+  try {
+    for (let c = 0; c < frames.length; c += perPass) {
+      const chunk = frames.slice(c, c + perPass);
+      rmSync(tmpDir, { recursive: true, force: true }); mkdirSync(tmpDir);
+      const select = `select='${chunk.map((n) => `eq(n,${n})`).join('+')}'`;
+      const run = (sync) => spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-map', '0:v:0', '-vf', select, ...sync, '-frames:v', String(chunk.length), '-f', 'image2', join(tmpDir, '%06d.png')], { encoding: 'utf8' });
+      let r = run(['-fps_mode', 'passthrough']);
+      if (r.status !== 0 && /fps_mode/.test(r.stderr)) r = run(['-vsync', '0']);      // an older ffmpeg
+      if (r.status !== 0) throw new Error('ffmpeg failed: ' + (r.stderr || r.error?.message || '').trim().split('\n').slice(-3).join(' | '));
+      const got = readdirSync(tmpDir).filter((f) => /^\d+\.png$/.test(f)).sort();
+      if (got.length !== chunk.length) {
+        const have = Number(ffprobe(video, 'stream=nb_frames')) || null;
+        throw new Error(`the video yielded ${Object.keys(out).length + got.length} of the ${frames.length} wanted frames (highest wanted: frame ${frames[frames.length - 1]}${have ? `; the video has ${have} frames` : ''}): it is shorter than the windows of beats-input.json`);
+      }
+      got.forEach((f, i) => { const p = join(dir, `f${String(chunk[i]).padStart(6, '0')}.png`); renameSync(join(tmpDir, f), p); out[chunk[i]] = p; });
+    }
+  } finally { rmSync(tmpDir, { recursive: true, force: true }); }
   return out;
 }
 

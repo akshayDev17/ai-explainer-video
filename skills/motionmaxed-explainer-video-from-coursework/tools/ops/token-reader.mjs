@@ -73,20 +73,35 @@ export function tokensFor({ harness, files, fromIso, toIso }) {
   return readTokens({ files, fromIso, toIso });
 }
 
-// Every transcript .jsonl under `roots` that contains `marker`, newest first.
-export function findTranscriptsByMarker(marker, roots) {
+// True when `marker` is in the INPUT of a tool call made by the assistant of this transcript (a command this very agent ran), not merely in text it was shown
+// (a brief it read, the output of a brief generator, a spawn prompt). That is what tells the agent's own transcript from the conductor's.
+function markerRanByAssistant(text, marker) {
+  for (const line of text.split('\n')) {
+    if (!line.includes(marker)) continue;
+    let d; try { d = JSON.parse(line); } catch { continue; }
+    if (d.type !== 'assistant' || !Array.isArray(d.message?.content)) continue;
+    if (d.message.content.some((b) => b?.type === 'tool_use' && JSON.stringify(b.input ?? {}).includes(marker))) return true;
+  }
+  return false;
+}
+
+// Every transcript .jsonl under `roots` that contains `marker`, newest first: [{ file, mtimeMs, ran }] (ran = the assistant ran a tool call holding the marker).
+export function scanTranscriptsForMarker(marker, roots) {
   const hits = [];
   const walk = (d, depth) => {
     let names; try { names = readdirSync(d); } catch { return; }
     for (const n of names) {
       const f = join(d, n); let st; try { st = statSync(f); } catch { continue; }
       if (st.isDirectory()) { if (depth < 5) walk(f, depth + 1); }
-      else if (n.endsWith('.jsonl') && st.size < 400e6) { try { if (readFileSync(f, 'utf8').includes(marker)) hits.push({ file: f, mtimeMs: st.mtimeMs }); } catch { /* unreadable */ } }
+      else if (n.endsWith('.jsonl') && st.size < 400e6) { try { const t = readFileSync(f, 'utf8'); if (t.includes(marker)) hits.push({ file: f, mtimeMs: st.mtimeMs, ran: markerRanByAssistant(t, marker) }); } catch { /* unreadable */ } }
     }
   };
   for (const r of roots) walk(r, 0);
-  return [...new Set(hits.sort((x, y) => y.mtimeMs - x.mtimeMs).map((h) => h.file))];
+  const seen = new Set();
+  return hits.sort((x, y) => y.mtimeMs - x.mtimeMs).filter((h) => (seen.has(h.file) ? false : (seen.add(h.file), true)));
 }
+
+export const findTranscriptsByMarker = (marker, roots) => scanTranscriptsForMarker(marker, roots).map((h) => h.file);
 
 // Where claude-code keeps transcripts
 export const defaultTranscriptRoots = () => [join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'), 'projects')];

@@ -45,6 +45,16 @@ SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9}
 ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "twice": 2}
 ONEV = {w: i for i, w in enumerate(ONES)}
 OPS = {"times": "*", "plus": "+", "minus": "-", "over": "/"}
+# Greek letters: spoken as their name ("sigma squared"), written \sigma^2, \sigma_B^2 or σ² in the source. A power's base is compared by NAME for these (and by the letter for Latin symbols).
+GREEK = set("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega".split())
+GREEK_CHARS = dict(zip("αβγδεζηθικλμνξπρστυφχψω", "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega".split()))
+def power_base(raw):
+    """the comparison form of a power's base: a Greek letter (command, character or spoken name) -> its lower-case name; anything else is kept as written."""
+    r = raw.lstrip("\\")
+    if r in GREEK_CHARS: return GREEK_CHARS[r]
+    low = r.lower()
+    if low.startswith("var") and low[3:] in GREEK: low = low[3:]
+    return low if low in GREEK else raw
 STOP = set("""the and for that this with from are was were has have had not but you your our their its his her they them then than
  into onto out all any can will would could should may might must one two three four five six seven eight nine ten each every
  which what when where why how who whom whose also only just more most less same such very here there about above below
@@ -144,7 +154,7 @@ def number_mentions(text):
     # powers on symbols or numbers: "<base> squared"
     for k, (w, s, e) in enumerate(toks):
         if w.lower() in ("squared", "cubed") and k > 0:
-            base = toks[k - 1][0]
+            base = power_base(toks[k - 1][0])
             out.append(dict(value=2 if w.lower() == "squared" else 3, form="power", base=base, start=toks[k - 1][1], end_char=e, surface=text[toks[k - 1][1]:e], words_start=k - 1, end=k + 1, op_before=None))
     out.sort(key=lambda m: m["start"])
     return out
@@ -172,8 +182,9 @@ def source_tokens(line_no, raw):
     for m in re.finditer(r"\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|fourth|fifth|sixth|seventh|twice)\b", t, re.I):
         w = m.group(1).lower()
         out.append(dict(line=line_no, value=ONEV[w] if w in ONEV else ORD[w], form="word" if w in ONEV else "ordinal-word", text=m.group(0), pos=m.start()))
-    for m in re.finditer(r"([A-Za-z]|\))\s*\^\s*\{?2\}?|([A-Za-z])²", t):
-        out.append(dict(line=line_no, value=2, form="power", base=(m.group(1) or m.group(2)), text=m.group(0), pos=m.start()))
+    for m in re.finditer(r"(\\[A-Za-z]+|[A-Za-z]|\))(?:_\{?[A-Za-z0-9,]+\}?)?\s*\^\s*\{?([23])\}?|([A-Za-z]|[αβγδεζηθικλμνξπρστυφχψω])(²|³)", t):
+        raw = m.group(1) or m.group(3); exp = int(m.group(2)) if m.group(2) else (2 if m.group(4) == "²" else 3)
+        out.append(dict(line=line_no, value=exp, form="power", base=power_base(raw), text=m.group(0), pos=m.start()))
     return out
 
 def load_source(path, lo, hi):
@@ -440,7 +451,7 @@ def match_tokens(men, toks):
         elif f == "ratio":
             if t["form"] == "ratio" and t["parts"] == men["parts"]: res.append((t, "spoken-form-normalised"))
         elif f == "power":
-            if t["form"] == "power" and men["base"] == t["base"]: res.append((t, "spoken-form-normalised"))
+            if t["form"] == "power" and men["base"] == t["base"] and men["value"] == t["value"]: res.append((t, "spoken-form-normalised"))
         elif f == "ordinal":
             if t["form"] in ("ordinal", "ordinal-word") and t["value"] == v: res.append((t, "spoken-form-normalised"))
         else:
@@ -573,7 +584,10 @@ def build(a):
                     if best: rec["status"] = "TRACED"; rec["kind"] = "spoken-form-normalised"
                     else: rec["status"] = "LABEL"; rec["kind"] = None            # signposting ordinal ('First, ...') with no ordinal in the source
                 elif m["form"] == "power":
-                    rec["status"] = "TRACED" if best else "UNTRACED"; rec["kind"] = "spoken-form-normalised" if best else None
+                    sym = [r for r in added if s["seg"] in r["segments"] and re.search(r"\b" + re.escape(str(m["base"])) + r"\b", r["claim"], re.I) and re.search(r"squared|cubed|\^\s*\{?[23]|[²³]", r["claim"], re.I)]
+                    if best: rec["status"] = "TRACED"; rec["kind"] = "spoken-form-normalised"
+                    elif sym: rec["status"] = "ADDED"; rec["kind"] = "ADDED:" + sym[0]["type"]; rec["added"] = [dict(id=sym[0]["id"], type=sym[0]["type"])]     # an ADDED row whose claim names the symbol form ('sigma squared') carries it
+                    else: rec["status"] = "UNTRACED"; rec["kind"] = None
                 elif best and (ctx_ok or specific) and not (log_strong and not ctx_ok):
                     rec["status"] = "TRACED"; rec["kind"] = best["kind"]
                 elif log_strong:
@@ -612,7 +626,11 @@ def build(a):
         for n in src:
             w = set(content_words(" ".join(strip_md(src.get(k, "")) for k in (n, n + 1))))
             sc = sum(idf.get(x, 1.0) for x in sw & w)
-            if sc: scored.append((round(sc, 2), n))
+            if not sc: continue
+            # the window is two lines (a hard-wrapped sentence): name the line that HOLDS the overlap, never a blank line or the wrong half (the claim is often on n + 1)
+            held = [k for k in (n, n + 1) if k in src and strip_md(src[k]).strip()]
+            best_k = max(held, key=lambda k: (sum(idf.get(x, 1.0) for x in sw & set(content_words(strip_md(src[k])))), -k)) if held else n
+            scored.append((round(sc, 2), best_k))
         scored.sort(key=lambda x: (-x[0], x[1]))
         top = []
         for sc, n in scored:

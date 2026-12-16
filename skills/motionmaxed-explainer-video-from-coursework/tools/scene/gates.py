@@ -43,6 +43,7 @@ GATES block (printed last, also written to gates.json): the gates this script ca
      --expect S (+-0.15 s, --expect-tol) when given, an audio stream exists and is not silent when --expect-audio.
   G2 no empty frame: a run of consecutive frames that are one flat field (luma std < 1.5 and range < 8 on the 96x54 analysis frame) is a FAIL with its times when it is longer than
      --flat-max-start (3) frames and starts at frame 0, or longer than --flat-max-mid (5) frames anywhere else. Shorter runs are ignored and listed (a dip or a fade through paper between acts).
+     The frame 0 rule it enforces (the same wording as scene-guide.md class 3 and layout-check's EMPTY): the first visible element is static markup on screen at frame 0, or fades up within 3 frames.
   G3 end hold: the picture-unchanged end hold must be <= --hold-warn (2.4 s); a hold under 0.6 s is a NOTE (the film ends mid-motion: fine when intended). The hold is the pixel-test tail
      unless --no-static-tail. The final-shot share is a NOTE.
   G6 holds, not creep: see above.

@@ -10,6 +10,7 @@
 //                AND checks-output.txt records the four PASS lines;
 //   REDO         anything in between: some files exist, but a required file is missing or a check fails (reasons are listed).
 //
+// A required .md record that still holds the `new-scene stub` line is not written: REDO.
 // Required files: index.html, storyboard.md, checks-output.txt, component-log.md, gate-flags.md, review-notes.md, scene-trace.md, metrics.md,
 //                 review-contact-sheet.png.
 // Six checks, re-run on index.html against THIS work folder's files (so a copy of the work folder is checked as itself):
@@ -20,7 +21,7 @@
 // after the first NOT STARTED one has files (a hole); 2 on a usage or read error.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseArgs, workDir, workPaths, REQUIRED_FILES as REQUIRED } from './page-lib.mjs';
+import { parseArgs, workDir, workPaths, REQUIRED_FILES as REQUIRED, STUB_MARK } from './page-lib.mjs';
 import { checkCommands, runCommand } from './check-list.mjs';
 
 const o = parseArgs(process.argv.slice(2), ['work']);
@@ -38,7 +39,10 @@ for (const key of segments) {
   const present = existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')) : [];
   const r = { key, dir, files: present.length, reasons: [], checks: [] };
   if (present.length === 0) { r.state = 'NOT STARTED'; results.push(r); continue; }
-  for (const f of REQUIRED) if (!existsSync(join(dir, f))) r.reasons.push(`missing ${f}`);
+  for (const f of REQUIRED) {
+    if (!existsSync(join(dir, f))) r.reasons.push(`missing ${f}`);
+    else if (f.endsWith('.md') && readFileSync(join(dir, f), 'utf8').includes(STUB_MARK)) r.reasons.push(`${f} is still the stub new-scene.mjs wrote: write it`);
+  }
   const co = join(dir, 'checks-output.txt');
   if (existsSync(co)) { const t = readFileSync(co, 'utf8'); for (const l of SAVED_PASS) if (!t.includes(l)) r.reasons.push(`checks-output.txt lacks "${l}"`); }
   const scene = join(dir, 'index.html');

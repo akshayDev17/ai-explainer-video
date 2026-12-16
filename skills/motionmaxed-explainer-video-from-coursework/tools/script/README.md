@@ -65,7 +65,7 @@ A flag with the same name as a key wins over the file.
 |---|---|---|---|
 | `make_script_json.py [--segments 1-6]` | the file the shared `build-audio.mjs` voices: `videoIndex`, `title`, `form`, `planTargetMinutes`, `segments[{key,text,style,visual,covers}]`; `--segments` picks a slice by number (`1-6`, `3`, `1,4,7-9`); keys keep their numbering | `segments/`, `sentences.json`, `trace_rows.py`, `section.json` | `audio/script.json` |
 | `estimate-durations.py [--segments 1-3] [--wpm 155] [--calibrate timeline.json]` | per-line duration estimates from word counts (D40), in the shape of `beats-input.json`, so storyboards start before the audio exists | `audio/script.json` or `segments/segments.json` | `audio/estimates.json` |
-| `make_beats_input.py [--audio DIR] [--video-id ID] [--min-coverage 0.5] [--align-log FILE] [--validate-only]` | the beats the scenes anchor to: repaired line times (the aligner's last unmatched words are put back into their line), per-word scene times (null where the aligner could not match a word), `beats.js`, the reading table; then validates | `audio/script.json`, `timeline.json`, `lines.json`, `narration/*.words.json` | `beats-input.json`, `beats.js`, `line-word-table.md`; exit 1 when windows do not tile, line count differs from sentence count, lines are not monotone or leave their window, a word is outside its line, word entries do not match script words, or coverage is below `--min-coverage` |
+| `make_beats_input.py [--audio DIR] [--video-id ID] [--min-coverage 0.5] [--align-log FILE] [--validate-only]` | the beats the scenes anchor to: repaired line times (the aligner's last unmatched words are put back into their line), per-word scene times (null where the aligner could not match a word, with an estimate `startEst` beside it; spoken numbers written as digits count as covered), `beats.js`, the reading table (`~` = estimate); then validates | `audio/script.json`, `timeline.json`, `lines.json`, `narration/*.words.json` | `beats-input.json`, `beats.js`, `line-word-table.md`; exit 1 when windows do not tile, line count differs from sentence count, lines are not monotone or leave their window, a word is outside its line, word entries do not match script words, or coverage is below `--min-coverage` |
 | `assemble-prep.mjs [--parts-dir DIR] [--out DIR] [--name N] [--film-config F] [--link]` | writes `manifest.json`, `timeline.json` (with `windows`) and `narration.wav` for the shared `assemble.mjs --parts-dir`, and prints the command; refuses a missing part or sidecar, a part rendered for another segment, keys that differ from `script.json`, windows that do not tile | `audio/beats-input.json`, `script.json`, `narration.wav`, `<parts-dir>/<key>/part-<key>.mp4` + `.render.json` | `<work>/assemble/` |
 
 ## Known limits of the checks (details in the guide)
@@ -76,8 +76,13 @@ A flag with the same name as a key wins over the file.
   `docs/decisions.md` are in-sample. On a new course, read the IGNORED list once and extend the lists if a real number is ignored.
 - Hand-written number words in the template are not recorded as values (the hand trace cannot see them); the built table reads the spoken
   words, so it still checks them. Use placeholders for every number that carries a value.
-- `make_beats_input.py` derives lead, gap and tail from `timeline.json`; per-word times are null for a spoken number or an acronym the
-  transcriber writes differently, so hang a beat on a neighbouring word or the line.
+- `make_beats_input.py` derives lead, gap and tail from `timeline.json`. A spoken number the transcriber writes as digits ("27.88", "25.03%,") and an acronym it writes
+  differently have no aligned time (null), but every such word carries an ESTIMATE (`startEst`/`endEst`, `est: "digits"` or `"gap"`) that a scene reads with `B.fEst` after declaring the sub-beat `est: true`
+  (`../../references/scene-guide.md` section 2). A gap of script words that is made only of spoken-number words and sits where the transcriber wrote digits counts as COVERED: `coverage = (aligned + numberWords) / script words`
+  (a worked-subtraction segment went from 0.455 to 1.000). Any other unmatched word still counts against `--min-coverage` (default 0.5) and is listed when coverage is under 0.8; a deliberate lower value is
+  recorded with its reason in `W/HANDOFF-notes.md`, never lowered silently.
+- `trace_build.py` reads a spoken power ("sigma squared") against `\sigma^2`, `\sigma_B^2`, `σ²`, `x^2`, `(a+b)^2` (Greek bases by name, exponent compared); a symbol the source does not write is traced through an ADDED row
+  whose claim names its spoken form, or not spoken (narrate the quantity). The needs-agent list names the line of the window that holds the overlap.
 
 ## Tests
 

@@ -40,6 +40,10 @@ test('--all writes one brief per segment, each with its own marker and ledger; t
   const texts = readdirSync(dir).sort().map((f) => readFileSync(join(dir, f), 'utf8'));
   const markers = texts.map((t) => /--marker (mk-\S+)/.exec(t)[1]);
   assert.equal(new Set(markers).size, 4);
+  markers.forEach((m, i) => assert.match(m, new RegExp(`^mk-demo-video-ledger-seg0${i + 1}-[0-9a-f]{8}$`)));            // holds the ledger dir name and a random hex nonce: what stage-ledger register requires
+  const printed = [...sceneBrief(s, ['--segment', 'a-02']).out.matchAll(/marker (mk-\S+)/g)].map((m) => m[1]);        // the generator prints the exact marker of the brief it just wrote
+  assert.equal(printed.length, 1); assert.match(printed[0], /ledger-seg02-/);
+  assert.ok(readFileSync(join(dir, 'a-02.md'), 'utf8').includes(`--marker ${printed[0]}`));
   assert.match(texts[0], /KIT AUTHOR/); assert.match(texts[0], /OPENING of the video/);
   assert.doesNotMatch(texts[1], /KIT AUTHOR/); assert.match(texts[1], /copy it into your own scene folder/);
   assert.match(texts[3], /LAST segment/);
@@ -54,6 +58,9 @@ test('scene-brief --table writes the line and word table, interpolating untimed 
   assert.match(t, /## v-01 {2}window 0 to 10 s/);
   assert.match(t, /- line 0 {2}start 0\.60 {2}end 3\.00: 0 a@0\.60 {2}1 b@~1\.30 {2}2 c@2\.00/);      // b sits halfway between a (0.6) and c (2.0)
   assert.ok(lineWordTable(beatsFixture(['x'])).includes('~'));
+  // a beats-input.json made with estimates: the table prints the estimate, not its own interpolation
+  const b = beatsFixture(['y']); b.segments[0].lines[0].words[1].startEst = 1.9; b.segments[0].lines[0].words[1].endEst = 2.1;
+  assert.match(lineWordTable(b), /1 b@~1\.90/); assert.match(lineWordTable(b), /B\.fEst/);
 });
 
 test('an unknown segment, or no beats-input.json, is an error with a clear message', () => {
@@ -113,6 +120,19 @@ test('the audio brief fills BEFORE alignment (COUNT from audio/script.json) and 
   assert.equal(node(join(stub.ops, 'agent-brief.mjs'), ['--work', bare, '--role', 'audio', '--set', 'COUNT=5']).code, 0);
 });
 
+test('the agent briefs print their marker and tell the agent to wrap fix loops with rev-run; the scene brief gives the order new-scene, storyboard, build, and forbids rm -rf', () => {
+  const s = setup();
+  const a = node(join(s.stub.ops, 'agent-brief.mjs'), ['--work', s.work, '--role', 'audio']);
+  assert.match(a.out, /marker mk-demo-video-ledger-audio-[0-9a-f]{8}/);
+  sceneBrief(s, ['--segment', 'v-01']);
+  const t = readFileSync(join(s.work, 'scenes', '_briefs', 'v-01.md'), 'utf8');
+  assert.match(t, /rev-run --ledger \S+ --stage 23b/); assert.match(t, /Wrap every check-driven fix loop with `rev-run`/);
+  assert.match(t, /Never `rm -rf` a scene folder/); assert.ok(t.indexOf('new-scene.mjs') < t.indexOf('Then write `storyboard.md` BEFORE you touch `index.html`'));
+  assert.match(t, /review-shots\.mjs v-01 --onsets --work \S+\)? \(stills/); assert.doesNotMatch(t, /--sheet /);
+  assert.match(t, /ALREADY ON SCREEN at frame 0/); assert.match(t, /B\.fEst/); assert.match(t, /sed -i ''/);
+  for (const role of ['audio', 'render']) { const r = node(join(s.stub.ops, 'agent-brief.mjs'), ['--work', s.work, '--role', role]); assert.equal(r.code, 0, r.err); assert.match(readFileSync(join(s.work, 'briefs', `${role}.md`), 'utf8'), /rev-run --ledger/); }
+});
+
 test('the script brief names the guide, the section settings file and script_tools.py init, and leaves locking to the conductor', () => {
   const s = setup();
   const r = node(join(s.stub.ops, 'agent-brief.mjs'), ['--work', s.work, '--role', 'script', '--source', join(s.work, 'src.md'), '--set', 'SOURCE_RANGE=lines 5 to 40', '--set', 'SECTION=one']);
@@ -120,4 +140,5 @@ test('the script brief names the guide, the section settings file and script_too
   const t = readFileSync(join(s.work, 'briefs', 'script.md'), 'utf8');
   assert.match(t, /references\/script-guide\.md/); assert.match(t, /script_tools\.py init --work /); assert.match(t, /section\.json/);
   assert.match(t, /check-all\.py --work \S+ --require-resolved/); assert.match(t, /Do NOT run `freeze-text\.py lock`/);
+  assert.match(t, /sed -i ''/); assert.match(t, /rev-run --ledger/);                                          // the macOS sed note and the rev-run form
 });

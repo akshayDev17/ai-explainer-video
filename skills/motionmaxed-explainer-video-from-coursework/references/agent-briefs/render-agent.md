@@ -19,11 +19,12 @@ The shared pipeline tools are in {{SHARED_TOOLS}} (render.mjs, film-config.mjs, 
 ```
 {{LEDGER_CMD}} register --ledger {{LEDGER_DIR}} --marker {{MARKER}}
 {{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage <id> --note "<what>"
+{{LEDGER_CMD}} rev-run --ledger {{LEDGER_DIR}} --stage <id> --reason "<why this fix loop>" -- <command ...>      (a fix loop around a command: opens, runs, always closes)
 {{LEDGER_CMD}} rev-begin --ledger {{LEDGER_DIR}} --stage <id> --reason "<why this fix loop>"      (LIVE, when a fix loop starts)
 {{LEDGER_CMD}} rev-end --ledger {{LEDGER_DIR}} --stage <id>
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage <id> --note "<result>"
 ```
-Run `register` FIRST with the marker above (your tokens are read from your own transcript, never estimated). A forgotten `begin` or `end` is recorded as a fault in the run report.
+Run `register` FIRST with EXACTLY the marker above (it holds your ledger dir name and a random nonce; any other string is refused; your tokens are read from your own transcript, never estimated). A forgotten `begin` or `end` is recorded as a fault in the run report.
 
 **Stage {{STAGE_RENDER}}, film config and parallel render.** Write the film render config for these segments from beats-input.json (`film-config.mjs --work {{WORK}} --film {{RUN_NAME}} --out {{WORK}}/render/film-render-config.json`: GPU, PNG, frame skipping off, parallel on). Run `settle-check.mjs` on a scene if its first frames look stale. Render all segments IN PARALLEL on separate ports starting at {{PORT0}} into {{RENDER_DIR}} with `render-film.sh --work {{WORK}} --config {{WORK}}/render/film-render-config.json --out {{RENDER_DIR}} --renders-log {{RENDER_DIR}}/renders.jsonl --port0 {{PORT0}}`, every render logging a row (segment, mode, frames, wall seconds, fps, port, sha256). Run `mode-pin-check.mjs --config <config> --parts {{RENDER_DIR}}`. Report the per-segment and whole-film wall time and frames per second.
 
