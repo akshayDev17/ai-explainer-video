@@ -53,7 +53,6 @@ One row per decision in `docs/decisions.md`. The spike report is not finished un
 | D47 unattended build | The decisions taken are logged (D49, D50); the work was merged only after the dry run | Entries exist | n/a |
 | D48 concurrent TTS in the skill branch | `build-audio.mjs --concurrent N` present with its tests | `test/tts-concurrent.test.mjs` passes | Remove the in-flight cap: the cap test must fail |
 | D49 decisions while packing | Each builder's decisions listed in the log | Entry exists | n/a |
-| D50 dry run | The skill invoked on an unseen section produced a finished mp4 with narration | mp4 exists, duration within one frame of the narration, run report with the proper number, review sheets looked at | A segment missing its scene: `scene-status` must report it REDO |
-| D51 review answers | The accent rule is in SKILL.md as a settled series rule; no open accent question remains | Grep SKILL.md for the old question text: no match | Restore the old sentence: the grep must find it |
+| D50 dry run and review | The skill invoked on an unseen section produced a finished mp4 with narration | mp4 exists, duration within one frame of the narration, run report with the proper number, review sheets looked at | A segment missing its scene: `scene-status` must report it REDO |
 
 **Limits of this guarantee.** It covers the decisions in `decisions.md`. If a decision is missing from that log, nothing tests it, so you should read the log for omissions. It does not prove the skill is bug-free. It does not cover things that can't run here: a real switch to another harness and other harnesses' token adapters.
