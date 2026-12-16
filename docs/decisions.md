@@ -2,7 +2,7 @@
 
 Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D50), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D51), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
@@ -58,6 +58,7 @@ Every decision made while designing `motionmaxed-explainer-video-from-coursework
 | D48 | - | Shape and reuse | The concurrent TTS branch is merged into the skill branch | settled |
 | D49 | - | Process and observability | Decisions taken while packing the skill | settled |
 | D50 | - | Process and observability | The skill passed its dry run, is merged and invocable, and the user reviewed it | settled |
+| D51 | - | Process and observability | At most 6 scene authors at once, enforced in code | settled |
 
 
 ## Crosswalk: the user's Q numbers to decisions
@@ -277,7 +278,7 @@ The user, when offered a split of the docs branch into a docs PR and a separate 
 
 ### D47 · Unattended build and dry run, with merge authority — settled
 **User, 2026-12-15 (going to sleep):** "once done, use the degradataion problem section of m9. i am sleeping so take all decisions, make urself accountable, by the time i wake up i want the mp4 and the table stats printed here, not the misleading number but th eproper number"; "merge all changes , i am giving u the right"; "merge PR whatever"; and that the video is wanted within about 7 hours.
-**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D50), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
+**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D51), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
 **Merge rule I set:** merge at the end, after the dry run, with the PR description stating the real results; `disable-model-invocation: true` stays in `SKILL.md` until the dry run passes.
 
 ### D48 · The concurrent TTS branch is merged into the skill branch — settled
@@ -304,6 +305,13 @@ Taken by the builder agents and me under D47, 2026-12-15; none changes a user de
 - **Seams: waiting.** The user saw no abruptness in the first minute and asked for the cut times to check the rest (19 cuts, 0:26.6 to 11:20.5). No change to hard cuts until they answer.
 - **Not answered yet:** the sparse left-weighted layouts, and the single-object slides accepted as staged where the render gate said "steady drift".
 - **Open, not decided:** one video per module versus one per section. The skill's planning step proposes a split above about 25 minutes of narration; a whole of module 9 sections 1 to 6 would be about 118 minutes at the section-1 ratio (an estimate). Asked of the user, unanswered.
+
+### D51 · At most 6 scene authors at the same time, enforced in code — settled
+**Why it came up (2026-12-16):** on another laptop (a DeepSeek harness) the conductor started 20 scene authors at once ("scene author: 55 to 74") and the machine ran very hot. The skill said "pool size 6 (the user's setting)" in words only; no tool stopped a seventh author.
+**The user's words:** "only make the language of the parallel no. of scenes being processed to strictly that number: 6. also can we restrict it in code as well, so that if the LLM of the agent tries to play funny business we can cut it?"
+**Decision:** 6 is fixed, not a setting. `SKILL.md`, `pipeline.md` and `harness-notes.md` say so. `tools/ops/pool.mjs` holds the constant `POOL_MAX = 6`, and `stage-ledger.mjs begin` of stage 23a, 23b or 23c in a scene-author ledger (`W/ledger-segNN`) exits 4 with "POOL FULL" when six other authors are active, under one lock so two starts at the same instant cannot both take the sixth slot. An author is active from its first scene-stage begin until it ends 23c; between its own stages it keeps its slot. There is no flag that skips the check. `pool.mjs status` shows who is active; `pool.mjs release --agent segNN --reason "..."` frees the slot of an author that died. The scene-author brief tells a refused author to stop and report "pool full, not started".
+**Limits, stated:** the code stops an author from starting its work. It does not stop a harness from creating the agent process, and an agent that edits the ledger files by hand can get round it. It catches an over-eager conductor. Rendering is not covered: `render-film.sh` still starts every segment's Chrome at once; the user has not decided a render cap.
+**Tests:** `tests/ops/pool.test.mjs` (7 authors, the seventh refused with exit 4; stage moves keep the slot; a redo is refused when full; release; no bypass flag; seven starts at the same instant give exactly six).
 
 ## Old numbers to new
 

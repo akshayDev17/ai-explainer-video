@@ -20,7 +20,7 @@ If the invocation does not already answer them, ask these in ONE message and the
 2. **The work folder** for this run (default `./video-<name>`; `<name>` is a short slug used as the segment key prefix, for example `m09s1`).
 3. **The series look**: does one already exist for this course (give the previous run's work folder or its `look.json`), or is this the first video of the series?
 
-Say in the same message, as options the user may change: scene pool size 6, TTS concurrency 6, voice Aoede, frame skipping OFF, and that the final report will list what the user must judge.
+Say in the same message that at most 6 scene authors ever work at the same time (fixed, not an option; `pool.mjs` enforces it), and, as options the user may change: TTS concurrency 6, voice Aoede, frame skipping OFF, and that the final report will list what the user must judge.
 
 **Unattended run.** If the user is not reachable (a run they started and left), do not wait and do not ask: take the defaults above, write every assumption you take into `W/HANDOFF-notes.md` as you take it, and list them all in the final report. The one stop that stays the right answer is a model that cannot see images (rule 11).
 
@@ -112,7 +112,7 @@ node $S/tools/ops/scene-brief.mjs --work $W --all --no-kit-author        # later
 node $S/tools/ops/scene-brief.mjs --work $W --all                         # first video of a series: segment 1 is the kit author
 ```
 Briefs land in `W/scenes/_briefs/<key>.md`, each with its own ledger `W/ledger-segNN`. They need the measured `audio/beats-input.json` (`scene-brief.mjs` refuses without it), so storyboards do not start from `estimates.json` with these tools (`references/pipeline.md`); wait for the measured lines and words.
-- **Work queue, pool size 6** (the user's setting): spawn up to 6 scene authors at once, one per segment, in key order. Each time one reports, check its folder with `scene-status.mjs --work $W --no-rerun` and start the next unstarted segment. No segment waits for another: the kit already exists in `W/_kit`.
+- **Work queue, at most 6 scene authors at the same time, always** (fixed; not a setting): spawn up to 6, one per segment, in key order, and never a seventh. The code enforces it: `stage-ledger.mjs begin` of 23a, 23b or 23c in a scene-author ledger exits 4 with "POOL FULL" when six others are active, and the refused author stops. `node $S/tools/ops/pool.mjs status --work $W` shows who is active; `pool.mjs release --work $W --agent segNN --reason "..."` frees the slot of an author that died. Each time one reports, check its folder with `scene-status.mjs --work $W --no-rerun` and start the next unstarted segment. No segment waits for another: the kit already exists in `W/_kit`.
 - **First video of a series only:** run segment 1 (the kit author, which may extend the kit) alone first. Look at its `review-contact-sheet.png`: it is the look's first sample frame. If the user is reachable, show it and ask; if not, go on and say in the report that the look was not seen by the user. Then release the pool for the rest.
 - When all have reported, `node $S/tools/scene/scene-status.mjs --work $W` must exit 0: every segment FINISHED. It re-runs the six checks (it never trusts a saved PASS). A REDO or a hole: section 7. `stage-ledger.mjs status --work $W` must show no open stage.
 - Collect each author's 2 to 4 questions and weak points for the final report.
