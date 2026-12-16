@@ -1,0 +1,2 @@
+Plain networks stack convolution, batch normalisation and R e L U layers.
+The check is the training error curve.

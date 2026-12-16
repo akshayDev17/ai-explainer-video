@@ -1,0 +1,13 @@
+/* The picture props of the component kit (pixel grid, kernel window, stride ghost, layer slab, channel stack). Every colour is a token of the series look
+   (var(--...)); nothing is typed here. Linked after look.css by the scene template: ../../_kit/components/kit.css.
+   .w is a printed kernel weight (the cells kernel.js builds): centred, 40 px (the look's body size), the accent's ink colour.
+   Tokens used: --paper-line, --px-0, --ink, --accent, --accent-tint, --accent-ink, --ink-faint, --ground-2, --ch-r, --ch-g, --ch-b.
+   A look that does not define one of them leaves the prop that uses it unstyled (look-gen warns). */
+.cell   { position: absolute; border: 1px solid var(--paper-line); background: var(--px-0); color: var(--ink); text-align: center; }
+.kernel { position: absolute; border: 4px solid var(--accent); background: color-mix(in srgb, var(--accent-tint) 55%, transparent); color: var(--accent-ink); }
+.ghost  { position: absolute; border: 3px dashed var(--ink-faint); }
+.slab   { position: absolute; background: var(--ground-2); border: 2px solid var(--ink-faint); }
+.ch-r { background: color-mix(in srgb, var(--ch-r) 35%, var(--px-0)); }
+.ch-g { background: color-mix(in srgb, var(--ch-g) 35%, var(--px-0)); }
+.ch-b { background: color-mix(in srgb, var(--ch-b) 35%, var(--px-0)); }
+.w     { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 40px; line-height: 1; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }

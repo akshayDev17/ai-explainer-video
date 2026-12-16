@@ -1,0 +1,62 @@
+motionmaxed (absorbed copy for explainer videos)
+
+This directory is a modified copy of "motionmaxxing: looksmaxxing for motion graphics",
+made by Tejas Makwana (x.com/makwanatejas170) · github.com/Tejashmakwana/motionmaxxing,
+licensed under the Apache License, Version 2.0 (see LICENSE, kept verbatim).
+Tejas Makwana is credited as an author of the original work and agreed to this use.
+
+Where the absorbed parts live in this skill:
+  runtime/                          the seek-safe GSAP runtime (motion.js, fonts, vendor/gsap), the optional 3D layer (hero3d/), the runtime README,
+                                    taste-rules.md, references/ (craft text), examples/ (the runtime regression page and the 3D example)
+  tools/scene/lint.mjs, _cdp.mjs    gate G5 (page chrome) and the zero-dependency Chrome helper
+  tools/scene/gates.py              gates G0, G2, G3 and G6 on a rendered file (the original's look.py)
+  components/scene.template.html    the starting scene (derived from the original template)
+
+Changes (Apache-2.0 section 4(b)): every file changed from the original carries a comment
+"CHANGED FOR EXPLAINERS:" that says what changed. Files without that comment are verbatim copies:
+  runtime/motion.js, runtime/fonts.css, runtime/fonts/*, runtime/vendor/gsap.min.js, runtime/hero3d/* (except the two
+  marked files), runtime/references/motion.md, runtime/references/transitions.md, runtime/LICENSE.
+Changed files: tools/scene/lint.mjs (explainer retune of gate G5), tools/scene/gates.py (no timecodes, hold-not-creep gate G6,
+explainer defaults for G0 and G3, a pixel test for the end hold, a tolerance for a fade through paper in G2), tools/scene/_cdp.mjs
+(a header comment and chromePath()), runtime/README.md, runtime/hero3d/hero3d.js (one comment), runtime/hero3d/tools/fontconv.py (one comment),
+runtime/references/world.md, slop.md, type.md, layout.md, judgment.md, components/scene.template.html (derived from the original
+template), runtime/taste-rules.md (a rewritten, condensed form of the original skill's taste rules and gates),
+runtime/examples/selftest/index.html and runtime/examples/3d-hero/index.html (only the relative paths of the runtime links and, in the
+second, a preview hint). New files of this skill, not derived from the original: runtime/beats.js, runtime/references/README.md,
+components/*.js, components/kit.css, and everything else under tools/ and tests/.
+
+Left out on purpose: the original's capture and fetch scripts for outside material, its image-generation tooling, the phone UI
+kit, the voice/music/sound tooling and its provider script, the precedent library and the showcase media. The original's render
+script is not part of this copy either: rendering lives in the shared pipeline tools and drives the same window.__seek(t) contract.
+
+The third-party components bundled here are NOT covered by the Apache License 2.0. Each stays under its own license.
+
+--------------------------------------------------------------------------------
+GSAP 3.12.5   (runtime/vendor/gsap.min.js)
+  Copyright 2024 GreenSock. All rights reserved.
+  License: GreenSock Standard "No Charge" License, https://gsap.com/standard-license
+  This is NOT an open-source license. The Standard License has its own conditions; you are responsible for reading and
+  complying with its terms before you use or redistribute GSAP. The Apache License 2.0 here does not grant any rights in GSAP.
+
+--------------------------------------------------------------------------------
+three.js r186   (runtime/hero3d/vendor/three.module.js, three.core.js, addons/)
+  Copyright 2010-2026 three.js authors. https://threejs.org
+  License: MIT. Full text: runtime/hero3d/vendor/three.LICENSE
+  The addons are the stock three.js examples/jsm files and are MIT as well, with these embedded notices:
+  - addons/loaders/EXRLoader.js keeps the notices of the code it was ported from: TinyEXR (Copyright 2014-2017 Syoyo
+    Fujita, BSD-3-Clause) and OpenEXR (Copyright 2002 Industrial Light & Magic, BSD-3-Clause).
+  - addons/loaders/SVGLoader.js includes code from svg-numbers (MIT, https://github.com/ppvg/svg-numbers).
+  - addons/libs/fflate.module.js is fflate 0.8.2, Copyright Arjun Barrett, MIT, https://github.com/101arrowz/fflate
+
+--------------------------------------------------------------------------------
+opentype.js 1.3.4   (runtime/hero3d/vendor/opentype.module.js)
+  Copyright (c) 2020 Frederik De Bleser and other contributors. https://opentype.js.org
+  License: MIT. Full text: runtime/hero3d/vendor/opentype.LICENSE
+  Bundles tiny-inflate (Devon Govett, MIT) and the String.prototype.codePointAt polyfill (Mathias Bynens, MIT).
+
+--------------------------------------------------------------------------------
+Inter   (runtime/fonts/InterVariable.woff2, runtime/hero3d/fonts/Inter-Bold-Latin.ttf)
+  Copyright (c) 2016 The Inter Project Authors. https://github.com/rsms/inter
+  License: SIL Open Font License 1.1. Full text: runtime/fonts/OFL.txt and runtime/hero3d/fonts/OFL.txt
+  The fonts may be used, embedded and redistributed under the OFL, but not sold on their own, and derivative fonts may not
+  use the reserved font name.

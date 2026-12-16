@@ -1,0 +1,14 @@
+# tools/publish: chapters and caption checks (stage 25a)
+
+Two offline tools that complete the shared `publish.mjs` (`$T/publish.mjs`, which writes the title, description and captions). Each takes `--work <work folder>` (default: the current folder), reads from `W/audio/`, needs only Node 22 or later and no dependencies. The whole procedure: `../../references/publish-guide.md`.
+
+| tool | what it does | reads | writes | exit |
+|---|---|---|---|---|
+| `make-chapters.mjs --work W --titles <file> [--out f]` | builds `W/final/chapters.json` (per chapter `start` seconds, `timecode`, `title`, `segments`, `end`, `duration`, plus the `description` chapter block, also printed) from authored titles. `--titles` is a list of `{title, segments:[keys]}` or a file with a `chapters` list (a `publish.json` works). Checks: at least 3 chapters, each at least 10 s, the first at 0:00, starts strictly increasing, titles 1 to 40 characters and distinct, every segment in exactly one chapter in film order, the first chapter on the first segment | `audio/beats-input.json`, the titles file | `final/chapters.json` | 0 written, 1 a missing input, 2 an error (nothing is written) |
+| `caption-check.mjs --work W [--srt f]` | validates an SRT (default `final/captions.srt`): well formed with indices 1, 2, 3 ...; no zero or negative length; no overlap; every cue inside the window of the segment it starts in and within 0.15 s of that segment's speech; the cue texts of a segment, joined, equal the script text (whitespace-normalised; the first differing word is named); every segment has a cue; the last cue ends inside the track. Warnings (exit 0): every cue over 22 characters per second | `audio/script.json`, `audio/beats-input.json`, the SRT | nothing | 0 pass, 1 a missing input, 2 an error |
+
+## The chapter start rule
+A chapter starts at the window start of its first segment (`t0` in `beats-input.json` = `windows[key].start` in `timeline.json`), rounded to the nearest whole second (`Math.round`), exactly as `publish.mjs` does for the lines of `description.md`; the window begins `lead` (0.6 s) before the speech. The first chapter is forced to 0:00 and must hold the first segment. A chapter ends at the next chapter's start, the last at the track total. A test runs `publish.mjs` on the same fixture and compares the two chapter lists.
+
+## Tests
+`node --test tests/publish/*.test.mjs` from the skill root: offline, a three-segment fixture; `caption-check` passes a good SRT and fails each seeded fault (a zero-length cue, a negative one, an overlap, an altered word, a missing word, a cue past its window, a cue away from its speech, a last cue past the track, a malformed block); `make-chapters` checks the output fields, grouping, the start rule against `publish.mjs`, and each rule error. The shared tool's own tests (cues for untimed words, byte-identical default output) are `test/publish-captions.test.mjs` at the repository root (`npm test`).

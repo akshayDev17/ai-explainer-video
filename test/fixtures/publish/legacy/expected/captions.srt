@@ -1,0 +1,16 @@
+1
+00:00:00,500 --> 00:00:09,800
+A deeper network can fit its training set worse, and that is not overfitting.
+
+2
+00:00:10,400 --> 00:00:21,100
+Plain networks stack convolution, batch normalisation and R e L U layers.
+The check is the training error curve.
+
+3
+00:00:21,900 --> 00:00:33,200
+Copy a shallow network and add identity layers.
+
+4
+00:00:33,700 --> 00:00:40,900
+So the deeper one can never be worse on training data.

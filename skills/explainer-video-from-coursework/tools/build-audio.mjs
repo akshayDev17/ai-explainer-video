@@ -13,6 +13,15 @@
      node tools/build-audio.mjs --script out/<name>/scripts/NN-<slug>.json \
                                 --out out/<name>/<NN> \
                                 [--only <key>] [--voice Aoede] [--model gemini-3.8-flash-lite-tts] [--interactive]
+                                [--concurrent N]
+
+   Routes (one per run; the default and --interactive are unchanged):
+     (default)        one batch job for every pending segment
+     --interactive    sequential direct calls, one segment at a time
+     --concurrent N   concurrent direct TTS (D50): at most N direct calls in
+                      flight at once; a segment that hits a quota limit on its
+                      direct call goes, with its peers, into ONE batch job.
+                      N >= 1. Cannot be combined with --interactive or --batch.
    ========================================================================== */
 
 import { execFileSync } from 'node:child_process';
@@ -38,7 +47,20 @@ const ONLY = flag('only', null);                  // synthesize just one segment
 const VOICE = String(flag('voice', 'Aoede'));
 const MODEL = String(flag('model', 'gemini-3.8-flash-lite-tts'));
 const INTERACTIVE = !!flag('interactive', false);  // opt OUT of batch: per-segment, synchronous
-const BATCH = !INTERACTIVE;                        // default: one batch job for all pending segments
+/* ---- concurrent direct TTS (D50): opt-in route, parsed before BATCH is derived ---- */
+const CONCURRENT_GIVEN = argv.includes('--concurrent');
+if (CONCURRENT_GIVEN && (INTERACTIVE || argv.includes('--batch'))) {
+  console.error(`usage error: --concurrent cannot be combined with ${INTERACTIVE ? '--interactive' : '--batch'}. ` +
+    'Pick one route: the default batch job, --interactive (sequential direct calls), or --concurrent N (direct calls, at most N at once).');
+  process.exit(1);
+}
+const CONCURRENT_RAW = flag('concurrent', null);
+if (CONCURRENT_GIVEN && !/^[1-9]\d*$/.test(String(CONCURRENT_RAW))) {
+  console.error(`usage error: --concurrent needs a whole number N >= 1 (the most direct calls in flight at once), got ${CONCURRENT_RAW === true ? 'no value' : `"${CONCURRENT_RAW}"`}. Example: --concurrent 4`);
+  process.exit(1);
+}
+const CONCURRENT = CONCURRENT_GIVEN ? Number(CONCURRENT_RAW) : 0;   // 0 = route off
+const BATCH = !INTERACTIVE && !CONCURRENT;         // default: one batch job for all pending segments
 const FALLBACK = MODEL === FALLBACK_MODEL ? DEFAULT_MODEL : FALLBACK_MODEL;  // the other TTS model
 const LEAD = parseFloat(flag('lead', '0.6'));     // silence before the first word
 const GAP = parseFloat(flag('gap', '0.75'));      // silence between segments
@@ -46,7 +68,7 @@ const TAIL = parseFloat(flag('tail', '1.6'));     // silence after the last word
 const SR = 22050;
 
 if (!SCRIPT || !existsSync(SCRIPT)) {
-  console.error('usage: node tools/build-audio.mjs --script <script.json> --out <dir> [--only key]');
+  console.error('usage: node tools/build-audio.mjs --script <script.json> --out <dir> [--only key] [--interactive | --concurrent N]');
   process.exit(1);
 }
 
@@ -69,6 +91,7 @@ const { key, source: keySrc, store } = loadKey(flag('key'));
 if (!key) { console.error('No API key found. Store it in your OS secret store.\n' + storeHint(store)); process.exit(1); }
 console.log(`[auth]  ${describe(keySrc, key)}`);
 console.log(`[model] ${MODEL}  voice=${VOICE}${BATCH ? `  batch (fallback ${FALLBACK})` : ''}`);
+if (CONCURRENT) console.log(`[tts]   concurrent direct calls (D50): at most ${CONCURRENT} at once; a quota error falls back to one batch job (fallback model ${FALLBACK})`);
 
 const wanted = script.segments.filter(s => !ONLY || s.key === ONLY);
 if (!wanted.length) { console.error(`no segment matched --only ${ONLY}`); process.exit(1); }
@@ -94,7 +117,72 @@ for (const seg of wanted) {
 }
 
 if (missing.length) {
-  if (BATCH) {
+  if (CONCURRENT) {
+    /* ---- concurrent direct TTS (D50) ----
+       Synthesise the pending segments with at most CONCURRENT direct calls in
+       flight, COLLECT every result, then write them in segment order, so the files,
+       the calls counter and the log do not depend on which call finished first.
+       A quota error on a direct call (a per-day 429, or a per-minute 429 that
+       survived call()'s own retries) does not fail the run: those segments go
+       together into ONE batch job, the route that sidesteps the per-day limit.
+       Any other error fails the run with the same message as the sequential route,
+       after the segments that did succeed have been written to the cache. */
+    const isQuotaError = e => e.daily === true || /^Gemini TTS 429\b/.test(e.message);
+    console.log(`  [tts] ${missing.length} segment(s) pending: direct calls, at most ${CONCURRENT} at once`);
+    const outcome = new Array(missing.length);        // index in `missing` -> { wav } | { error }
+    let nextIndex = 0;
+    let fatal = false;                                // a non-quota error: launch no new calls
+    const worker = async () => {
+      while (!fatal && nextIndex < missing.length) {
+        const i = nextIndex++;
+        const seg = missing[i];
+        try {
+          const { wav } = await synthesize({ text: seg.text, voice: VOICE, style: seg.style, model: MODEL, key });
+          outcome[i] = { wav };
+        } catch (e) {
+          outcome[i] = { error: e, quota: isQuotaError(e) };
+          if (!outcome[i].quota) fatal = true;
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(CONCURRENT, missing.length) }, worker));
+
+    const quotaSegs = missing.filter((_, i) => outcome[i]?.quota);
+    const failure = missing.map((seg, i) => ({ seg, o: outcome[i] })).find(x => x.o?.error && !x.o.quota);
+    let batchError = null;
+    const fromBatch = new Map();
+    if (!failure && quotaSegs.length) {
+      console.log(`  [tts] ${quotaSegs.length} segment(s) hit a quota limit on direct calls; falling back to one batch job`);
+      try {
+        const { segments: made, jobs } = await synthesizeBatch({
+          segments: quotaSegs.map(s => ({ key: s.key, text: s.text, style: s.style })),
+          voice: VOICE, model: MODEL, fallbackModel: FALLBACK, key,
+        });
+        batchJobs += jobs;
+        for (const { key: k, wav: buf } of made) fromBatch.set(k, buf);
+      } catch (e) { batchError = e; }
+    }
+
+    missing.forEach((seg, i) => {                     // segment order, whatever the completion order
+      const buf = outcome[i]?.wav ?? fromBatch.get(seg.key);
+      if (!buf) return;
+      const raw = join(narDir, `${seg.key}.raw.wav`);
+      const wavPath = join(narDir, `${seg.key}.wav`);
+      writeFileSync(raw, buf);
+      run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-ar', String(SR), '-ac', '1', wavPath]);
+      rmSync(raw, { force: true });
+      writeFileSync(join(narDir, `${seg.key}.src`), seg.text);
+      calls++;
+      console.log(`  [tts] ${seg.key.padEnd(7)} ${durationOf(wavPath).toFixed(2)}s  (${seg.text.split(/\s+/).filter(Boolean).length} words)`);
+    });
+
+    const bad = failure ? { seg: failure.seg, e: failure.o.error } : batchError ? { seg: null, e: batchError } : null;
+    if (bad) {
+      if (bad.seg) console.log(`  [tts] ${bad.seg.key.padEnd(7)} FAILED`);
+      console.error('\n[error] ' + bad.e.message.split('\n')[0]);
+      process.exit(1);
+    }
+  } else if (BATCH) {
     const { segments: made, jobs } = await synthesizeBatch({
       segments: missing.map(s => ({ key: s.key, text: s.text, style: s.style })),
       voice: VOICE, model: MODEL, fallbackModel: FALLBACK, key,
@@ -227,6 +315,7 @@ writeFileSync(join(OUT_DIR, 'timeline.js'),
   }, null, 2) + ';\n');
 
 console.log(`\n[audio] ${calls} segment(s) synthesized${BATCH ? ` via ${batchJobs} batch job(s)` : ''} · narration track ${trackDur.toFixed(2)}s`);
+if (CONCURRENT) console.log(`[audio] concurrent direct TTS (D50): at most ${CONCURRENT} at once; ${batchJobs} fallback batch job(s)`);
 console.log(`[windows] ${Object.entries(windows).map(([k, w]) => k + ' ' + w.dur + 's').join(' · ')}`);
 segments.forEach(s => console.log(`   ${s.key.padEnd(7)} ${String(s.start).padStart(7)}s -> ${String(s.end).padStart(7)}s  (${s.duration}s)`));
 console.log(`[out] ${join(OUT_DIR, 'narration.wav')}`);
