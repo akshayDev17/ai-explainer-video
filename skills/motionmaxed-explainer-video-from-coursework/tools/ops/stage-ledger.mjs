@@ -27,6 +27,7 @@
 //    'after-end-revision'. rev-end closes it and appends it to that row's revisions.
 //  - `rev-run` is the form to use around every check-driven fix loop: it cannot leave a revision open.
 //  - where: --ledger must name an existing ledger dir, or lie inside --work (a stray folder made from a malformed path is refused); a flag with no value, or --work/--agent with a bad name, is an error.
+//  - the scene-author pool is enforced here (pool.mjs): `begin` of 23a, 23b or 23c in a W/ledger-segNN dir exits 4 when six OTHER authors are active. Not a setting.
 //  - the ledger dir's config.json is created on first use: { video, harness, model, label?, transcripts:[] }.
 //
 // Files in the ledger dir: timing.jsonl and .stamps/ (stamp tool), events.jsonl (begin/rev/end timestamps),
@@ -35,6 +36,7 @@ import { appendFileSync, readFileSync, existsSync, writeFileSync, mkdirSync } fr
 import { join, dirname, resolve, basename, relative, isAbsolute } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tokensFor, scanTranscriptsForMarker, defaultTranscriptRoots } from './token-reader.mjs';
+import { SCENE_STAGES, isAuthorLedger, refusal, withPoolLock } from './pool.mjs';
 import { parseArgs, ledgerDirFromArgs, listLedgerDirs, openStages, openAfterEndRevisions, isLedgerDir, readJsonl, readJson, readRunJson, workDir, STAMP, STAGE_ID, agentLabel, isMain } from './ops-lib.mjs';
 
 const die = (msg, code = 1) => { console.error('[ledger] ' + msg); process.exit(code); };
@@ -102,6 +104,7 @@ function closeAfterEnd({ dir, cfg, stage, at, ledgerFile }) {
   return row;
 }
 
+let poolChecked = false;                    // set only inside the pool lock, by this module: there is deliberately no command-line flag that skips the pool check
 export function run(argvAll) {
   const cut = argvAll.indexOf('--');                                  // `rev-run ... -- <command ...>`: everything after a bare -- is the command
   const argv = cut < 0 ? argvAll : argvAll.slice(0, cut), wrapped = cut < 0 ? [] : argvAll.slice(cut + 1);
@@ -156,6 +159,13 @@ export function run(argvAll) {
   const at = parseAt(a);
 
   if (cmd === 'begin') {
+    // the scene-author pool (pool.mjs): at most POOL_MAX authors active; the count and the begin happen under one lock
+    if (isAuthorLedger(dir) && SCENE_STAGES.includes(stage) && !poolChecked) {
+      let refused = null;
+      withPoolLock(dirname(dir), () => { refused = refusal(dir); if (!refused) { poolChecked = true; try { run(argvAll); } finally { poolChecked = false; } } });
+      if (refused) { console.error('[ledger] ' + refused); return 4; }
+      return 0;
+    }
     const restarted = !!open();
     if (restarted) console.error(`[ledger] WARNING: stage ${stage} was already begun at ${open().since} and never ended; that attempt is abandoned (flag 'restarted').`);
     mkdirSync(dir, { recursive: true });

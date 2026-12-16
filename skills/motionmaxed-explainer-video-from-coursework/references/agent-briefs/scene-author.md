@@ -33,7 +33,7 @@ Its `config.json` already exists. Commands (the ledger tool is the only thing th
 
 ```
 {{LEDGER_CMD}} register --ledger {{LEDGER_DIR}} --marker {{MARKER}}
-{{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage {{STAGE_STORYBOARD}} --note "storyboard"
+{{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage {{STAGE_STORYBOARD}} --note "storyboard"      (if this prints POOL FULL and exits 4, six other scene authors are working: do nothing else, do not retry, do not work around it; end your turn and report "pool full, not started")
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage {{STAGE_STORYBOARD}} --note "<what was done>"
 {{LEDGER_CMD}} begin --ledger {{LEDGER_DIR}} --stage {{STAGE_BUILD}} --note "build and checks"
 {{LEDGER_CMD}} end --ledger {{LEDGER_DIR}} --stage {{STAGE_BUILD}} --note "<what was done>"
