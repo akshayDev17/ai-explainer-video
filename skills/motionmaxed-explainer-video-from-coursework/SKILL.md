@@ -1,7 +1,6 @@
 ---
 name: motionmaxed-explainer-video-from-coursework
 description: Turn one section of course notes (text) into a narrated explainer video. Writes a faithful script from the source, voices it with Gemini TTS, measures every line and word, has one sub-agent author a free-HTML animated scene per segment in parallel, renders the segments in parallel, assembles, reviews contact sheets with a vision model, and (optionally) makes chapters, captions and a thumbnail. Use when a user gives a section of a course (a file plus a heading or line range) and wants a narrated explainer video of it for a YouTube channel or a class. Runs unattended after one question.
-disable-model-invocation: true
 ---
 
 # Motionmaxed explainer video from coursework
@@ -136,7 +135,7 @@ cp $W/assemble/<name>.mp4 $W/final/<name>.mp4
 ```
 Check the duration equals `audio/narration.wav` within one frame (1/30 s). Make one contact sheet per scene and the seam sheet FROM THE FINISHED VIDEO with `node $S/tools/scene/review-sheets.mjs --work $W` (into `W/final/review/`; details in `references/render-guide.md`), LOOK at them with an image-reading tool, and write what you see per seam and per scene. A real fault in one scene: fix it (live revision), re-render only that segment (`render-film.sh --keys <key>`), gate it again and re-assemble.
 
-**25a/25b Publish (optional).** Chapters, captions, title and thumbnail by the shared publish tools; offered to the user, not required: `references/publish-guide.md`.
+**25a/25b Publish (optional).** Chapters, captions, title and thumbnail; offered to the user, not required: `references/publish-guide.md`. 25a: write `audio/publish.json`, run the shared `$T/publish.mjs --captions-words` (title, description, captions; it writes nothing when a check fails), then `$S/tools/publish/make-chapters.mjs` (`final/chapters.json`, the chapter start rule is in the guide) and `$S/tools/publish/caption-check.mjs` (validate the SRT; it replaces spot-checking). 25b: `shot.mjs <key> <t>` takes SCENE seconds, not film time. Leave `chapters.json`, `captions.srt`, `title.txt`, `description.md`, `thumbnail.png` in `W/final/`; a publish sub-agent keeps its own ledger `W/ledger-publish` (the guide gives the commands).
 
 **Finish.** `node $S/tools/ops/handoff.mjs --work $W`, then the report (section 5), then the Output section.
 
@@ -163,7 +162,7 @@ All state is on disk. To continue a run, or to take over on another model or har
 
 ## 8. Output
 
-In `W/final/`: `<name>.mp4` (the video, narration in it), the per-segment mp4s, `review/` (contact sheets, seam sheet), `RUN-REPORT.md` (the stats table and totals); `W/HANDOFF.md`; `W/script/` (narration, coverage ledger, ADDED claims, trace table, numbers log); `W/audio/` (script.json, narration wav files, beats-input.json); `W/scenes/<key>/` (scene, storyboard, check output, gate flags, review notes); with publish, `W/final/publish/<NN>-<slug>/` (`title.txt`, `description.md`, `captions.srt`, `thumbnail.png`).
+In `W/final/`: `<name>.mp4` (the video, narration in it), the per-segment mp4s, `review/` (contact sheets, seam sheet), `RUN-REPORT.md` (the stats table and totals); `W/HANDOFF.md`; `W/script/` (narration, coverage ledger, ADDED claims, trace table, numbers log); `W/audio/` (script.json, narration wav files, beats-input.json); `W/scenes/<key>/` (scene, storyboard, check output, gate flags, review notes); with publish, `chapters.json`, `captions.srt`, `title.txt`, `description.md`, `thumbnail.png` in `W/final/` and the same files (without `chapters.json`) in `W/final/publish/<NN>-<slug>/`.
 
 Open questions the conductor must ALWAYS list (series decisions that a run never takes, so the answer is the user's): **ask the user whether the accent may extend to non-kernel emphasis.** A series look whose accent has one meaning (in the CNN series, the kernel) defines no emphasis colour or prop for other subjects (layers, loss, a penalty, a landscape): when a video is about those, the authors emphasise with ink weight, and one may spend the accent on something else. Ask it whenever a video's subject is not the accent's one meaning. The run does not edit `look.json`; the question goes to the user with the one scene that was most affected, and a yes becomes a look change for the whole series (`references/look.md`), not a per-video tweak.
 
@@ -171,4 +170,6 @@ Answer with: the path of the mp4 and its duration; the stats table with the prop
 
 ## 9. References
 
-`references/pipeline.md` (every stage, exact commands), `render-guide.md` (render, gates, false alarms, assembly, review), `publish-guide.md`, `harness-notes.md` (sub-agents or not, vision check, token adapters), `script-guide.md`, `scene-guide.md`, `look.md`, `observability.md`, `agent-briefs/` (the prompts), `OPTIMIZATIONS.md` (options, effects, consent). Tool references: `tools/ops/README.md`, `tools/scene/README.md`, `tools/script/README.md`.
+`references/pipeline.md` (every stage, exact commands), `render-guide.md` (render, gates, false alarms, assembly, review), `publish-guide.md`, `harness-notes.md` (sub-agents or not, vision check, token adapters), `script-guide.md`, `scene-guide.md`, `look.md`, `observability.md`, `agent-briefs/` (the prompts), `OPTIMIZATIONS.md` (options, effects, consent). Tool references: `tools/ops/README.md`, `tools/scene/README.md`, `tools/script/README.md`, `tools/publish/README.md`.
+
+**Tests** (offline), from `$S`: `node --test tests/scene/*.test.mjs tests/ops/*.test.mjs tests/publish/*.test.mjs` and `python3 -m unittest discover -s tests/script`; from the repository root `npm test` (the shared tools, including `test/publish-captions.test.mjs`).

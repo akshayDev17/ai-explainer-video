@@ -49,5 +49,10 @@ One row per decision in `docs/decisions.md`. The spike report is not finished un
 | D43 small numbers in the trace check | Attached small numbers trace, incidental ones are ignored | Seeded faults: "stride five" and "version four" flagged WEAK, "one of the layers" ignored | Run `trace_build_faults_small.py`: each fault must be caught |
 | D44 operands stay on the traced path | Operand mentions traced as before | Mutation test recorded: about 22% of off-by-one operand changes flagged | n/a |
 | D45 one branch for the skill work | Skill draft, decision log and matrix on `docs/decisions-render-contract`, `main` merged in | `git log` shows one branch | n/a |
+| D46 skill layout | The skill folder holds SKILL.md, references, runtime, components, tools/{scene,script,ops,publish} and tests; no tool mentions a spike folder, `~/.claude/skills` or an absolute path | `tests/scene/hygiene.test.mjs` passes | Add an absolute path to a tool: the hygiene test must fail |
+| D47 unattended build | The decisions taken are logged (D49, D50); the work was merged only after the dry run | Entries exist | n/a |
+| D48 concurrent TTS in the skill branch | `build-audio.mjs --concurrent N` present with its tests | `test/tts-concurrent.test.mjs` passes | Remove the in-flight cap: the cap test must fail |
+| D49 decisions while packing | Each builder's decisions listed in the log | Entry exists | n/a |
+| D50 dry run | The skill invoked on an unseen section produced a finished mp4 with narration | mp4 exists, duration within one frame of the narration, run report with the proper number, review sheets looked at | A segment missing its scene: `scene-status` must report it REDO |
 
 **Limits of this guarantee.** It covers the decisions in `decisions.md`. If a decision is missing from that log, nothing tests it, so you should read the log for omissions. It does not prove the skill is bug-free. It does not cover things that can't run here: a real switch to another harness and other harnesses' token adapters.

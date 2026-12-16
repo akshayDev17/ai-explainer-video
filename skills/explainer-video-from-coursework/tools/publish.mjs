@@ -2,20 +2,35 @@
 /* =============================================================================
    publish.mjs — /publish stage (stage 6): chapters and captions.
 
-   The agent writes out/<name>/<NN>/publish.json (chapters[] + blurb + youtubeTitle);
-   this tool resolves each chapter's timecode from the measured windows, generates the
-   SRT from narration/<key>.src, checks YouTube's chapter rules and title limits, and
-   writes the three deliverables into the video's destination folder
-   (`--dest/<NN>-<slug>/`) beside the MP4:
+   The agent writes <work>/publish.json (chapters[] + blurb + youtubeTitle); this tool
+   resolves each chapter's timecode from the measured windows (timeline.json: the window
+   start of the chapter's first segment, rounded to the nearest second), builds the SRT,
+   checks YouTube's chapter rules and title limits, and writes three files into <work>:
 
        title.txt        — the upload title, one line, ≤100 chars
        description.md   — the blurb, then the chapter block, paste-ready plain text
-       captions.srt     — one cue per segment, verbatim spoken text
+       captions.srt     — see below
+
+   With --dest they are also copied into `<dest>/<NN>-<slug>/` (NN = the script's
+   videoIndex, slug = its title, see naming.mjs) beside the MP4.
+
+   Captions, two modes:
+     default                one cue per segment, verbatim from <work>/narration/<key>.src
+                            (output byte-identical to every earlier version of this tool)
+     --captions-words <f>   cues cut from the ALIGNED WORDS of a beats-input.json: a cue ends at
+                            punctuation once it has 4 words, at 9 words, or past 3.5 s; words the
+                            aligner left untimed use their startEst/endEst when the file carries
+                            them, otherwise share the gap between their timed neighbours; a cue is
+                            never shorter than 0.3 s (it borrows silence from the gap beside it)
+                            and never overlaps the next. Also writes <work>/captions.cues.json
+                            (not copied by --dest).
+
+   Nothing is written when a check fails (exit 2): the checks run first, the files after.
 
    Usage:
-     node tools/publish.mjs --work out/<name>/<NN> \
-                            [--script out/<name>/scripts/<NN>-*.json] \
-                            [--dest <destination>]
+     node tools/publish.mjs --work <work-dir> [--script <script.json>] [--dest <dir>]
+                            [--captions-words <beats-input.json>]
+   Exit: 0 written, 1 a missing input, 2 a failed check.
    ========================================================================== */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
@@ -35,12 +50,13 @@ const WORK = flag('work');
 const SCRIPT = flag('script', null);
 const DEST = flag('dest', null);
 /* html host adapter (D34/D35/D39): --captions-words <beats-input.json> builds the captions from the ALIGNED WORDS instead of one cue per segment (a 35 s cue is not a caption).
-   Cue boundaries: at punctuation once a cue has 4 words, or at 9 words, or past 3.5 s. A word the aligner missed (null time) is placed by linear interpolation between its
-   neighbours. Global time = the segment's window start (t0) + the word's scene-time start. Without the flag the captions are one cue per segment, as before. */
+   Cue boundaries: at punctuation once a cue has 4 words, or at 9 words, or past 3.5 s. A word the aligner missed (null time) takes its startEst/endEst when the file has them, else
+   shares the gap between its timed neighbours (see timeWords). Global time = the segment's window start (t0) + the word's scene-time start. A cue is at least MIN_CUE long
+   (widenCues). Without the flag the captions are one cue per segment, as before. */
 const CAPTIONS_WORDS = flag('captions-words', null);
 
 if (!WORK) {
-  console.error('usage: node tools/publish.mjs --work <work-dir> [--script <script.json>] [--dest <dir>]');
+  console.error('usage: node tools/publish.mjs --work <work-dir> [--script <script.json>] [--dest <dir>] [--captions-words <beats-input.json>]');
   process.exit(1);
 }
 
@@ -167,18 +183,74 @@ if (ytTitle) {
   } catch { /* nothing to compare against */ }
 }
 
+/* ---- captions from aligned words (--captions-words) ---- */
+const MIN_CUE = 0.3;   // seconds: the shortest cue we emit
+const r3 = x => +x.toFixed(3);
+
+/* Give every word of a line a start and end (scene time). A word the aligner timed keeps its time. An untimed word takes its startEst/endEst when the
+   beats input carries them (make_beats_input.py writes them). Any untimed word left is in a run of untimed words: the run is spread evenly over the
+   gap between the previous timed word's end (or the line start) and the next timed word's start (or the line end). */
+function timeWords(ln) {
+  const ws = ln.words.map(w => ({ ...w }));
+  const timed = w => w.start != null && w.end != null;
+  ws.forEach(w => { if (!timed(w) && w.startEst != null) {
+    w.start = w.startEst; w.end = w.endEst != null ? Math.max(w.endEst, w.startEst) : w.startEst; w.interpolated = true; } });
+  for (let i = 0; i < ws.length; ) {
+    if (timed(ws[i])) { i++; continue; }
+    let j = i; while (j < ws.length && !timed(ws[j])) j++;
+    const left = i > 0 ? ws[i - 1].end : ln.start;
+    const right = Math.max(j < ws.length ? ws[j].start : ln.end, left);
+    for (let k = i; k < j; k++) {
+      ws[k].start = r3(left + (right - left) * (k - i) / (j - i));
+      ws[k].end = r3(left + (right - left) * (k - i + 1) / (j - i));
+      ws[k].interpolated = true;
+    }
+    i = j;
+  }
+  return ws;
+}
+
+/* No cue is shorter than MIN_CUE. A short cue borrows silence from the gap after it, then the gap before it (never past its segment's window and never into a neighbouring cue).
+   When the gaps cannot give 0.3 s and the cue is under 0.1 s, it takes the rest from a neighbour that stays at 0.3 s or more. Returns how many cues were widened and how many
+   are still short. */
+function widenCues(cues, win) {
+  let widened = 0, short = 0;
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i], prev = cues[i - 1], next = cues[i + 1], w = win[c.key];
+    if (c.end < c.start) c.end = c.start;
+    let need = MIN_CUE - (c.end - c.start);
+    if (need <= 1e-9) continue;
+    const before = c.end - c.start;
+    const after = Math.max(0, Math.min(next ? next.start : Infinity, w.t1) - c.end);
+    const takeAfter = Math.min(need, after); c.end = r3(c.end + takeAfter); need -= takeAfter;
+    const room = Math.max(0, c.start - Math.max(prev ? prev.end : -Infinity, w.t0));
+    const takeBefore = Math.min(need, room); c.start = r3(c.start - takeBefore); need -= takeBefore;
+    if (need > 1e-9 && c.end - c.start < 0.1) {
+      for (const [n, side] of [[next, 'next'], [prev, 'prev']]) {
+        if (!n || n.key !== c.key) continue;
+        const spare = n.end - n.start - MIN_CUE; if (spare <= 0) continue;
+        const take = Math.min(need, spare);
+        if (side === 'next') { n.start = r3(n.start + take); c.end = r3(c.end + take); } else { n.end = r3(n.end - take); c.start = r3(c.start - take); }
+        need -= take;
+      }
+    }
+    if (c.end - c.start > before + 1e-9) widened++;
+    if (need > 1e-3) short++;
+  }
+  return { widened, short };
+}
+
 /* ---- captions: one cue per segment, verbatim from the audio ---- */
 const cues = [];
 if (CAPTIONS_WORDS) {   // html host adapter (D34/D35/D39)
-  const bi = JSON.parse(readFileSync(resolve(CAPTIONS_WORDS), 'utf8'));
+  const biPath = resolve(CAPTIONS_WORDS);
+  if (!existsSync(biPath)) { console.error(`no beats input at ${biPath} (--captions-words)`); process.exit(1); }
+  const bi = JSON.parse(readFileSync(biPath, 'utf8'));
+  const win = {};
   for (const sg of bi.segments) {
+    win[sg.key] = { t0: sg.t0, t1: sg.t1 == null ? Infinity : sg.t1 };
     for (const ln of sg.lines) {
-      const ws = ln.words.map(w => ({ ...w }));
-      ws.forEach((w, i) => { if (w.start == null) {   // interpolate between the nearest timed neighbours, else the line bounds
-        let a = i - 1; while (a >= 0 && ws[a].end == null) a--;
-        let b = i + 1; while (b < ws.length && ws[b].start == null) b++;
-        const t0 = a >= 0 ? ws[a].end : ln.start, t1 = b < ws.length ? ws[b].start : ln.end;
-        const span = b - a, k = i - a; w.start = +(t0 + (t1 - t0) * (k - 1) / (span - 1 || 1)).toFixed(3); w.end = +(t0 + (t1 - t0) * k / (span || 1)).toFixed(3); w.interpolated = true; } });
+      const ws = timeWords(ln);
       let cur = [];
       const flush = () => { if (!cur.length) return; cues.push({ key: sg.key, line: ln.line, start: +(sg.t0 + cur[0].start).toFixed(3), end: +(sg.t0 + Math.min(cur[cur.length - 1].end, ln.end)).toFixed(3), text: cur.map(w => w.w).join(' '), words: cur.map(w => w.n) }); cur = []; };
       ws.forEach((w, i) => { cur.push(w);
@@ -194,8 +266,12 @@ if (CAPTIONS_WORDS) {   // html host adapter (D34/D35/D39)
     }
   }
   /* no overlap: a cue never runs into the next one */
-  for (let i = 0; i + 1 < cues.length; i++) if (cues[i].end > cues[i + 1].start) cues[i].end = cues[i + 1].start;
-  writeFileSync(join(workDir, 'captions.cues.json'), JSON.stringify(cues, null, 1) + '\n');
+  for (let i = 0; i + 1 < cues.length; i++) if (cues[i].end > cues[i + 1].start) cues[i].end = Math.max(cues[i].start, cues[i + 1].start);
+  /* no cue shorter than MIN_CUE: borrow from the silence beside it */
+  const { widened, short } = widenCues(cues, win);
+  if (widened) warnings.push(`${widened} caption cue(s) were shorter than ${MIN_CUE} s (words the aligner left untimed) and were widened into the silence beside them`);
+  if (short) warnings.push(`${short} caption cue(s) are still shorter than ${MIN_CUE} s: the neighbouring cues leave no room`);
+  cues.forEach((c, i) => { if (!(c.end > c.start)) errors.push(`caption cue ${i + 1} ("${c.text}") has no length (${srtTs(c.start)} --> ${srtTs(c.end)})`); });
 }
 segments.forEach(sg => {
   if (CAPTIONS_WORDS) return;   // html host adapter (D34/D35/D39): the aligned words above replace the one-cue-per-segment captions
@@ -235,6 +311,7 @@ if (pub.blurb && String(pub.blurb).trim()) descLines.push(String(pub.blurb).trim
 resolved.forEach(r => descLines.push(`${chapterTs(r.start)} ${r.title}`));
 const description = descLines.join('\n') + '\n';
 
+if (CAPTIONS_WORDS) writeFileSync(join(workDir, 'captions.cues.json'), JSON.stringify(cues, null, 1) + '\n');   // after every check: a failed run writes nothing
 const srt = cues.map((c, i) => `${i + 1}\n${srtTs(c.start)} --> ${srtTs(c.end)}\n${c.text}\n`).join('\n');
 
 const titleOut = join(workDir, 'title.txt');

@@ -1,0 +1,5 @@
+{ "youtubeTitle": "Why a deeper network can fit worse",
+  "blurb": "Two plain sentences about the question the video answers.",
+  "chapters": [ { "title": "The puzzle", "segments": ["s1"] },
+                { "title": "The test", "segments": ["s2"] },
+                { "title": "The fix", "segments": ["s3", "s4"] } ] }

@@ -121,7 +121,7 @@ See `render-guide.md` for the commands, flags, the gates and their false alarms,
 
 ## 25 Publish (optional)
 
-See `publish-guide.md`. Stage ids 25a (chapters, captions, title) and 25b (thumbnail).
+See `publish-guide.md`. Stage ids 25a (chapters, captions, title) and 25b (thumbnail). Tools: shared `publish.mjs` and `thumbnail.mjs`, this skill's `tools/publish/make-chapters.mjs` and `caption-check.mjs`.
 
 ## Finish
 

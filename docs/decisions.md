@@ -2,7 +2,7 @@
 
 Every decision made while designing `motionmaxed-explainer-video-from-coursework`, in order, with the user's words where they gave them (quotes are verbatim). Written so any decision can be re-grilled. Statuses: **settled**, **settled for the spike**, **settled, executed**, **revised** (changed later, see its note). Each entry states the answer, not the question: where a question was later answered or withdrawn, the entry records the final decision and how it was reached. Each entry also says what is built or measured so far and what is not. ADRs in `docs/adr/` hold only the hard-to-reverse decisions; this log holds all of them. Source of the Q-numbers: the grilling session of 2026-12-15 (Q numbers repeat across rounds; the crosswalk says which round's wording applies).
 
-**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D49), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
+**Numbering.** Rewritten on 2026-12-15: numbers are contiguous (D1 to D50), question-and-answer pairs and duplicates are merged, and stale statuses are brought up to date. Earlier commit messages, spike notes and chat used the old numbers; the table at the end maps old to new.
 
 ## Index
 
@@ -53,6 +53,11 @@ Every decision made while designing `motionmaxed-explainer-video-from-coursework
 | D43 | D53 | Script checks | Small numbers in the trace check | settled |
 | D44 | D54 | Script checks | Operands stay on the traced path | settled (a weak signal) |
 | D45 | D55 | Process and observability | One branch for the skill work | settled |
+| D46 | - | Shape and reuse | Skill layout and where its tools live | settled |
+| D47 | - | Process and observability | Unattended build and dry run, with merge authority | settled |
+| D48 | - | Shape and reuse | The concurrent TTS branch is merged into the skill branch | settled |
+| D49 | - | Process and observability | Decisions taken while packing the skill | settled |
+| D50 | - | Process and observability | The skill passed its dry run and is merged and invocable | settled |
 
 
 ## Crosswalk: the user's Q numbers to decisions
@@ -272,7 +277,7 @@ The user, when offered a split of the docs branch into a docs PR and a separate 
 
 ### D47 · Unattended build and dry run, with merge authority — settled
 **User, 2026-12-15 (going to sleep):** "once done, use the degradataion problem section of m9. i am sleeping so take all decisions, make urself accountable, by the time i wake up i want the mp4 and the table stats printed here, not the misleading number but th eproper number"; "merge all changes , i am giving u the right"; "merge PR whatever"; and that the video is wanted within about 7 hours.
-**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D49), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
+**Decision:** I take the decisions the work needs, inside the existing decisions (D1 to D50), and log each here with its reason; I do not change a user decision. I may merge the skill branch and its PR into `main`. The dry run is the skill invoked on section 1, "The degradation problem", of module 9 (`modules/09-residual-networks/README.md`, lines 83 to 164), followed as written in `SKILL.md`. **"The proper number"** is the clock time from invoking the skill to the finished mp4, measured by `date` marks, reported with the elapsed time (all stage windows counted once), the summed agent work (labelled as misleading when stages overlap) and the all-in tokens of every agent.
 **Merge rule I set:** merge at the end, after the dry run, with the PR description stating the real results; `disable-model-invocation: true` stays in `SKILL.md` until the dry run passes.
 
 ### D48 · The concurrent TTS branch is merged into the skill branch — settled
@@ -285,6 +290,13 @@ Taken by the builder agents and me under D47, 2026-12-15; none changes a user de
 - **Operations tools (C):** stage ids as in spike 3 (10a plan, 20a script, 22a audio, 22b alignment, 23a to c scene, 24a render, 24b gates, 24c assemble and review, 25 publish); one private ledger dir per spawned agent; briefs in `scenes/_briefs/` and `briefs/`; `_kit` copied if missing and never overwritten silently; the critical path is the busiest ledger in each stretch of overlapping windows; all-in tokens are the whole life of every registered transcript; `end` without `begin` is flagged `unbegun`.
 - **Instructions (D and the fixer):** the conductor does audio, alignment, render, assembly and the report itself and spawns the script agent and one scene author per segment (a work queue, pool 6); the first video of a series lets segment 1's author extend the kit alone first; the clock for "the proper number" starts at `init-work`; frame skipping is enabled only by editing `options.dedup` in the film config; contact and seam sheets are made from the finished video by frame index (`review-sheets.mjs`), because `ffmpeg -ss` returned wrong frames at joins; a vision check (an ffmpeg-made image the model must read) gates the review, and a model that cannot see stops and alerts the user.
 - **Mine, for the dry run:** the series look is reused from the earlier runs (one look per series, D13); Chrome is pinned to the system Chrome for both the scene tools and the shared render tools (`CHROME_PATH` and `CHROME_BIN`), because the shared tools otherwise pick the Playwright shell.
+
+### D50 · The skill passed its dry run and is merged and invocable — settled
+**Dry run (2026-12-15, unattended, D47):** a conductor agent that read only `SKILL.md` invoked the skill at 22:25:33Z on module 9, section 1, "The degradation problem" (README lines 83 to 164), whole. Result: `videos/skill-run-m9/work/final/m09s1.mp4`, 727.2 s (12.1 min), 1920 x 1080, 30 fps, 20 segments, narration muxed, duration within one frame of the narration track, reviewed by the conductor from contact and seam sheets (the user has not reviewed it).
+**The proper number:** 3,990.4 s, **66 min 30 s** from invocation to the finished mp4. Elapsed with overlapping stages counted once: 3,213.9 s; critical path 2,770.2 s; summed agent work 7,239.2 s (double counts the parallel scene authors); all-in tokens 71.4 M (1.14 M output) over 22 transcripts; 10.9 s of video per wall-clock minute.
+**What the run found:** 14 skill defects and 14 deviations (a failing `review-sheets` on long videos, the zsh ledger shorthand, untimed spoken numbers, check false alarms, guide contradictions, live-revision logging, an ambiguous transcript marker). A separate run of the publish stage (11 chapters, 247 caption cues, title, description, thumbnail) found 10 more, including a zero-length caption cue in the shared `publish.mjs`. All were fixed afterwards with tests (skill: 156 Node and 54 Python tests; shared tools: 353 tests, 334 passing, 19 skipped, 0 failing). **The fixed skill has not been re-run end to end.**
+**Decision (my merge rule from D47):** because the dry run produced a finished, reviewed video, `disable-model-invocation: true` is removed from `SKILL.md`, so the skill can be invoked directly. The branch is merged into `main` by PR.
+**Left for the user to judge:** whether the module-8 look (the accent colour means only "kernel") is right for a ResNet series and whether the accent may extend to non-kernel emphasis; scenes that are sparse and left-weighted with hard resets between segments; the hook's first 3.3 s showing only dashed slots; invented illustration content (ImageNet and CIFAR class labels, a mirrored "overfitting"); beat timing on untimed spoken numbers and the Gemini voice's pronunciation (no tool checks either); about five single-object slides accepted as staged where the render gate said "steady drift".
 
 ## Old numbers to new
 
