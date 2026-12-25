@@ -85,7 +85,7 @@ window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.searc
 const enter = (sel, at, d = 12, from = '{ y: 30, opacity: 0 }') => `M.enter('${sel}', { at: ${at}, frames: ${d}, ease: 'softLand', from: ${from} });`;
 export const DEFAULT_BEATS = [['title', 0], ['kernel11', 1], ['weights', 2], ['jump', 3], ['question', 4], ['choice', 5]];
 
-// A small clean scene for segment fx-01. Options replace or add one thing so each fault differs from the clean scene by a single named change.
+// A small clean scene for segment fx-01 (labels only, no narration printed: it passes density-check, D55). Options replace or add one thing so each fault differs from the clean scene by a single named change.
 //   kernel_text, stride_text: the printed strings; html_extra / js_extra: appended markup and script; declared: the whole SCENE_BEATS source; beats: [[id, line], ...];
 //   js: replaces the whole script body; allow: allow-list source; head: extra CSS; title; drop: beat ids to remove (with their script lines); segment.
 export function scene(o = {}) {
@@ -96,10 +96,10 @@ export function scene(o = {}) {
 <div id="kernel" class="kernel" data-box="kernel" style="left:120px;top:300px;width:120px;height:120px"></div>
 <div id="k11" class="abs t-body accent" style="left:860px;top:420px">${o.kernel_text || '11 × 11 kernel'}</div>
 <div id="stride" class="abs t-body" style="left:860px;top:490px">${o.stride_text || 'stride 4'}</div>
-<div id="weights" class="abs t-body" style="left:860px;top:590px">weights are learned</div>
-<div id="jump" class="abs t-body" style="left:860px;top:660px">the kernel jumps</div>
-<div id="question" class="abs t-statement" style="left:860px;top:760px">the question</div>
-<div id="choice" class="abs t-body" style="left:860px;top:860px">large kernels, or stacks of small ones?</div>
+<div id="weights" class="abs t-body" style="left:860px;top:590px">learned weights</div>
+<div id="jump" class="abs t-body" style="left:860px;top:660px">jump</div>
+<div id="question" class="abs t-statement" style="left:860px;top:760px">question</div>
+<div id="choice" class="abs t-body" style="left:860px;top:860px">large or small?</div>
 ${o.html_extra || ''}`;
   const drop = o.drop || [];   // beat ids to remove together with every script line that asks for them
   const beats = (o.beats || DEFAULT_BEATS).filter(([id]) => !drop.includes(id));

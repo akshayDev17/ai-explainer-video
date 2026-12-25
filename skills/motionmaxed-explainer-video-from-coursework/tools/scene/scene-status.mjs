@@ -6,14 +6,14 @@
 //
 // A segment is
 //   NOT STARTED  its folder <work>/scenes/<key>/ is missing or holds no file;
-//   FINISHED     every required file is present AND (unless --no-rerun) all six checks pass when run again now
+//   FINISHED     every required file is present AND (unless --no-rerun) all seven checks pass when run again now
 //                AND checks-output.txt records the four PASS lines;
 //   REDO         anything in between: some files exist, but a required file is missing or a check fails (reasons are listed).
 //
 // A required .md record that still holds the `new-scene stub` line is not written: REDO.
 // Required files: index.html, storyboard.md, checks-output.txt, component-log.md, gate-flags.md, review-notes.md, scene-trace.md, metrics.md,
 //                 review-contact-sheet.png.
-// Six checks, re-run on index.html against THIS work folder's files (so a copy of the work folder is checked as itself):
+// Seven checks, re-run on index.html against THIS work folder's files (so a copy of the work folder is checked as itself):
 //   beat-check, layout-check, text-check, look-check, lint (gate G5), selftest-runtime.
 //
 // Exit code: 0 when every segment before the first NOT STARTED one is FINISHED (the work is a clean prefix: resume at the

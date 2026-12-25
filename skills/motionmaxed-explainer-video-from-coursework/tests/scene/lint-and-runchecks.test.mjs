@@ -47,10 +47,10 @@ test('selftest passes a pure scene and fails one that is not a function of time'
 test('selftest with no scene runs the runtime regression page', { skip: chromeSkip }, () => {
   const r = run('selftest-runtime.mjs', [], W.work); assert.equal(r.code, 0, r.out); assert.match(r.out, /SELFTEST PASS/);
 });
-test('run-checks: one command runs the six checks, writes checks-output.txt, and exits 1 when one fails', { skip: chromeSkip }, () => {
+test('run-checks: one command runs the seven checks, writes checks-output.txt, and exits 1 when one fails', { skip: chromeSkip }, () => {
   writeScene(W.work, 'rc-ok', scene());
   const ok = run('run-checks.mjs', ['rc-ok', '--work', W.work, '--parallel'], W.work); assert.equal(ok.code, 0, ok.out);
-  assert.match(ok.out, /RUN-CHECKS: PASS \(all six\)/);
+  assert.match(ok.out, /RUN-CHECKS: PASS \(all seven\)/);
   const saved = readFileSync(join(W.work, 'scenes/rc-ok/checks-output.txt'), 'utf8');
   for (const l of ['BEAT-CHECK: PASS', 'LAYOUT-CHECK: PASS', 'TEXT-CHECK: PASS', 'LOOK-CHECK: PASS', 'GATE G5: PASS', 'SELFTEST PASS']) assert.ok(saved.includes(l), l);
   writeScene(W.work, 'rc-bad', scene({ kernel_text: '11 × 12 kernel' }));

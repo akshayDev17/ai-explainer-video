@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// agent-brief.mjs: the brief for the script, audio or render agent, filled from the run (RUN.json, audio/beats-input.json).
+// agent-brief.mjs: the brief for the script, auditor, audio or render agent, filled from the run (RUN.json, audio/beats-input.json).
 //
-//   node agent-brief.mjs --work <W> --role script|audio|render [--out <file>] [--set NAME=value ...] [--source <path>]
+//   node agent-brief.mjs --work <W> --role script|auditor|audio|render [--out <file>] [--set NAME=value ...] [--source <path>]
 //
-// Templates: references/agent-briefs/{script,audio,render}-agent.md. Creates the agent's private ledger dir <W>/ledger-<role>/.
-// Values you may need to give with --set: script needs SOURCE_RANGE (e.g. "lines 60 to 128") and SECTION; the rest has defaults:
+// Templates: references/agent-briefs/{script,auditor,audio,render}-agent.md. Creates the agent's private ledger dir <W>/ledger-<role>/.
+// Values you may need to give with --set: script and auditor need SOURCE_RANGE (e.g. "lines 60 to 128") and SECTION; the rest has defaults:
 //   SOURCE (--source, else RUN.json source), KEY_PREFIX (RUN.json name), WORD_CAP 130, VOICE Aoede, TTS_MODEL gemini-3.8-flash-lite-tts,
 //   CONCURRENT 6, PORT0 9451, FPS 30. COUNT (number of segments) comes from audio/beats-input.json when it exists, else from audio/script.json,
 //   so the audio brief can be filled BEFORE alignment. A placeholder left unfilled is an error. Default output <W>/briefs/<role>.md.
@@ -13,7 +13,7 @@ import { join, dirname, resolve } from 'node:path';
 import { parseArgs, workDir, readRunJson, readJson, isMain } from './ops-lib.mjs';
 import { readTemplate, fill, commonValues, ensureAgentLedger, readBeats } from './brief-lib.mjs';
 
-const ROLES = { script: 'script-agent.md', audio: 'audio-agent.md', render: 'render-agent.md' };
+const ROLES = { script: 'script-agent.md', auditor: 'auditor-agent.md', audio: 'audio-agent.md', render: 'render-agent.md' };
 const DEFAULTS = { WORD_CAP: 130, VOICE: 'Aoede', TTS_MODEL: 'gemini-3.8-flash-lite-tts', CONCURRENT: 6, PORT0: 9451, FPS: 30 };
 
 export function agentBriefText({ work, role, sets = {}, source = null, withMarker = false }) {
@@ -41,5 +41,5 @@ if (isMain(import.meta.url)) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
     console.log(`${role}: ${file}\n    marker ${marker}`);
-  } catch (e) { console.error('[agent-brief] ' + e.message); console.error('usage: agent-brief.mjs --work <W> --role script|audio|render [--out file] [--set NAME=value] [--source path]'); process.exit(2); }
+  } catch (e) { console.error('[agent-brief] ' + e.message); console.error('usage: agent-brief.mjs --work <W> --role script|auditor|audio|render [--out file] [--set NAME=value] [--source path]'); process.exit(2); }
 }

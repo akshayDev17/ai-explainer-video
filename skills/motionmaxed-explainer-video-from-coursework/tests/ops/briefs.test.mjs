@@ -142,3 +142,16 @@ test('the script brief names the guide, the section settings file and script_too
   assert.match(t, /check-all\.py --work \S+ --require-resolved/); assert.match(t, /Do NOT run `freeze-text\.py lock`/);
   assert.match(t, /sed -i ''/); assert.match(t, /rev-run --ledger/);                                          // the macOS sed note and the rev-run form
 });
+
+test('the auditor brief (D56): stage 20b, writes only AUDIT.md, names the categories, the fix and packaging rounds, and its own ledger', () => {
+  const s = setup();
+  const r = node(join(s.stub.ops, 'agent-brief.mjs'), ['--work', s.work, '--role', 'auditor', '--source', join(s.work, 'src.md'), '--set', 'SOURCE_RANGE=lines 5 to 40', '--set', 'SECTION=one']);
+  assert.equal(r.code, 0, r.err);
+  const t = readFileSync(join(s.work, 'briefs', 'auditor.md'), 'utf8');
+  assert.deepEqual(placeholdersOf(t), []);
+  assert.match(t, /--stage 20b/); assert.match(t, /AUDIT\.md/); assert.match(t, /must not edit it/);
+  for (const c of ['MISSING', 'DISTORTED', 'CHAIN', 'POINTER', 'UNNATURAL', 'SLOP', 'HOOK', 'RETENTION', 'OVERREACH']) assert.match(t, new RegExp(c));
+  assert.match(t, /FIX-ROUND-<n>\.md/); assert.match(t, /## Packaging round/);
+  assert.ok(existsSync(join(s.work, 'ledger-auditor', 'config.json')));
+  assert.match(t, /lines 5 to 40/);
+});

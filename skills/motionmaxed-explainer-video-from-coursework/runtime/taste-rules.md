@@ -10,7 +10,7 @@ A scene is a picture that **performs the mechanism the narration is explaining**
 3. **Every beat causes the next.** The object that was on screen becomes the next thing (the kernel that slid becomes the kernel that is counted); a cut means something.
 4. **Emphasis is spent, not spread.** One lit thing per frame (the accent marks it); at most a quarter of the beats are "the point"; big needs small around it.
 5. **Time breathes, and holds beat creep.** Hold before what matters. A picture that moves a little every frame is not alive, it is unreadable and unskippable: gate G6 fails it. An explainer holds on purpose between beats.
-6. **One world.** One logic of light, material and drawing (the paper ground, the cell grid, the accent), one frame clock, one blur grammar.
+6. **One world.** One logic of light, material and drawing (the series' ground and props, its one accent: all from the series look, `look.json`), one frame clock, one blur grammar. (EXPLAINER, D59: the ground is derived per course; a background grid is only right when the course's data IS a grid, as in an image course; elsewhere a grid pattern is decoration, which the original lists as a slop tell.)
 7. **Made with ambition at the one hero moment** (a 3D object is allowed, `hero3d` is kept in the runtime; no scene uses it yet).
 
 ## Never ship (delete the element; do not justify it)
@@ -24,6 +24,7 @@ A scene is a picture that **performs the mechanism the narration is explaining**
 8. An end card held past the tail (G3, default 2.4 s here, the narration's own 1.6 s tail plus slack).
 9. Self-certification: gates are quoted from the script output, never estimated; G1 and G4 are judged on the contact sheet and said so.
 10. A film you did not look at. Every scene is looked at on its contact sheet at the beat onsets before it is called done.
+11. (EXPLAINER, D55) Text that carries the explanation: a sentence on screen, a block of labels to read, or the narration printed. The narration is heard and subtitled; the screen shows the picture. `density-check.mjs` fails a run of more than 6 words, more than 15 words at once, and 5 consecutive narration words on screen.
 
 ## Craft laws (kept from the original; numbers measured on 53 pro films)
 - **Land decelerates, leave accelerates.** Entries put most travel in the first 4 to 8 frames then a long tail, no bounce; median move about 10 frames (0.33 s); at most one visible spring per scene. Eases: `M.ease.softLand` (workhorse), `snapSettle`, `glide`, `accelExit`.

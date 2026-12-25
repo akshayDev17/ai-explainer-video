@@ -26,7 +26,7 @@ formula, definition, worked example, quote, table and probe question. Pointers t
 meets a real case"), code-file names, bibliography keys and course-internal labels carry no idea of their own: they are omitted, with a reason,
 in the ledger (section 3).
 
-## 2. Who the narration is for (D30, D31)
+## 2. Who the narration is for (D30, D31), and the thought chain (D57)
 
 The videos are the library of a YouTube channel for the coursework, are used in the author's online class, and are played in part, one section
 alone, at the author's company. Write for the ear, not for the page.
@@ -40,6 +40,16 @@ alone, at the author's company. Write for the ear, not for the page.
   sentence (an ADDED `gloss` or `reworded-reason` row) instead of pointing to it.
 - **Never speak a citation.** No bibliography key (`szegedy2015googlenet`), reference number, bracket, "see the paper", year-in-brackets. An
   author's name or a named result helps the idea and is allowed ("Simonyan and Zisserman built networks from three by three kernels").
+- **The thought chain (D57).** Course notes are often written as a chain of reasoning: a question, the obvious first attempt, why it breaks
+  (with the concrete failure), the fix, what is now true, and a closing question that leads into the next section. When the source is
+  written that way, the narration speaks every link, in the source's order: each section opens on its question in words that need nothing
+  before it; the first attempt sounds like reasoning ("the obvious move is to..."), never like a bullet label ("the instinct, colon"); the
+  "why it breaks" step is never dropped (it is the lesson); and each section ends on what to keep, then voices its closing question as the
+  bridge into the next. This is not "as we saw": the bridge looks forward and stands alone, so a section played alone still works.
+- **Write sentences that can be drawn (D55).** Each explanatory sentence names something a scene can show: an actor, an object or an event
+  ("the broker copies the order into three queues", not "fan-out provides decoupled distribution"), and each segment's `visual` field in
+  `script.json` names the concrete picture it calls for, taken from the source's own images and metaphors. The screen carries pictures,
+  not text: the scene author draws what you say, and the narration itself is never printed on screen.
 - Explainability over length (D14): never trim to fit a time. A long section becomes more segments (section 7). Nothing in this guide is a
   reason to cut an idea; a sentence you cut is a ledger omission with a reason, or it was not in the source.
 
@@ -56,6 +66,11 @@ ROWS = [
  ("69-70", "Notation: symbols keep the earlier module's meaning", "notation", [], "Cross-module pointer; none of those symbols appears in this section."),
 ]
 ```
+**Allowed omission reasons** (D56; the coverage auditor treats any other reason as a coverage miss): navigation (a table of contents,
+link-only lines, rules, a bibliography); a pointer to another module or section whose idea is glossed where it is needed or not needed at
+all; a literal dump (bytes, a code listing, an ASCII diagram) that the scene shows on screen, ONLY when the narration still says its meaning
+and its values; text duplicated elsewhere in the section (cite the line); a heading whose idea opens the narrated section.
+
 Write the line column so that every non-blank line of the section falls in some row (`"250,263,266"` and `"62-63"` forms both work).
 `make_ledgers.py` (run by `check-all.py`) writes `coverage-ledger.md` from it and fails on a source line in no row, on a T row in no ledger
 row, and on a row that claims to be narrated but is carried by no sentence. Nothing is silently dropped; every omission has a reason.
@@ -200,4 +215,15 @@ alignment, beats and scene are redone.
 
 Words and segments (with their word counts), minutes at 155 words per minute, the coverage summary (omissions with reasons), the ADDED rows
 by type, `check-all.py` result (counts of TRACED, ADDED, WEAK, IGNORED, UNTRACED and the resolved and open items), whether you wrote the segments the conductor may lock (you never run `freeze-text.py lock` yourself: the
-conductor verifies and locks), and anything unresolved.
+conductor verifies, has the text audited (stage 20b) and locks), and anything unresolved. Add:
+- **The chapter list:** each source section to its first and last segment key (with an opening chapter for the hook), and where a
+  section runs past about 6 minutes, one proposed split point at one of its own sub-questions.
+- **Each section's spoken opening question and closing bridge** (one line each).
+- **Packaging proposals (D58):** three upload-title candidates (at most 70 characters, the searchable subject in the first ~40), a title
+  per chapter (at most 40 characters, in the viewer's words, all different) and a 2 to 4 sentence blurb. Every claim in them must be one the
+  narration makes.
+
+**After your report: fix rounds (stage 20b, D56).** An independent auditor checks your narration against the source. The conductor sends
+you ONE numbered list, `FIX-ROUND-<n>.md`; answer every item FIXED (with the sentence id) or DISPUTED (with the source line and why), re-run
+`check-all.py --require-resolved`, and record each round as a revision in your ledger (`rev-begin --reason "fix round <n>"` / `rev-end`). Do
+not argue a finding you can fix; dispute only what the source contradicts.

@@ -62,7 +62,8 @@ All exit non-zero on a fault and say which selector, at what time, and what is w
 
 ```
 node tools/scene/new-scene.mjs   <key> --work <work>          # FIRST: the folder with index.html (template) and the record stubs; refuses a folder that holds files; never rm -rf a scene folder
-node tools/scene/run-checks.mjs  <key> --work <work>          # all six checks below; writes <scene>/checks-output.txt
+node tools/scene/run-checks.mjs  <key> --work <work>          # all seven checks below; writes <scene>/checks-output.txt
+node tools/scene/density-check.mjs <key> --work <work>        # pictures, not text (D55): runs of words, words visible at once, narration printed on screen
 node tools/scene/beat-check.mjs   <key> --work <work>         # declared against lines and words, order, coverage, every beat used, shift test
 node tools/scene/layout-check.mjs <key> --work <work>         # overlap, off-frame, clipped, text under 28 px, occluded text, at every word onset + 0.5 s
 node tools/scene/text-check.mjs   <key> --work <work>         # every number, dimension and formula on screen is narrated or allow-listed
@@ -90,6 +91,11 @@ Layout-check and text-check sample densely by default (frame 0, each line start 
 
 The videos are the library of a channel, are used in an online class, and sections are played alone. They must be worth watching, not course notes read aloud.
 
+- **Pictures, not text: the hard rules (D55).** A scene where text carries the explanation fails, even when every other check passes: the narration is heard and subtitled, so the screen's job is the picture. `density-check.mjs` (the seventh check) enforces the first two; the rest are judged on your storyboard and contact sheet, and the conductor sends a scene back for them.
+  1. **Text is a label, never a sentence:** a name or a value on the thing it names. At most 6 words in one run of text (8 for a `data-header` diagram title), at most 15 words visible at once (warning above 12); values inside `data-grid` / `data-ui` are the picture and do not count.
+  2. **Never print the narration:** no run may repeat 5 or more consecutive words of the segment's narration; no question cards, takeaway boxes, written-out definitions or on-screen chapter titles.
+  3. **Every narrated idea is an object, a motion or a change of state.** In `storyboard.md`, "what changes on screen" describes something appearing, moving, splitting, filling, breaking, connecting or changing state; "text appears" alone is not a picture, and at most one row in five may be a text-only change, never two in a row.
+  4. **Abstract ideas get a concrete picture,** taken first from the source's own metaphors and the running example, then built: a list of conditions becomes separate events with separate effects, a table becomes states that change as the narration walks it, a rule is shown as its case before (maybe) being named in a short label.
 - **Show the mechanism, do not caption it.** A left-aligned stack of text is the thing not to build. Show the kernel sliding, the stride jump, the two quantities placed on one ruler, the stack against the single layer, the count tallying: the specific case the narration works through, with its own numbers, performed.
 - **Every line of narration that explains something has something on screen that changes at that line,** and shows what is said, as the words are said.
 - **Big needs small around it.** A lone object occupying a tenth of the frame in a field of empty paper is a thin opening, not a calm one. Use the frame: the main object large, the supporting marks small around it, rows and labels at reading size.
