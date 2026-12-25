@@ -129,7 +129,7 @@ export function buildHandoff(work) {
   const t = (n) => `node ${join(HERE, n)}`;
   out.push('## How to resume', '',
     `1. Read this file, then \`${t('stage-ledger.mjs')} status --work ${work}\` (stages left open).`,
-    `2. Verify the last finished stage's files exist (the list above), then run the next stage with a brief: \`${t('scene-brief.mjs')} --work ${work} --all\` for scenes, \`${t('agent-brief.mjs')} --work ${work} --role script|audio|render\` for the others.`,
+    `2. Verify the last finished stage's files exist (the list above), then run the next stage with a brief: \`${t('scene-brief.mjs')} --work ${work} --all\` for scenes, \`${t('agent-brief.mjs')} --work ${work} --role script|auditor|audio|render\` for the others.`,
     `3. Every agent records its stages in its own ledger dir with \`${t('stage-ledger.mjs')}\`; the numbers come from \`${t('run-report.mjs')} --work ${work} --started <invocation iso> --ended <iso|now>\`.`,
     `4. Rewrite this file with \`${t('handoff.mjs')} --work ${work}\`.`, '');
 

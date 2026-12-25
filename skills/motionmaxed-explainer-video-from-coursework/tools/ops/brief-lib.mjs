@@ -47,7 +47,7 @@ export function commonValues({ work, agent }) {
     HARNESS: run.harness ?? 'unknown', MODEL: run.model ?? 'unknown',
     LEDGER_DIR: ledgerDir, LEDGER_CMD: `node ${join(HERE, 'stage-ledger.mjs')}`,
     MARKER: `mk-${slug(run.name ?? 'run')}-ledger-${agent}-${randomBytes(4).toString('hex')}`,      // holds the ledger dir name and a random nonce: stage-ledger register refuses anything else
-    STAGE_SCRIPT: stageIdOf('script'), STAGE_AUDIO: stageIdOf('audio'), STAGE_ALIGN: stageIdOf('alignment'),
+    STAGE_SCRIPT: stageIdOf('script'), STAGE_AUDIT: stageIdOf('audit'), STAGE_AUDIO: stageIdOf('audio'), STAGE_ALIGN: stageIdOf('alignment'),
     STAGE_RENDER: stageIdOf('render'), STAGE_GATES: stageIdOf('gates'), STAGE_ASSEMBLE: stageIdOf('assemble and review'),
     ...(() => { const s = readJson(join(HERE, 'stages.json'), {}).sceneStages ?? {}; return { STAGE_STORYBOARD: s.storyboard, STAGE_BUILD: s.build, STAGE_REVIEW: s.review }; })(),
   };

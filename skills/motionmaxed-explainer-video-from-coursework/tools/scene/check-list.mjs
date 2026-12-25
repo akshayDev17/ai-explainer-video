@@ -1,4 +1,4 @@
-// The six pre-render checks of a scene, as commands: shared by run-checks.mjs (one scene, one command) and scene-status.mjs (all scenes).
+// The seven pre-render checks of a scene, as commands: shared by run-checks.mjs (one scene, one command) and scene-status.mjs (all scenes).
 // Not a CLI. Every command takes the work folder explicitly, so a copy of the work folder is checked as itself.
 import { existsSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -32,6 +32,7 @@ export function checkCommands(scene, key, work, { lint } = {}) {
     { name: 'look-check', args: [tool('look-check.mjs'), scene, '--work', work], pass: /LOOK-CHECK: PASS/ },
     { name: 'lint', args: [tool('lint.mjs'), scene, '--times', lint || lintTimes(P.beatsInput, key)], pass: /GATE G5: PASS/ },
     { name: 'selftest', args: [tool('selftest-runtime.mjs'), scene], pass: /SELFTEST PASS/ },
+    { name: 'density-check', args: [tool('density-check.mjs'), scene, '--work', work], pass: /DENSITY-CHECK: PASS/ },
   ];
 }
 

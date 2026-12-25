@@ -1,6 +1,6 @@
 # Pipeline: every stage, with the exact commands
 
-For the conductor. `SKILL.md` has the order, the roles and the rules; this file has the commands, their flags, what each leaves on disk and how to check it. Notation: `S` = the skill root (the folder holding `SKILL.md`), `T` = `$S/../explainer-video-from-coursework/tools` (the shared tools), `W` = the run's work folder (absolute). Ledger shorthand, a shell FUNCTION (it works in bash and zsh; a variable holding a command line, `L="node ..."; $L ...`, is not split into words by zsh and fails): `L(){ node "$S/tools/ops/stage-ledger.mjs" "$@"; }`. The tool refuses a `--ledger` path that is not an existing ledger dir and not inside `--work`, and a flag with no value, so a malformed command cannot leave a stray `ledger` folder behind.
+For the conductor. `SKILL.md` has the order, the roles and the rules; this file has the commands, their flags, what each leaves on disk and how to check it. Notation: `S` = the skill root (the folder holding `SKILL.md`), `T` = `$S/../explainer-video-from-coursework/tools` (the shared tools), `W` = the run's work folder (absolute). Resolve both first (D60): an installed skill is usually a symlink, and then `ls $S/..` and `cd $S/..` reach different folders, so run `S=$(cd "$S" && pwd -P); T=$(cd "$S/../explainer-video-from-coursework/tools" && pwd -P)` and use the resolved paths everywhere. Ledger shorthand, a shell FUNCTION (it works in bash and zsh; a variable holding a command line, `L="node ..."; $L ...`, is not split into words by zsh and fails): `L(){ node "$S/tools/ops/stage-ledger.mjs" "$@"; }`. The tool refuses a `--ledger` path that is not an existing ledger dir and not inside `--work`, and a flag with no value, so a malformed command cannot leave a stray `ledger` folder behind.
 
 Every command here was checked against its tool's header or `--help`. Flags in `[]` are optional. A tool that exits non-zero has said why on stderr: read it before retrying.
 
@@ -56,12 +56,20 @@ It fills `references/agent-briefs/script-agent.md` into `W/briefs/script.md` and
 Verify its work yourself when it reports (never on its word):
 ```
 python3 $S/tools/script/check-all.py --work $W --require-resolved        # exit 0: recompute, build, trace, split, splitcheck, audit, ledgers, trace-build
-python3 $S/tools/script/freeze-text.py lock --work $W                    # freeze the text; the lock is script/script.lock.json
+# then stage 20b (below) BEFORE the lock: the coverage audit and its fix rounds
+python3 $S/tools/script/freeze-text.py lock --work $W                    # freeze the text after 20b; the lock is script/script.lock.json
 python3 $S/tools/script/freeze-text.py check --work $W                   # exit 0
 ```
 Open the narration (`W/script/narration.txt`) and spot-check: a hook in the first 50 words, no digit or citation key, each section standing alone. Read `W/script/coverage-ledger.md` (every omission has a reason; list them in the final report) and `added-claims.md`. If `audio/script.json` holds only some segments, or the checks fail, send the agent back with the failing lines (one revision per loop, recorded live).
 
 **Early start (optional, not the default).** After the first segments pass, `freeze-text.py lock --work $W --segments 1-3` and `make_script_json.py --work $W --segments 1-3` let audio start on them while the script agent finishes. The audio of the whole film is then run again with the full `script.json` (finished segments are reused; windows are recomputed). Only worth it when the script is long; the checks of a locked segment still run (`check-all.py` step 9).
+
+## 20b Coverage audit and fix rounds (D56)
+
+```
+node $S/tools/ops/agent-brief.mjs --work $W --role auditor --set SOURCE_RANGE="lines 83 to 164" --set SECTION="The degradation problem"
+```
+It fills `references/agent-briefs/auditor-agent.md` into `W/briefs/auditor.md` and creates `W/ledger-auditor`. Read the narration and the coverage ledger's omission reasons yourself first (allowed reasons: `script-guide.md` section 3). Spawn the auditor (a fresh agent, never the script agent): it writes `W/script/AUDIT.md`, numbered findings by category and severity. Merge your findings and its findings into `W/script/FIX-ROUND-<n>.md` and send that file to the SAME script agent (continue it); it answers each item FIXED or DISPUTED and re-runs `check-all.py --require-resolved`; send the same file to the auditor to re-audit only those items; adjudicate disputes against the source. At most 3 rounds; a MUST item still open is a finding in the final report. Then lock (above). The auditor is sent the draft title, description and chapters again in 25a (its packaging round).
 
 ## 22a Audio (conductor)
 
@@ -108,7 +116,7 @@ Each brief is filled from `beats-input.json` (key, lines, window, spoken words, 
 
 **What the conductor checks at the end** (it does not trust a "PASS" it did not see):
 ```
-node $S/tools/scene/scene-status.mjs --work $W          # re-runs the six checks per segment; exit 0 = a clean prefix of FINISHED segments, no REDO and no hole
+node $S/tools/scene/scene-status.mjs --work $W          # re-runs the seven checks per segment; exit 0 = a clean prefix of FINISHED segments, no REDO and no hole
 L status --work $W                                       # lists every ledger dir (yours and each agent's); no stage may stay open
 ```
 Read each `gate-flags.md` and `review-notes.md` and the authors' questions; collect the questions for the final report. A segment that fails: `SKILL.md` section 7.

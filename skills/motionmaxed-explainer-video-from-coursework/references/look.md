@@ -45,6 +45,11 @@ Required tokens (look-gen refuses a look without them): `--ground --ink --ink-so
 
 The accent must clear the content hues (a text that names red, green and blue maps forbids a red, green or blue accent), meet 4.5:1 on the ground for text, and be a hue nobody mistakes for an error or success colour.
 
+## Series decisions (D59)
+Decisions that hold for every video of ONE course are recorded in that series' `look.md`, under a heading "Series decisions", with the user's words and the date: what the accent means, what is emphasised without colour, the theme, and any rule the user set for the whole course. The skill itself stays course-neutral: it never hard-codes one course's choices. A run reads the series decisions, never asks them again within the series, and never edits them; a change is the user's, made for the whole series. (Example, the CNN coursework: "the accent means the kernel and nothing else", D50.)
+
+Grounds: derive the ground from what the course's subject is made of, as a surface with light and texture (paper, a desk, a material), not a pattern laid over a flat colour. A background grid is right only when the course's data is itself a grid (pixels, a matrix); for other subjects a grid pattern is decoration (motionmaxxing lists it as a slop tell), and the grid belongs inside the objects that are grids (a byte row, a table), not behind everything.
+
 ## `look.md` (the why, written beside look.json)
 A short table: each choice, its value, and what in the text drove it; the numbers and formulas rules; what the look refuses (no dark mode in this series, no gradients, vignette, glow or grain, no second accent, no per-scene ground change); and the honest limits (derived from the text read so far; props for later material not designed; where the accent's meaning may need widening). Keep a sample frame (`look-sample.png`) the user approved.
 

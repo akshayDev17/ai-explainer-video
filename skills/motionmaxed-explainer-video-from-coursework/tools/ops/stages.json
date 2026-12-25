@@ -3,6 +3,7 @@
   "stages": [
     { "id": "10a", "group": "plan",                 "next": "plan the video: sections, segments, look" },
     { "id": "20a", "group": "script",               "next": "script stage: narration, coverage ledger, trace table, audio/script.json" },
+    { "id": "20b", "group": "audit",                "next": "coverage audit (D56): an independent auditor checks the narration against the source, fix rounds go back to the script agent, then the conductor locks the text" },
     { "id": "22a", "group": "audio",                "next": "audio stage: synthesise every segment (concurrent direct calls, D41)" },
     { "id": "22b", "group": "alignment",            "next": "alignment: whole-track align, beats-input.json, beats.js, line-word table" },
     { "id": "23*", "group": "scene", "perAgent": true, "next": "scene authoring: one brief per segment (scene-brief.mjs), segment 1 first, then the rest in parallel (D34)" },
